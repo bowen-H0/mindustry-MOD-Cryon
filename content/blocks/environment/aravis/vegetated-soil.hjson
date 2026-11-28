@@ -1,0 +1,6 @@
+type: Floor
+variants: 1
+speedMultiplier: 1
+mapColor: "929078"
+playerUnmineable: true
+attributes: { cryon-aravis-groundwater: 0.5 }

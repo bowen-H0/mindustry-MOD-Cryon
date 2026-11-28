@@ -1,0 +1,12 @@
+type: CoreBlock
+name: 霸权核心
+description: 阿拉维斯的三级核心。由统御核心升级，拥有更厚重的装甲、更大的物资储存空间和单位容量，配备三级工程机执政。
+size: 5
+health: 11000
+armor: 10
+itemCapacity: 18000
+unitType: aravis-praetor
+unitCapModifier: 72
+category: effect
+isFirstTier: false
+requirements: [ferrum/3000, hard-steel/1800, armor-alloy/1600, silicon/1800, ashes-alloy/800, uranium/350]

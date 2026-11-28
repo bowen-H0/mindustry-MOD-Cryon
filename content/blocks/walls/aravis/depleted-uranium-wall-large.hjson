@@ -1,0 +1,6 @@
+type: Wall
+size: 2
+health: 7200
+armor: 16
+category: defense
+requirements: [ashes-alloy/24, uranium/16]

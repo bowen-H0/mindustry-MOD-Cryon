@@ -1,0 +1,12 @@
+size: 3
+health: 960
+category: liquid
+result: water
+pumpAmount: 0.2
+baseEfficiency: 0
+liquidCapacity: 60
+hasPower: true
+hasLiquids: true
+hasItems: false
+consumes: { power: 2 }
+requirements: [ferrum/100, steel/80, hard-steel/60, silicon/60, uranium/30]

@@ -1,0 +1,16 @@
+type: cryon.Type.WaterCooledReconstructor
+name: 重型机甲重构厂
+description: 将T3硝石重构为T4赤铁。可选供水：每秒耗水9单位，生产速度提升50%；缺水时按原速工作。
+size: 7
+health: 4200
+constructTime: 10800
+itemCapacity: 500
+consumes: {
+  power: 30
+  items: {
+    items: [silicon/450, armor-alloy/350, hard-steel/300, ashes-alloy/180]
+  }
+}
+upgrades: [[nitrum, hematites]]
+category: units
+requirements: [ferrum/800, hard-steel/650, armor-alloy/500, ashes-alloy/250, silicon/700]

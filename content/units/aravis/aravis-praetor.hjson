@@ -1,0 +1,62 @@
+type: flying
+name: 执政
+description: 霸权核心的三级工程机。快速建造并开采铀矿，携带大量物资。双联高能修复脉冲能修复友方建筑和拦截空中、地面敌军，无法伤害敌方建筑。
+flying: true
+lowAltitude: false
+controller: builderAI
+isEnemy: false
+coreUnitDock: true
+health: 1800
+armor: 12
+speed: 3.8
+rotateSpeed: 8
+hitSize: 20
+itemCapacity: 180
+buildSpeed: 5
+mineTier: 5
+mineSpeed: 9
+mineItems: [ferrum, copper, lead, coal, sand, manganese, nickel, uranium, av-red-sand]
+fogRadius: 0
+engineOffset: 12
+engineSize: 3.6
+targetAir: true
+targetGround: true
+faceTarget: true
+weapons: [
+  {
+    x: 7
+    y: 1
+    mirror: true
+    alternate: true
+    reload: 12
+    shootSound: shootLaser
+    bullet: {
+      type: LaserBoltBulletType
+      damage: 42
+      speed: 9
+      lifetime: 30
+      width: 6
+      height: 24
+      collidesAir: true
+      collidesGround: true
+      collidesTeam: true
+      healPercent: 1.8
+      healAmount: 36
+      buildingDamageMultiplier: 0
+      healColor: 84f491
+      healEffect: healBlockFull
+      hitColor: ffc780
+      trailColor: ffc780
+      trailWidth: 2.2
+      trailLength: 14
+      lightColor: ffc780
+      lightRadius: 36
+      lightOpacity: 0.6
+      backColor: ffc780
+      frontColor: ffffff
+      shootEffect: shootSmallColor
+      hitEffect: hitLaserColor
+      despawnEffect: hitLaserColor
+    }
+  }
+]

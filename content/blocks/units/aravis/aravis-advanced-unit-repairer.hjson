@@ -1,0 +1,10 @@
+type: cryon.Type.AravisAdvancedRepairTower
+size: 2
+health: 1600
+category: units
+range: 160
+healAmount: 1.8
+circleColor: ffb56b
+glowColor: ffc781
+consumes: { power: 6 }
+requirements: [hard-steel/220, armor-alloy/160, silicon/240, ashes-alloy/100]

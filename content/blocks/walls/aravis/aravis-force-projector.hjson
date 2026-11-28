@@ -1,0 +1,15 @@
+type: cryon.Type.AravisForceProjector
+size: 3
+health: 2200
+category: effect
+radius: 104
+shieldHealth: 2400
+cooldownNormal: 2
+cooldownBrokenBase: 0.8
+cooldownLiquid: 1.5
+consumeCoolant: true
+coolantConsumption: 0.1
+phaseRadiusBoost: 0
+phaseShieldBoost: 0
+consumes: { power: 6 }
+requirements: [hard-steel/200, armor-alloy/180, silicon/240, uranium/80]

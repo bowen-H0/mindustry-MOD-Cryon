@@ -1,0 +1,16 @@
+type: cryon.Type.WaterCooledReconstructor
+name: 终阶机甲重构厂
+description: 将T4赤铁重构为T5辉钼。可选供水：每秒耗水9单位，生产速度提升50%；缺水时按原速工作。
+size: 9
+health: 6800
+constructTime: 18000
+itemCapacity: 1200
+consumes: {
+  power: 60
+  items: {
+    items: [silicon/1000, armor-alloy/850, hard-steel/700, ashes-alloy/500, nickel/500]
+  }
+}
+upgrades: [[hematites, aravis-molybdenite]]
+category: units
+requirements: [ferrum/1800, hard-steel/1500, armor-alloy/1200, ashes-alloy/700, silicon/1600, nickel/700]

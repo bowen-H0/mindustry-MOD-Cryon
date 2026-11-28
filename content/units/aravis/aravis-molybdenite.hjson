@@ -1,0 +1,58 @@
+type: mech
+name: 辉钼
+description: 阿拉维斯的T5重型突击机甲。双臂龙息炮齐射扇形燃烧弹群，命中首个空中或地面目标后停止，附带燃烧与小范围火焰冲击。厚重装甲适合推进，可攻击空中与地面目标。
+health: 36000
+armor: 34
+speed: 0.46
+rotateSpeed: 2.8
+hitSize: 34
+itemCapacity: 100
+outlineColor: 5c4d33
+mechLegColor: 8a7355
+mechSideSway: 0.65
+mechFrontSway: 1.2
+mechStepParticles: true
+stepSound: mechStep
+stepShake: 1.5
+targetAir: true
+targetGround: true
+faceTarget: true
+abilities: [
+  { type: ForceFieldAbility
+    radius: 64
+    regen: 4
+    max: 6000
+    cooldown: 600
+  }
+]
+weapons: [
+  {
+    name: aravis-molybdenite-dragon-cannon
+    x: 20
+    y: 1
+    shootY: 15
+    mirror: true
+    alternate: false
+    rotate: true
+    rotateSpeed: 5
+    rotationLimit: 30
+    # Mirrored weapons double reload during init: 25 becomes 50 ticks per twin volley.
+    reload: 25
+    recoil: 4
+    recoilTime: 16
+    cooldownTime: 55
+    shake: 2.5
+    shootCone: 8
+    inaccuracy: 0.6
+    velocityRnd: 0.04
+    shootSound: shootSublimate
+    shoot: {
+      type: ShootSpread
+      shots: 10
+      spread: 2.4
+    }
+    bullet: {
+      type: cryon.Type.DragonBreathBulletType
+    }
+  }
+]

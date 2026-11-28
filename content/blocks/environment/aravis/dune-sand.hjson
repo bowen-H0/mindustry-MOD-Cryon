@@ -6,3 +6,5 @@ itemDrop: sand
 playerUnmineable: true
 
 wall: dune-sand-wall
+
+attributes: { cryon-aravis-groundwater: 0.1 }

@@ -12,6 +12,7 @@ public class IntrusionMusicCheck {
     private static float chance, waveChance;
     public static void main(String[] args){
         Events.on(ClientLoadEvent.class, event -> {
+            Core.settings.put("cryon-mod-music", true);
             Core.settings.put("musicvol", 30);
             chance = Vars.control.sound.musicChance;
             waveChance = Vars.control.sound.musicWaveChance;

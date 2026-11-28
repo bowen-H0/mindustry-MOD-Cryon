@@ -16,7 +16,6 @@ import arc.scene.event.Touchable;
 import arc.util.Log;
 import mindustry.Vars;
 import mindustry.game.EventType.*;
-import mindustry.gen.Icon;
 import mindustry.graphics.g3d.PlanetParams;
 import mindustry.graphics.g3d.PlanetRenderer;
 import mindustry.type.Planet;
@@ -54,7 +53,7 @@ public final class MainMenuTheme{
         if(installed || Vars.headless) return;
         installed = true;
         Events.on(ClientLoadEvent.class, event -> {
-            Vars.ui.settings.addCategory(Core.bundle.get("cryon.menu-theme.title"), Icon.planet, table -> {
+            Vars.ui.settings.graphics.pref(new SettingsSection("cryon.menu-theme.title", table -> {
                 table.add("@cryon.menu-theme.description").wrap().width(420f).pad(16f).row();
                 table.button("@cryon.menu-theme.default", Styles.togglet, () -> select(false))
                         .checked(button -> current() == Theme.standard).width(420f).height(64f).pad(6f).get().name = "cryon-menu-theme-default";
@@ -65,7 +64,7 @@ public final class MainMenuTheme{
                 table.button("@cryon.menu-theme.remaining-life", Styles.togglet, () -> select(Theme.remainingLife))
                         .checked(button -> current() == Theme.remainingLife).width(420f).height(64f).pad(6f).get().name = "cryon-menu-theme-life";
                 table.row();
-            });
+            }));
             Core.app.post(MainMenuTheme::attach);
         });
         Events.run(Trigger.universeDrawBegin, () -> {

@@ -32,7 +32,7 @@ public final class IntrusionMusic {
     }
 
     private static void update(){
-        if(headless || state == null || !state.isGame() || state.isEditor() || !IntrusionMap.active()
+        if(headless || !cryon.Features.CampaignMusic.enabled() || state == null || !state.isGame() || state.isEditor() || !IntrusionMap.active()
                 || control == null || control.sound == null){
             release();
             return;

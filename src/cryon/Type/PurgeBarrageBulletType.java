@@ -1,6 +1,8 @@
 package cryon.Type;
 
 import arc.graphics.g2d.*;
+import arc.graphics.Color;
+import mindustry.content.Fx;
 import arc.math.*;
 import arc.util.Time;
 import mindustry.content.Blocks;
@@ -15,30 +17,36 @@ public class PurgeBarrageBulletType extends BasicBulletType{
         super(5f, 180f);
         BasicBulletType original = (BasicBulletType)((PowerTurret)Blocks.afflict).shootType;
         sprite = "large-orb";
-        lifetime = 80f;
+        lifetime = original.lifetime;
         width = height = 16f;
         shrinkX = shrinkY = 0f;
         pierceCap = 2;
         buildingDamageMultiplier = 0.5f;
         ammoMultiplier = 1f;
-        hitColor = backColor = trailColor = original.hitColor;
-        frontColor = original.frontColor;
+        hitColor = backColor = trailColor = lightColor = Color.valueOf("e64b4b");
+        frontColor = Color.valueOf("ffd4cf");
         trailLength = 12;
         trailWidth = 2.2f;
-        shootEffect = original.shootEffect;
+        shootEffect = Fx.shootBigColor;
         smokeEffect = original.smokeEffect;
-        hitEffect = original.hitEffect;
-        despawnEffect = original.despawnEffect;
+        hitEffect = Fx.hitBulletColor;
+        despawnEffect = Fx.hitBulletColor;
         despawnSound = original.despawnSound;
         shootSound = original.shootSound;
         // Independent copy: the native Afflict projectile remains untouched.
         intervalBullet = original.intervalBullet.copy();
         intervalBullet.homingDelay = 16f;
+        intervalBullet.hitColor = intervalBullet.trailColor = intervalBullet.lightColor = backColor;
+        intervalBullet.hitEffect = intervalBullet.despawnEffect = Fx.hitBulletColor;
+        if(intervalBullet instanceof BasicBulletType){
+            ((BasicBulletType)intervalBullet).backColor = backColor;
+            ((BasicBulletType)intervalBullet).frontColor = frontColor;
+        }
         fragBullet = intervalBullet;
-        bulletInterval = 6f;
-        intervalBullets = 4;
+        bulletInterval = original.bulletInterval * 2f;
+        intervalBullets = original.intervalBullets * 2;
         intervalRandomSpread = 0f;
-        fragBullets = 20;
+        fragBullets = original.fragBullets;
         fragOnHit = false;
         fragRandomSpread = 0f;
     }

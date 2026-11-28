@@ -1,0 +1,150 @@
+type: ItemTurret
+description: 阿拉维斯双联防空炮塔，仅攻击空中目标。支持铁、钢、硬钢和铀近炸弹；硬钢扩大拦截范围，铀弹提供更强范围伤害与辐射。可选水冷加速。
+size: 3
+health: 1650
+range: 240
+reload: 24
+rotateSpeed: 8
+shootCone: 12
+inaccuracy: 2
+velocityRnd: 0.04
+shootY: 10
+recoil: 1.8
+shake: 0.5
+targetAir: true
+targetGround: false
+maxAmmo: 40
+ammoPerShot: 1
+ammoUseEffect: casing2
+shootSound: shoot
+shoot: {
+  type: ShootAlternate
+  barrels: 2
+  spread: 7
+  shots: 2
+  shotDelay: 5
+}
+ammoTypes: {
+  "hard-steel": {
+    "type": "FlakBulletType",
+    "damage": 48,
+    "speed": 11,
+    "lifetime": 30,
+    "width": 9,
+    "height": 14,
+    "ammoMultiplier": 3,
+    "collidesAir": true,
+    "collidesGround": false,
+    "collidesTiles": false,
+    "splashDamage": 115,
+    "splashDamageRadius": 40,
+    "explodeRange": 24,
+    "explodeDelay": 2,
+    "flakInterval": 3,
+    "hitEffect": "flakExplosionBig",
+    "despawnEffect": "flakExplosionBig",
+    "shootEffect": "shootSmall",
+    "smokeEffect": "shootSmallSmoke",
+    "backColor": "71797e",
+    "frontColor": "ffffff",
+    "trailColor": "b5c6cf",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "pierceArmor": true,
+    "rangeChange": 32
+  }
+  "uranium": {
+    "type": "FlakBulletType",
+    "damage": 70,
+    "speed": 11,
+    "lifetime": 30,
+    "width": 9,
+    "height": 14,
+    "ammoMultiplier": 3,
+    "collidesAir": true,
+    "collidesGround": false,
+    "collidesTiles": false,
+    "splashDamage": 180,
+    "splashDamageRadius": 48,
+    "explodeRange": 24,
+    "explodeDelay": 2,
+    "flakInterval": 3,
+    "hitEffect": "flakExplosionBig",
+    "despawnEffect": "flakExplosionBig",
+    "shootEffect": "shootSmall",
+    "smokeEffect": "shootSmallSmoke",
+    "backColor": "9cc76b",
+    "frontColor": "ffffff",
+    "trailColor": "9cc76b",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "status": "radiated",
+    "statusDuration": 600,
+    "rangeChange": 48
+  }
+  ferrum: {
+    type: FlakBulletType
+    damage: 18
+    speed: 7
+    lifetime: 36
+    width: 7
+    height: 11
+    ammoMultiplier: 3
+    collidesAir: true
+    collidesGround: false
+    collidesTiles: false
+    splashDamage: 42
+    splashDamageRadius: 24
+    explodeRange: 18
+    explodeDelay: 2
+    flakInterval: 3
+    hitEffect: flakExplosion
+    despawnEffect: flakExplosion
+    shootEffect: shootSmall
+    smokeEffect: shootSmallSmoke
+    backColor: "a4a9b1"
+    frontColor: "fff1d2"
+    trailColor: "d5bb89"
+    trailWidth: 0.8
+    trailLength: 5
+  }
+  steel: {
+    type: FlakBulletType
+    damage: 24
+    speed: 8
+    lifetime: 32
+    width: 8
+    height: 12
+    ammoMultiplier: 4
+    collidesAir: true
+    collidesGround: false
+    collidesTiles: false
+    splashDamage: 64
+    splashDamageRadius: 32
+    explodeRange: 22
+    explodeDelay: 2
+    flakInterval: 3
+    hitEffect: flakExplosionBig
+    despawnEffect: flakExplosionBig
+    shootEffect: shootSmall
+    smokeEffect: shootSmallSmoke
+    backColor: "abb8c6"
+    frontColor: "ffffff"
+    trailColor: "b7d6ed"
+    trailWidth: 1
+    trailLength: 6
+  }
+}
+category: turret
+requirements: [
+  ferrum/180
+  steel/120
+  copper/100
+  silicon/90
+]
+// Water is optional: ammunition alone is sufficient to fire.
+coolant: {
+  type: ConsumeLiquid
+  liquid: water
+  amount: 0.1
+}

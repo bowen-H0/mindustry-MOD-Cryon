@@ -9,6 +9,14 @@ mechLegColor: 8a7355
 faceTarget: true
 stepSound:mechStepSmall
 
+abilities: [
+  { type: ForceFieldAbility
+    radius: 30
+    regen: 1
+    max: 800
+    cooldown: 480
+  }
+]
 weapons: [
   {
     name: nitrum-flame-cannon
@@ -29,7 +37,7 @@ weapons: [
       damage: 60
       damageInterval: 5
       lifetime: 60
-      length: 88
+      length: 101.2
       ammoMultiplier: 1.4
       knockback: 0.15
       pierceCap: 3

@@ -21,8 +21,10 @@ import mindustry.content.Blocks;
 
 public class AravisEnvironment {
     public static ParticleWeather sandstorm;
+    public static Attribute groundwater;
 
     public static void load(){
+        groundwater=Attribute.exists("cryon-aravis-groundwater")?Attribute.get("cryon-aravis-groundwater"):Attribute.add("cryon-aravis-groundwater");
         new MalisMetalFloor(Blocks.metalTiles6.asFloor());
         new MalisMetalFloor(Blocks.metalTiles12.asFloor());
         new MalisMetalFloor(Blocks.metalTiles4.asFloor());

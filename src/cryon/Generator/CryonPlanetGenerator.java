@@ -57,29 +57,29 @@ public class CryonPlanetGenerator extends PlanetGenerator{
         for(Sector sector : planet.sectors){
             float distance = position.dst(sector.tile.v);
             if(sector.hasEnemyBase() && !sector.isCaptured()){
-                float difficultyOffset = sector.preset == null ? 0f : Math.max(0f, sector.preset.difficulty / 10f * 0.03f - 0.03f);
+                float difficultyOffset = sector.preset == null ? 0f : sector.preset.difficulty / 10f * 0.03f - 0.03f;
                 enemyDistance = Math.min(enemyDistance, distance - difficultyOffset);
             }else if(sector.hasBase() && distance < friendlyDistance){
                 friendlyDistance = distance;
                 coverage = sector.info.lightCoverage;
             }
         }
-        // Serpulo scales distance by 0.25: a base lights a district, not one face.
+        // Match ordinary Serpulo base lights, without the special megabase profile.
         float noise = Simplex.noise3d(baseSeed, 3, 0.4, 9,
                 position.x, position.y + 370f, position.z);
         float lightScale = Math.min(coverage / 50000f, 1.3f);
         if(lightScale < 1f) lightScale = Interp.pow5Out.apply(lightScale);
-        // Leave unlit streets between small clusters instead of filling a solid disk.
-        float clusters = Simplex.noise3d(baseSeed + 71, 2, 0.5, 65,
-                position.x, position.y + 90f, position.z);
-        if(clusters < 0.54f) return;
         float brightness = Simplex.noise3d(baseSeed, 1, 1, 9,
                 position.x, position.y + 99f, position.z);
-        if(enemyDistance * 0.25f + noise * 0.035f < 0.065f){
-            out.set(Team.crux.color).mul(0.8f + brightness * 0.4f);
+        float colorNoise = Simplex.noise3d(baseSeed, 1, 1, 9,
+                position.x, position.y + 999f, position.z);
+        if(enemyDistance * 0.25f + noise * 0.06f < 0.045f){
+            out.set(Team.crux.color).mul(0.8f + brightness * 0.4f)
+                    .lerp(Team.sharded.color, 0.2f * colorNoise);
         }else if(friendlyDistance * 0.25f + Simplex.noise3d(baseSeed, 3, 0.4, 9,
-                position.x, position.y + 600f, position.z) * 0.035f < 0.065f * lightScale){
-            out.set(Team.sharded.color).mul(0.7f + brightness * 0.4f);
+                position.x, position.y + 600f, position.z) * 0.07f < 0.05f * lightScale){
+            out.set(Team.sharded.color).mul(0.7f + brightness * 0.4f)
+                    .lerp(Team.crux.color, 0.3f * colorNoise);
         }
     }
 

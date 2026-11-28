@@ -57,6 +57,12 @@ public class PurgeDefenseCheck{
         check(barrage!=original && original.ammoMultiplier==conversion,"native Afflict modified");
         check(barrage.intervalBullet!=original.intervalBullet && original.intervalBullet.homingDelay==homingDelay,
             "native Afflict subprojectiles modified");
+        check(barrage.hitColor.r>barrage.hitColor.g*2 && barrage.trailColor.equals(barrage.hitColor),"Main barrage is not red");
+        check(barrage.intervalBullet.hitColor.equals(barrage.hitColor),"Fragments are not red");
+        check(barrage.damage==original.damage && barrage.lifetime==original.lifetime
+            && barrage.intervalBullet.damage==original.intervalBullet.damage
+            && barrage.intervalBullets/barrage.bulletInterval==original.intervalBullets/original.bulletInterval
+            && barrage.fragBullets==original.fragBullets,"Barrage no longer matches native Afflict damage/emission budget");
         Bullet main=Groups.bullet.find(b -> b.type==barrage);
         check(main!=null,"main projectile not fired");
         int before=Groups.bullet.size();

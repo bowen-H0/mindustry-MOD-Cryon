@@ -1,6 +1,6 @@
 type: ItemTurret
 name: 焦土
-description: 消耗余晖合金，齐射散布的集束炮弹，落地后迸射燃烧子弹药，对大片地面区域实施轰炸。
+description: 使用余晖合金齐射集束弹轰炸地面；铀弹改为单发重型弹头，每枚产生10格半径的巨型爆炸，施加10秒辐射，并在12格范围引燃地面和敌军。铀弹每发消耗4个铀，装填需6.25秒，可选水冷加速。
 size: 4
 health: 3600
 range: 320
@@ -24,6 +24,45 @@ maxAmmo: 30
 ammoPerShot: 4
 consumeAmmoOnce: true
 ammoTypes: {
+  uranium: {
+    type: cryon.Type.UraniumSiegeShell
+    speed: 4
+    lifetime: 85
+    scaleLife: true
+    shootPattern: {
+      type: ShootPattern
+      shots: 1
+    }
+    damage: 40
+    splashDamage: 450
+    splashDamageRadius: 80
+    collidesAir: false
+    collidesGround: true
+    collidesTiles: false
+    despawnHit: true
+    pierce: false
+    pierceBuilding: false
+    ammoMultiplier: 1
+    reloadMultiplier: 0.4
+    width: 16
+    height: 22
+    backColor: 718b43
+    frontColor: fff5bc
+    trailColor: b9ee7b
+    trailWidth: 3.5
+    trailLength: 24
+    lightColor: b9ee7b
+    lightRadius: 48
+    lightOpacity: 0.45
+    shootEffect: shootBig
+    smokeEffect: shootBigSmoke
+    hitEffect: { type: cryon.Fx.UraniumShellImpact }
+    despawnEffect: none
+    hitSound: explosionbig
+    hitShake: 7
+    status: radiated
+    statusDuration: 600
+  }
   ashes-alloy: {
     type: ArtilleryBulletType
     speed: 4

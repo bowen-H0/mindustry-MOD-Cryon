@@ -3,3 +3,5 @@ variants: 1
 speedMultiplier: 1
 mapColor: "8d7056"
 playerUnmineable: true
+
+attributes: { cryon-aravis-groundwater: 0.03 }

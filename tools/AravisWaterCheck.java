@@ -41,10 +41,12 @@ public class AravisWaterCheck {
         Planet planet = new Planet("aravis", Planets.sun, 1f, 2);
         Vars.content.setCurrentMod(null);
         ContentParser parser = new ContentParser();
+        Fi radiation = new Fi("content/status/radiated.hjson");
+        parser.parse(mod, "radiated", radiation.readString(), radiation, ContentType.status);
         for(Fi f : new Fi("content/units/aravis").list())
             parser.parse(mod, f.nameWithoutExtension(), f.readString(), f, ContentType.unit);
         String[] blocks = {"dune-sand", "aeolian-sand", "red-sand", "gravel-sand", "dune-sand-wall",
-                "aeolian-sand-wall", "red-sand-wall", "ore-ferrum", "ore-manganese", "ore-nickel"};
+                "aeolian-sand-wall", "red-sand-wall", "ore-ferrum", "ore-manganese", "ore-nickel", "ore-uranium", "oasis-soil", "vegetated-soil"};
         for(String name : blocks){
             Fi f = new Fi("content/blocks/environment/aravis/" + name + ".hjson");
             parser.parse(mod, name, f.readString(), f, ContentType.block);
@@ -230,7 +232,7 @@ public class AravisWaterCheck {
         float flameDps=0;
         for(var weapon:nitrum.weapons){
             var flame=(mindustry.entities.bullet.ContinuousFlameBulletType)weapon.bullet;
-            check(flame.length<100 && weapon.shootStatus!=StatusEffects.slow,"Nitrum close-assault specialization missing");
+            check(flame.length<110 && weapon.shootStatus!=StatusEffects.slow,"Nitrum close-assault specialization missing");
             flameDps+=flame.continuousDamage();
         }
         near(flameDps,1440f,"Nitrum twin flame DPS incorrect");

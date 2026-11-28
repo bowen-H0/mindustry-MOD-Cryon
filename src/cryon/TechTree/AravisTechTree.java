@@ -21,6 +21,8 @@ public class AravisTechTree extends ModPlanetTechTree {
         // 这里只写挂在根节点下面的子节点
         addAuto(Kind.BLOCK, "core-conquest", null);
         addAuto(Kind.BLOCK, "core-dominion", "core-conquest");
+        addAuto(Kind.BLOCK, "core-hegemony", "core-dominion");
+        addAuto(Kind.BLOCK, "intergalactic-accelerator", "core-dominion");
 
         // ---- BLOCK ----
         addAuto(Kind.BLOCK, "anti-wind-conveyor", "core-conquest");
@@ -51,6 +53,7 @@ public class AravisTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "extension-drill", "aeolian-drill");
         addAuto(Kind.BLOCK, "aravis-impact-drill", "extension-drill");
         addAuto(Kind.BLOCK, "aeolian-pump", "aeolian-drill");
+        addAuto(Kind.BLOCK, "aravis-deep-water-pump", "aeolian-pump");
         addAuto(Kind.LIQUID, "water", "aeolian-pump");
         addAuto(Kind.LIQUID, "oil", "aeolian-pump");
         addAuto(Kind.LIQUID, "slag", "aeolian-pump");
@@ -59,6 +62,7 @@ public class AravisTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "aeolian-liquid-junction", "aeolian-conduit");
         addAuto(Kind.BLOCK, "aeolian-liquid-bridge", "aeolian-conduit");
         addAuto(Kind.BLOCK, "aeolian-node", "aeolian-drill");
+        addAuto(Kind.BLOCK, "aravis-text-display", "aeolian-node");
         addAuto(Kind.BLOCK, "large-team-flag-projector", "aeolian-node");
         addAuto(Kind.BLOCK, "planet-projector", "large-team-flag-projector");
         addAuto(Kind.BLOCK, "wind-turbine", "aeolian-node");
@@ -82,6 +86,7 @@ public class AravisTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "terra", "saxum");
         addAuto(Kind.BLOCK, "fractura", "chisel");
         addAuto(Kind.BLOCK, "volans", "fusillade");
+        addAuto(Kind.BLOCK, "aravis-skyguard", "fusillade");
 
         addAuto(Kind.BLOCK, "arche", "fusillade");
         addAuto(Kind.BLOCK, "emberglow", "arche");
@@ -94,6 +99,8 @@ public class AravisTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "steel-wall-large", "steel-wall");
         addAuto(Kind.BLOCK, "armor-alloy-wall", "steel-wall");
         addAuto(Kind.BLOCK, "armor-alloy-wall-large", "armor-alloy-wall");
+        addAuto(Kind.BLOCK, "depleted-uranium-wall", "armor-alloy-wall");
+        addAuto(Kind.BLOCK, "depleted-uranium-wall-large", "depleted-uranium-wall");
 
         addAuto(Kind.BLOCK, "mech-unit-factory", "core-conquest");
         addAuto(Kind.BLOCK, "aravis-army-headquarters", "mech-unit-factory");
@@ -110,14 +117,19 @@ public class AravisTechTree extends ModPlanetTechTree {
             addAuto(Kind.UNIT, "aravis-" + name, "aravis-air-headquarters");
         }
         addAuto(Kind.BLOCK, "aravis-unit-repairer", "mech-unit-factory");
+        addAuto(Kind.BLOCK, "aravis-advanced-unit-repairer", "aravis-unit-repairer");
+        addAuto(Kind.BLOCK, "aravis-force-projector", "depleted-uranium-wall");
         addAuto(Kind.BLOCK, "mech-unit-reconstructor", "mech-unit-factory");
         addAuto(Kind.BLOCK, "advanced-mech-reconstructor", "mech-unit-reconstructor");
+        addAuto(Kind.BLOCK, "aravis-heavy-mech-reconstructor", "advanced-mech-reconstructor");
+        addAuto(Kind.BLOCK, "aravis-ultimate-mech-reconstructor", "aravis-heavy-mech-reconstructor");
 
 
         add(Kind.UNIT, "jaspis", "mech-unit-factory",r(CryonItems.hardSteel, 60, CryonContent.item("silicon"), 100, CryonItems.ferrum, 100));
         add(Kind.UNIT, "nitrum", "advanced-mech-reconstructor",r(CryonItems.hardSteel, 60, CryonContent.item("silicon"), 100, CryonItems.ferrum, 100));
         add(Kind.UNIT, "obsidianum", "mech-unit-reconstructor",r(CryonItems.armorAlloy, 160, CryonContent.item("silicon"), 200, CryonContent.item("lead"), 200));
         add(Kind.UNIT, "hematites", "nitrum",r(CryonItems.armorAlloy, 160, CryonContent.item("silicon"), 200, CryonContent.item("lead"), 200));
+        add(Kind.UNIT, "aravis-molybdenite", "hematites", r(CryonItems.armorAlloy, 2400, CryonItems.hardSteel, 2000, CryonItems.ashesAlloy, 1500, CryonContent.item("silicon"), 2800, CryonItems.nickel, 1600));
 
 
 
@@ -150,6 +162,7 @@ public class AravisTechTree extends ModPlanetTechTree {
 
         addAuto(Kind.ITEM, "nickel", "manganese");
         addAuto(Kind.ITEM, "tungsten", "nickel");
+        addAuto(Kind.ITEM, "uranium", "nickel");
 
 
 
@@ -173,6 +186,7 @@ public class AravisTechTree extends ModPlanetTechTree {
                 "aravis-hover-tank", "aravis-shorekeeper", "aravis-needlewing",
                 "aravis-violet-falcon", "aravis-ash-kite");
         sectorGate("checkpoint", "saxum", "fractura");
+        sectorGate("terminus", "intergalactic-accelerator");
 
 
 

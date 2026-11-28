@@ -33,7 +33,8 @@ public final class PlanetTraits{
             "monomer", "dimer", "oligomer", "polymer", "macromolecule",
             "particle", "momentum", "inertia", "gravity", "singularity");
     private static final ObjectSet<String> aravis = ObjectSet.with(
-            "jaspis", "obsidianum", "nitrum", "hematites", "vindex", "imperator");
+            "jaspis", "obsidianum", "nitrum", "hematites", "vindex", "imperator",
+            "aravis-abrade", "aravis-rattle", "aravis-usurp", "aravis-deter", "aravis-overbear");
     private static final Stat heatAdaptation = new Stat("cryon-heat-adaptation");
     private static final Stat coldAdaptation = new Stat("cryon-cold-adaptation");
     private static final Stat crystalAdaptation = new Stat("cryon-crystal-adaptation");
@@ -70,11 +71,12 @@ public final class PlanetTraits{
             String name = type.name.startsWith("cryon-") ? type.name.substring(6) : type.name;
             boolean local = type.minfo.mod != null && "cryon".equals(type.minfo.mod.name);
             boolean isPorphyra = local && porphyra.contains(name);
-            boolean isCryon = local && !isPorphyra && !aravis.contains(name);
+            boolean isAravis = local && (aravis.contains(name) || name.startsWith("aravis-"));
+            boolean isCryon = local && !isPorphyra && !isAravis;
             boolean isErekir = type instanceof ErekirUnitType
                     || (type.isVanilla() && type.shownPlanets != null && type.shownPlanets.contains(Planets.erekir));
-            if(isPorphyra){
-                type.immunities.add(PlanetEnvironmentStatuses.crystallized);
+            if(isPorphyra) type.immunities.add(PlanetEnvironmentStatuses.crystallized);
+            if(isPorphyra || isAravis){
                 type.envDisabled &= ~Env.scorching;
                 type.envEnabled |= Env.scorching;
             }

@@ -1,0 +1,110 @@
+# 辉锑防空巡逻。只连接需要保护的建筑；不连接时保护己方核心。
+# enabled 改为 0 并重新导入，可释放本处理器接管的车辆并清除其标记。
+set enabled 1
+set clearance 4
+set arrival 2
+op floor baseX @thisx 0
+op floor baseY @thisy 0
+op mul owner baseY @mapw
+op add owner owner baseX
+op add owner owner 1
+op mul tagBase owner 65536
+
+main:
+ubind @cryon-aravis-flak-car
+jump noUnits equal @unit null
+sensor dead @unit @dead
+jump main notEqual dead 0
+sensor controlled @unit @controlled
+jump main equal controlled @ctrlPlayer
+jump main equal controlled @ctrlCommand
+jump checkFlag notEqual controlled @ctrlProcessor
+sensor controller @unit @controller
+jump main notEqual controller @this
+
+checkFlag:
+sensor mark @unit @flag
+jump recruit equal mark 0
+op sub packed 0 mark
+op idiv markedOwner packed 65536
+jump main notEqual markedOwner owner
+op mod route packed 65536
+jump release equal enabled 0
+jump selectBuilding always 0 0
+
+recruit:
+jump main equal enabled 0
+op max buildings @links 1
+op mul points buildings 4
+op mod route nextRoute points
+op add nextRoute nextRoute 1
+op add packed tagBase route
+op sub mark 0 packed
+ucontrol flag mark 0 0 0 0
+
+selectBuilding:
+op max buildings @links 1
+op mul points buildings 4
+op mod route route points
+op idiv linkIndex route 4
+jump core equal @links 0
+getlink guard linkIndex
+jump validate always 0 0
+
+core:
+ulocate building core false @copper homeX homeY found guard
+jump validate notEqual guard null
+set guard @this
+
+validate:
+sensor dead guard @dead
+jump nextPoint notEqual dead 0
+sensor guardTeam guard @team
+sensor myTeam @this @team
+jump nextPoint notEqual guardTeam myTeam
+sensor homeX guard @x
+sensor homeY guard @y
+sensor buildingSize guard @size
+op div radius buildingSize 2
+op add radius radius clearance
+op max radius radius 6
+op mod corner route 4
+op mul angle corner 90
+op cos dx angle 0
+op sin dy angle 0
+op mul dx dx radius
+op mul dy dy radius
+op add patrolX homeX dx
+op add patrolY homeY dy
+
+# 只在本车射程内搜索敌机，不追逐远离建筑的目标。
+uradar enemy flying any distance 0 1 threat
+jump patrol equal threat null
+ucontrol targetp threat 1 0 0 0
+ucontrol stop 0 0 0 0 0
+jump main always 0 0
+
+patrol:
+ucontrol targetp null 0 0 0 0
+ucontrol within patrolX patrolY arrival reached 0
+jump nextPoint notEqual reached 0
+ucontrol pathfind patrolX patrolY 0 0 0
+jump main always 0 0
+
+nextPoint:
+op add route route 1
+op mod route route points
+op add packed tagBase route
+op sub mark 0 packed
+ucontrol flag mark 0 0 0 0
+jump main always 0 0
+
+release:
+ucontrol targetp null 0 0 0 0
+ucontrol flag 0 0 0 0 0
+ucontrol unbind 0 0 0 0 0
+jump main always 0 0
+
+noUnits:
+wait 0.2
+jump main always 0 0

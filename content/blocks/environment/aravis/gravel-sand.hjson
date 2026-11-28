@@ -4,3 +4,5 @@ speedMultiplier: 1
 mapColor: "a8855c"
 itemDrop: sand
 playerUnmineable: true
+
+attributes: { cryon-aravis-groundwater: 0.08 }

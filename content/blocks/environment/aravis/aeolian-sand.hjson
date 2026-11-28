@@ -6,4 +6,5 @@
     "mapColor": "9C9284",
     "itemDrop": "sand",
     playerUnmineable: true
+    attributes: { cryon-aravis-groundwater: 0.15 }
 }

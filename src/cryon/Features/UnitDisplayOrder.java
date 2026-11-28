@@ -25,14 +25,14 @@ public final class UnitDisplayOrder{
         line("thread process kernel");
         line("comet bolide umbra sagitta hydra");
         line("subsonic transonic supersonic relativistic superluminal");
-        line("jaspis obsidianum nitrum hematites");
+        line("jaspis obsidianum nitrum hematites aravis-molybdenite");
         line("aravis-abrade aravis-rattle aravis-usurp aravis-deter aravis-overbear");
         line("buffer guardian peak blaze eternal");
         line("monomer dimer oligomer polymer macromolecule");
         line("benignitas salus propugno ratio veritas");
         line("receptor synapse ganglion cortex connectome");
         line("littorina natica murex charonia syrinx");
-        line("vindex imperator");
+        line("vindex imperator aravis-praetor");
         line("particle momentum inertia gravity singularity");
         line("nadir apex exotic libration lagrange");
         line("startrail transit halo aphelion firmament");

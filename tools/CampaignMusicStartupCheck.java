@@ -76,6 +76,7 @@ public class CampaignMusicStartupCheck{
         // Avoid the bundled library's first-run import/restart during this audio check.
         Fi.get("单位发射台library.jar").copyTo(dir.child("mods").child("unitlaunch.jar"));
         Events.on(ClientLoadEvent.class, event -> {
+            Core.settings.put("cryon-mod-music", true);
             Core.settings.put("musicvol", 40);
             // Wait for normal desktop updates; do not click a menu or manually play music.
             Timer.schedule(CampaignMusicStartupCheck::checkPlayback, 4f);

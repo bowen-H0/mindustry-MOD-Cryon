@@ -1,6 +1,6 @@
 type: ItemTurret
 name: "飞矢"
-description: "高精度重型炮塔。发射高速穿甲弹，射速适中，单发伤害极高。"
+description: 高精度重型炮塔。支持铁、钢、硬钢和铀弹；硬钢弹提升破甲和射程，铀弹提供更高单发伤害与辐射。
 size: 3
 health: 1800
 range: 180
@@ -18,6 +18,51 @@ maxAmmo: 20
 ammoPerShot: 1
 ammoUseEffect: casing2
 ammoTypes: {
+  "hard-steel": {
+    "type": "BasicBulletType",
+    "damage": 260,
+    "speed": 16,
+    "lifetime": 16,
+    "width": 8,
+    "height": 16,
+    "collidesAir": true,
+    "ammoMultiplier": 3,
+    "backColor": "71797e",
+    "frontColor": "ffffff",
+    "trailColor": "b5c6cf",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "hitEffect": "hitBulletColor",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootSmallSmoke",
+    "pierce": true,
+    "pierceBuilding": false,
+    "pierceCap": 3,
+    "pierceArmor": true,
+    "rangeChange": 40
+  }
+  "uranium": {
+    "type": "BasicBulletType",
+    "damage": 360,
+    "speed": 18,
+    "lifetime": 15,
+    "width": 8,
+    "height": 16,
+    "collidesAir": true,
+    "ammoMultiplier": 3,
+    "backColor": "9cc76b",
+    "frontColor": "ffffff",
+    "trailColor": "9cc76b",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "hitEffect": "hitBulletColor",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootSmallSmoke",
+    "pierceArmor": true,
+    "status": "radiated",
+    "statusDuration": 600,
+    "rangeChange": 56
+  }
   ferrum: {
     type: BasicBulletType
     damage: 90
@@ -43,7 +88,7 @@ ammoTypes: {
     type: BasicBulletType
     damage: 130
     speed: 13
-    lifetime: 13
+    lifetime: 15
     width: 9
     height: 24
     pierceCap: 3

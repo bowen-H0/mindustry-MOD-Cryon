@@ -1,0 +1,12 @@
+Assets (built-in image_gen, new art only):
+sprites/blocks/liquid/aravis-deep-water-pump.png
+sprites/blocks/environment/aravis/oasis-soil1.png
+sprites/blocks/environment/aravis/vegetated-soil1.png
+Prepared by tools/prepare_deep_pump_sprites.py. Raw sources: tools/art-sources/deep-pump-generated.png and deep-soils-generated.png.
+
+Final pump prompt:
+Use case: stylized-concept. Asset type: one Mindustry top-down building sprite, 3 by 3 game tiles (native sprite 96x96 logical pixels), on genuinely transparent background. A compact low-efficiency deep groundwater extraction pump, square industrial gray steel foundation, desaturated brown/ochre corner brackets matching Mindustry desert technology, one central circular covered borehole housing and mechanical motor assembly, two narrow dull cyan water gauges, a few muted olive-green fastener accents hinting uranium-based construction. Strict flat top-down orthographic game sprite, chunky crisp pixel art with a small palette, light from upper left, dark simple outlines, no perspective, no visible sides, no letters, no symbols, no glow, no effects. Near-square silhouette occupying about 90 percent of frame with small even transparent margin. Static self-contained complete building (base, center and details in one sprite), visually readable at 96x96. Match classic restrained Mindustry factory art.
+
+Final soil sheet prompt:
+Use case: stylized-concept. Asset type: one two-cell pixel-art terrain sprite sheet for a Mindustry desert planet, exact 2:1 aspect ratio, two equal square seamless ground tiles edge to edge, no padding, no border, no text. LEFT tile: oasis soil, muted warm taupe earth with subtle desaturated olive-green ground vegetation and small light sandy grains, moderately moist soil but no water. RIGHT tile: vegetated soil, drier taupe-brown earth with much sparser muted olive plant flecks and sandy grains. Flat top-down terrain textures, 32x32 logical pixels per tile, classic Mindustry floor tile style, simple irregular scattered short patches, restrained 8-color palette, low contrast, no large shapes, no rocks, no trees, no objects, no shading/perspective, no gradients, no grid lines. Both tile textures fill their entire square with opaque ground. Seamless appearance within each tile. Left greener than right, neither saturated or lush bright grass.
+

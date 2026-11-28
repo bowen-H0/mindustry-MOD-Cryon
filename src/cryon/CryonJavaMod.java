@@ -46,6 +46,7 @@ import mindustry.type.weapons.PointDefenseWeapon;
 import mindustry.type.weapons.RepairBeamWeapon;
 import mindustry.ui.dialogs.BaseDialog;
 import mindustry.world.Block;
+import mindustry.world.blocks.campaign.Accelerator;
 import mindustry.world.blocks.heat.HeatConductor;
 import mindustry.world.blocks.heat.HeatProducer;
 import mindustry.world.blocks.payloads.Constructor;
@@ -185,6 +186,7 @@ public class CryonJavaMod extends Mod {
         cryon.Content.OrbitalUnits.load();
         CrystalStatueBlock.loadContent();
         AravisEnvironment.load();
+        new AravisDeepWaterPump("aravis-deep-water-pump");
         cryon.Content.AravisRtsUnits.load();
         cryon.Content.AravisSiegeTanks.load();
         PorphyraEnvironment.load();
@@ -196,6 +198,17 @@ public class CryonJavaMod extends Mod {
         new TeamFlagProjector("team-flag-projector");
         new TeamFlagProjector("large-team-flag-projector", 4, 2.5f);
         new cryon.Type.PlanetProjector("planet-projector");
+        // Register the native accelerator without custom building logic or configuration.
+        Accelerator originalAccelerator = (Accelerator)Blocks.interplanetaryAccelerator;
+        Accelerator accelerator = new Accelerator("intergalactic-accelerator");
+        accelerator.requirements(originalAccelerator.category, originalAccelerator.buildVisibility, originalAccelerator.requirements);
+        accelerator.researchCostMultiplier = originalAccelerator.researchCostMultiplier;
+        accelerator.powerBufferRequirement = originalAccelerator.powerBufferRequirement;
+        accelerator.launchBlock = originalAccelerator.launchBlock;
+        accelerator.size = 15;
+        accelerator.consumePower(originalAccelerator.consPower.usage);
+        accelerator.buildCostMultiplier = originalAccelerator.buildCostMultiplier;
+        accelerator.scaledHealth = originalAccelerator.scaledHealth;
         new NuclearArbiter("disarmament");
         new UnityTurret("unity");
         new cryon.Type.QuantumCommunicationComputer("quantum-communication-computer");
@@ -1962,6 +1975,13 @@ public class CryonJavaMod extends Mod {
         LoadTiming.measure("loadContent / DestroyerUnit", DestroyerUnit::load);
         ScriptRegistry.register("virus-intrusion", "病毒入侵（锁定关卡）", VirusIntrusionScript::new);
         ScriptRegistry.register("example", "示例脚本", ExampleScript::new);
+        ScriptRegistry.register(cryon.Script.CoreSupplyScript.id, "script.core-supply.name", cryon.Script.CoreSupplyScript::new);
+        ScriptRegistry.register(cryon.Script.CoreCommandScript.id, "script.core-command.name", cryon.Script.CoreCommandScript::new);
+        ScriptRegistry.register(cryon.Script.StibnitePatrolScript.id, "script.stibnite-patrol.name", cryon.Script.StibnitePatrolScript::new);
+        ScriptRegistry.register(cryon.Script.EmergencyFleetScript.id, "script.emergency-fleet.name", cryon.Script.EmergencyFleetScript::new);
+        ScriptRegistry.register(cryon.Script.InitialUnitsScript.id, "script.initial-units.name", cryon.Script.InitialUnitsScript::new);
+        ScriptRegistry.register(cryon.Script.CenterCameraLockScript.id, "script.center-camera-lock.name", cryon.Script.CenterCameraLockScript::new);
+        cryon.Script.CenterCameraLockScript.install();
         ScriptRegistry.register("astro_observatory", "天文观测", AstroObservatoryScript::new);
 
         ScriptRegistry.register("orbital_strike", "轨道打击", OrbitalStrikeScript::new);
@@ -2006,6 +2026,7 @@ public class CryonJavaMod extends Mod {
         NanoLegUnits.install();
         cryon.Story.StoryProgress.install();
         MainMenuTheme.install();
+        cryon.Features.StarMapTime.install();
         CampaignMusic.install();
         OrbitalSupport.install();
         OrbitalPhysics.install();
@@ -2014,12 +2035,14 @@ public class CryonJavaMod extends Mod {
         UnderwaterEditor.install();
         MapAlliances.install();
         EditorUi.install();
+        EditorSelectionTool.install();
         cryon.Features.PlanetProjectionRenderer.install();
         cryon.Features.SacredRiftRenderer.install();
         SpaceJump.install();
         cryon.Story.DesolateIntrusion.install();
         cryon.UI.RadioDialogue.install();
         DesolatePlainScript.install();
+        cryon.Script.EmergencyFleetScript.install();
         LoadTiming.measure("init / environment", CryonEnvironment::init);
         LoadTiming.measure("init / depths environment", cryon.Content.CryonDepthsEnvironment::init);
         LoadTiming.measure("init / aravis environment", AravisEnvironment::init);

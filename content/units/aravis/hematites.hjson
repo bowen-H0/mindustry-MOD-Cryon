@@ -1,7 +1,7 @@
 type: mech
 speed: 0.4
 flying: false
-targetAir: false
+targetAir: true
 targetGround: true
 health: 10400
 armor: 20
@@ -10,6 +10,18 @@ outlineColor: 5c4d33
 mechLegColor: 8a7355
 faceTarget: true
 stepSound:mechStep
+abilities: [
+  { type: ShieldArcAbility
+    radius: 46
+    angle: 120
+    regen: 2
+    max: 2400
+    cooldown: 600
+    width: 8
+    whenShooting: false
+    chanceDeflect: 0
+  }
+]
 weapons: [
   {
     name: hematites-piercing-cannon
@@ -28,8 +40,8 @@ weapons: [
       type: BasicBulletType
       damage: 180
       speed: 7
-      lifetime: 20
-      collidesAir: false
+      lifetime: 23
+      collidesAir: true
       collidesGround: true
 
       pierce: true

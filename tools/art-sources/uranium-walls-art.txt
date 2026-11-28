@@ -1,0 +1,9 @@
+New assets (built-in image_gen):
+sprites/blocks/walls/aravis/depleted-uranium-wall.png (32x32)
+sprites/blocks/walls/aravis/depleted-uranium-wall-large.png (64x64)
+Raw sheet: tools/art-sources/uranium-walls-generated.png
+Preparation: tools/prepare_uranium_wall_sprites.py, native pixel sizes and shared eight-color palette; existing sprites are never overwritten.
+
+Final generation prompt:
+Use case: stylized-concept. Asset type: ONE transparent pixel-art sprite sheet for a Mindustry mod, two equally sized square cells side by side, no labels or dividers. LEFT sprite small 1x1 depleted uranium alloy defensive wall, RIGHT sprite large 2x2 version. Classic Mindustry wall artwork: pure flat orthographic top-down square slab, chunky simple pixel-art bevels, muted olive gray-green dense metal, dark slate outline/shadows bottom right and lighter top-left bevel, a few muted reddish-brown seam/rivet accents representing ember alloy. Small wall has one single inset square center plate, large wall has four interlocked inset plates divided by a restrained cross seam, unified thick square outer frame. Large wall should feel like a sturdy enlarged variant, with simple flat surfaces. No perspective, no protruding pipes, no machinery, no flags, no text, no radiation symbol, no lights, no glowing areas, no effects. Minimal 6-8 color palette, clean straight stepped pixel edges, unmistakable top-down square defense blocks. Each square fills about 85 percent of its cell, equal padding with genuine transparency around each. Intended native final sizes are 32x32 for left sprite and 64x64 for right sprite. Entire sheet aspect ratio 2:1. This is new art; do not edit any existing files.
+

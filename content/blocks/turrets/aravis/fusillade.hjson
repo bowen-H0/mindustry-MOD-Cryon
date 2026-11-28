@@ -1,6 +1,6 @@
 type: ItemTurret
 name: "连珠"
-description: "近程速射炮塔。"
+description: 近程速射炮塔。铜弹用于起步防御，钢弹提高输出，硬钢弹强化破甲与射程，余晖合金弹造成燃烧爆炸。后期弹药可让旧防线继续作战。
 size: 2
 health: 2900
 range: 110
@@ -21,6 +21,70 @@ shoot: {
   spread: 15
 }
 ammoTypes: {
+  "steel": {
+    "type": "BasicBulletType",
+    "damage": 22,
+    "speed": 6,
+    "lifetime": 24,
+    "width": 8,
+    "height": 16,
+    "collidesAir": true,
+    "ammoMultiplier": 3,
+    "backColor": "71797e",
+    "frontColor": "ffffff",
+    "trailColor": "b5c6cf",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "hitEffect": "hitBulletColor",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootSmallSmoke",
+    "reloadMultiplier": 1.1
+  }
+  "hard-steel": {
+    "type": "BasicBulletType",
+    "damage": 34,
+    "speed": 7,
+    "lifetime": 24,
+    "width": 8,
+    "height": 16,
+    "collidesAir": true,
+    "ammoMultiplier": 3,
+    "backColor": "71797e",
+    "frontColor": "ffffff",
+    "trailColor": "b5c6cf",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "hitEffect": "hitBulletColor",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootSmallSmoke",
+    "pierceArmor": true,
+    "rangeChange": 24
+  }
+  "ashes-alloy": {
+    "type": "BasicBulletType",
+    "damage": 26,
+    "speed": 6,
+    "lifetime": 24,
+    "width": 8,
+    "height": 16,
+    "collidesAir": true,
+    "ammoMultiplier": 3,
+    "backColor": "71797e",
+    "frontColor": "ffffff",
+    "trailColor": "b5c6cf",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "hitEffect": "hitBulletColor",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootSmallSmoke",
+    "splashDamage": 12,
+    "splashDamageRadius": 14,
+    "status": "burning",
+    "statusDuration": 360,
+    "incendChance": 0.2,
+    "incendAmount": 1,
+    "incendSpread": 8
+  }
   copper: {
     type: BasicBulletType
     damage: 12

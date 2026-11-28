@@ -51,7 +51,7 @@ public class AravisGeneratorCheck {
         for(Fi f : new Fi("content/units/aravis").list())
             parser.parse(mod, f.nameWithoutExtension(), f.readString(), f, ContentType.unit);
         String[] blocks = {"dune-sand", "aeolian-sand", "red-sand", "gravel-sand", "dune-sand-wall",
-                "aeolian-sand-wall", "red-sand-wall", "ore-ferrum", "ore-manganese", "ore-nickel"};
+                "aeolian-sand-wall", "red-sand-wall", "ore-ferrum", "ore-manganese", "ore-nickel", "ore-uranium", "oasis-soil", "vegetated-soil"};
         for(String name : blocks){
             Fi f = new Fi("content/blocks/environment/aravis/" + name + ".hjson");
             parser.parse(mod, name, f.readString(), f, ContentType.block);

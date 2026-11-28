@@ -1,6 +1,6 @@
 type: ItemTurret
 name: "凿岩"
-description: "重型破甲炮塔。发射镍芯钻弹,射速极慢。"
+description: 重型破甲炮塔。镍弹爆炸并散射碎片；硬钢弹强化破甲与射程，铀弹以更慢装填换取更强爆炸和辐射碎片。
 size: 3
 health: 2000
 range: 190
@@ -17,6 +17,105 @@ maxAmmo: 12
 ammoPerShot: 2
 ammoUseEffect: casing3
 ammoTypes: {
+  "hard-steel": {
+    "type": "ArtilleryBulletType",
+    "damage": 0,
+    "speed": 5,
+    "lifetime": 65,
+    "scaleLife": true,
+    "collidesAir": false,
+    "collidesGround": true,
+    "collidesTiles": false,
+    "despawnHit": true,
+    "splashDamage": 400,
+    "splashDamageRadius": 48,
+    "ammoMultiplier": 2,
+    "width": 14,
+    "height": 18,
+    "hitEffect": "massiveExplosion",
+    "despawnEffect": "none",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootBigSmoke",
+    "backColor": "71797e",
+    "frontColor": "fff1ce",
+    "trailColor": "b5c6cf",
+    "trailWidth": 2.5,
+    "trailLength": 14,
+    "pierceArmor": true,
+    "buildingDamageMultiplier": 0.9,
+    "rangeChange": 24,
+    "fragBullets": 6,
+    "fragRandomSpread": 360,
+    "fragBullet": {
+      "type": "BasicBulletType",
+      "damage": 60,
+      "speed": 5,
+      "lifetime": 18,
+      "width": 8,
+      "height": 16,
+      "collidesAir": false,
+      "ammoMultiplier": 3,
+      "backColor": "71797e",
+      "frontColor": "ffffff",
+      "trailColor": "b5c6cf",
+      "trailWidth": 1.5,
+      "trailLength": 7,
+      "hitEffect": "hitBulletColor",
+      "shootEffect": "shootBig",
+      "smokeEffect": "shootSmallSmoke",
+      "pierceArmor": true
+    }
+  }
+  "uranium": {
+    "type": "ArtilleryBulletType",
+    "damage": 0,
+    "speed": 5,
+    "lifetime": 65,
+    "scaleLife": true,
+    "collidesAir": false,
+    "collidesGround": true,
+    "collidesTiles": false,
+    "despawnHit": true,
+    "splashDamage": 720,
+    "splashDamageRadius": 64,
+    "ammoMultiplier": 2,
+    "width": 14,
+    "height": 18,
+    "hitEffect": "massiveExplosion",
+    "despawnEffect": "none",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootBigSmoke",
+    "backColor": "9cc76b",
+    "frontColor": "fff1ce",
+    "trailColor": "9cc76b",
+    "trailWidth": 2.5,
+    "trailLength": 14,
+    "status": "radiated",
+    "statusDuration": 600,
+    "reloadMultiplier": 0.8,
+    "fragBullets": 8,
+    "fragRandomSpread": 360,
+    "fragBullet": {
+      "type": "BasicBulletType",
+      "damage": 80,
+      "speed": 5,
+      "lifetime": 18,
+      "width": 8,
+      "height": 16,
+      "collidesAir": false,
+      "ammoMultiplier": 3,
+      "backColor": "71797e",
+      "frontColor": "ffffff",
+      "trailColor": "b5c6cf",
+      "trailWidth": 1.5,
+      "trailLength": 7,
+      "hitEffect": "hitBulletColor",
+      "shootEffect": "shootBig",
+      "smokeEffect": "shootSmallSmoke",
+      "status": "radiated",
+      "statusDuration": 360
+    }
+  }
   nickel: {
     type: ArtilleryBulletType
     speed: 3

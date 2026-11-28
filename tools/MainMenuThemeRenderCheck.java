@@ -48,8 +48,8 @@ public class MainMenuThemeRenderCheck{
     static void click(String name){Button button=(Button)Core.scene.find(name);check(button!=null,"Missing theme button: "+name);button.fireClick();}
     static void settings(){
         Vars.ui.settings.show();Core.scene.act();
-        TextButton entry=Vars.ui.settings.find(actor->actor instanceof TextButton&&((TextButton)actor).getText().toString().equals(Core.bundle.get("cryon.menu-theme.title")));
-        check(entry!=null,"Settings has no Main Menu Theme entry");entry.fireClick();Core.scene.act();
+        TextButton entry=Vars.ui.settings.find(actor->actor instanceof TextButton&&((TextButton)actor).getText().toString().equals(Core.bundle.get("settings.graphics")));
+        check(entry!=null,"Settings has no native Graphics entry");entry.fireClick();Core.scene.act();
     }
     static PlanetRenderer renderer(){return (PlanetRenderer)get(background,"renderer");}
     static Planet planet(){return Vars.content.planet("cryon-cryon");}

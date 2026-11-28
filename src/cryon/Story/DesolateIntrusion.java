@@ -34,14 +34,15 @@ public final class DesolateIntrusion {
         IntrusionMusic.install();
         Events.on(ClientLoadEvent.class, event -> {
             if(headless) return;
-            ui.settings.addCategory(Core.bundle.get("cryon.intrusion.settings"), table -> {
+            ui.settings.game.pref(new cryon.Features.SettingsSection("cryon.intrusion.settings", table -> {
                 table.add(Core.bundle.get("cryon.intrusion.preview-description")).wrap().width(440f).pad(12f);
                 table.row();
                 table.button(Core.bundle.get("cryon.intrusion.preview"), () -> {
                     ui.settings.hide(null);
                     preview();
-                }).width(300f).height(54f).pad(12f);
-            });
+                }).width(300f).height(54f).pad(12f).get().name = "cryon-intrusion-preview";
+                table.row();
+            }));
         });
         Events.on(WorldLoadEvent.class, event -> prepareWorld());
         Events.on(SaveLoadEvent.class, event -> prepareWorld());

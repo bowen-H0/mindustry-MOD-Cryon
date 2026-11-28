@@ -1,6 +1,6 @@
 type: ItemTurret
 name: "凿击"
-description: "重型单管炮塔。"
+description: 重型单管炮塔。铜弹用于基础轰炸，硬钢弹强化破甲，余晖合金弹用于范围燃烧，铀弹造成更强爆炸和辐射。
 size: 3
 health: 3600
 range: 210
@@ -16,6 +16,92 @@ recoils: 1
 recoil: 6
 shake: 4
 ammoTypes: {
+  "hard-steel": {
+    "type": "ArtilleryBulletType",
+    "damage": 0,
+    "speed": 5,
+    "lifetime": 65,
+    "scaleLife": true,
+    "collidesAir": false,
+    "collidesGround": true,
+    "collidesTiles": false,
+    "despawnHit": true,
+    "splashDamage": 170,
+    "splashDamageRadius": 48,
+    "ammoMultiplier": 2,
+    "width": 14,
+    "height": 18,
+    "hitEffect": "massiveExplosion",
+    "despawnEffect": "none",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootBigSmoke",
+    "backColor": "71797e",
+    "frontColor": "fff1ce",
+    "trailColor": "b5c6cf",
+    "trailWidth": 2.5,
+    "trailLength": 14,
+    "pierceArmor": true,
+    "buildingDamageMultiplier": 1.3,
+    "rangeChange": 24
+  }
+  "ashes-alloy": {
+    "type": "ArtilleryBulletType",
+    "damage": 0,
+    "speed": 5,
+    "lifetime": 65,
+    "scaleLife": true,
+    "collidesAir": false,
+    "collidesGround": true,
+    "collidesTiles": false,
+    "despawnHit": true,
+    "splashDamage": 280,
+    "splashDamageRadius": 64,
+    "ammoMultiplier": 2,
+    "width": 14,
+    "height": 18,
+    "hitEffect": "massiveExplosion",
+    "despawnEffect": "none",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootBigSmoke",
+    "backColor": "71797e",
+    "frontColor": "fff1ce",
+    "trailColor": "b5c6cf",
+    "trailWidth": 2.5,
+    "trailLength": 14,
+    "status": "burning",
+    "statusDuration": 480,
+    "incendChance": 1,
+    "incendAmount": 5,
+    "incendSpread": 48
+  }
+  "uranium": {
+    "type": "ArtilleryBulletType",
+    "damage": 0,
+    "speed": 5,
+    "lifetime": 65,
+    "scaleLife": true,
+    "collidesAir": false,
+    "collidesGround": true,
+    "collidesTiles": false,
+    "despawnHit": true,
+    "splashDamage": 650,
+    "splashDamageRadius": 80,
+    "ammoMultiplier": 2,
+    "width": 14,
+    "height": 18,
+    "hitEffect": "massiveExplosion",
+    "despawnEffect": "none",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootBigSmoke",
+    "backColor": "9cc76b",
+    "frontColor": "fff1ce",
+    "trailColor": "9cc76b",
+    "trailWidth": 2.5,
+    "trailLength": 14,
+    "status": "radiated",
+    "statusDuration": 600,
+    "reloadMultiplier": 0.8
+  }
   copper: {
     type: ArtilleryBulletType
     damage: 260

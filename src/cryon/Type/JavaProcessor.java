@@ -46,6 +46,18 @@ public class JavaProcessor extends Block {
                     ((RadioDialogueScript)b.script).configure(source);
                     cryon.UI.RadioDialogue.broadcastDismiss();
                 }catch(RuntimeException ignored){ /* Reject invalid map/network configuration. */ }
+            }else if(id != null && id.startsWith(StibnitePatrolScript.configPrefix)){
+                if(b.scriptLocked()) return;
+                String units = id.substring(StibnitePatrolScript.configPrefix.length());
+                if(!StibnitePatrolScript.validSelection(units)) return;
+                if(!(b.script instanceof StibnitePatrolScript)) b.setScript(StibnitePatrolScript.id);
+                ((StibnitePatrolScript)b.script).configure(units);
+            }else if(id != null && id.startsWith(InitialUnitsScript.configPrefix)){
+                if(b.scriptLocked()) return;
+                String roster=id.substring(InitialUnitsScript.configPrefix.length());
+                if(!InitialUnitsScript.validConfiguration(roster)) return;
+                if(!(b.script instanceof InitialUnitsScript)) b.setScript(InitialUnitsScript.id);
+                ((InitialUnitsScript)b.script).configure(roster);
             }else if(b.script instanceof NuclearCleansingScript && id != null && id.startsWith("nuclear-cleansing:")){
                 ((NuclearCleansingScript)b.script).configure(id.substring("nuclear-cleansing:".length()));
             }else{
@@ -142,6 +154,8 @@ public class JavaProcessor extends Block {
 
         @Override
         public Object config() {
+            if(script instanceof StibnitePatrolScript) return StibnitePatrolScript.configPrefix + ((StibnitePatrolScript)script).selection();
+            if(script instanceof InitialUnitsScript) return InitialUnitsScript.configPrefix + ((InitialUnitsScript)script).selection();
             if(script instanceof RadioDialogueScript) return RadioDialogueScript.configPrefix + ((RadioDialogueScript)script).source();
             return scriptId;
         }

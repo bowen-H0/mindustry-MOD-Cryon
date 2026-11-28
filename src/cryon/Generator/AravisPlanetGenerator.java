@@ -99,14 +99,18 @@ public class AravisPlanetGenerator extends PlanetGenerator {
     protected void generate(){
         Block dunes = block("dune-sand"), sand = block("aeolian-sand");
         Block red = block("red-sand"), gravel = block("gravel-sand");
+        Block oasis = block("oasis-soil"), vegetation = block("vegetated-soil");
         Block duneWall = block("dune-sand-wall"), sandWall = block("aeolian-sand-wall");
         Block redWall = block("red-sand-wall");
-        Block iron = block("ore-ferrum"), manganese = block("ore-manganese"), nickel = block("ore-nickel");
+        Block iron = block("ore-ferrum"), manganese = block("ore-manganese"), nickel = block("ore-nickel"), uranium = block("ore-uranium");
 
         for(Tile tile : tiles){
             float biome = sample(0, tile.x, tile.y, 80f);
             Block ground = biome < 0.36f ? red : biome > 0.64f ? gravel
                     : sample(11, tile.x, tile.y, 36f) > 0.53f ? sand : dunes;
+            float moisture = sample(41, tile.x, tile.y, 36f);
+            if(moisture > 0.68f) ground = oasis;
+            else if(moisture > 0.61f) ground = vegetation;
             tile.setFloor(ground.asFloor());
             tile.setOverlay(Blocks.air);
             boolean edge = tile.x < 2 || tile.y < 2 || tile.x >= width - 2 || tile.y >= height - 2;
@@ -128,9 +132,9 @@ public class AravisPlanetGenerator extends PlanetGenerator {
         }
         inverseFloodFill(tiles.get(spawnX, spawnY));
 
-        Block[] ores = {iron, Blocks.oreCopper, Blocks.oreCoal, manganese, nickel};
+        Block[] ores = {iron, Blocks.oreCopper, Blocks.oreCoal, manganese, nickel, uranium};
         for(Block ore : ores){
-            int count = ore == iron ? 25 : ore == nickel ? 10 : 18;
+            int count = ore == iron ? 25 : ore == uranium ? 6 : ore == nickel ? 10 : 18;
             for(int i = 0; i < count; i++){
                 int x = rand.random(8, width - 9), y = rand.random(8, height - 9);
                 if(Mathf.dst(x, y, spawnX, spawnY) > 20f){
@@ -144,6 +148,13 @@ public class AravisPlanetGenerator extends PlanetGenerator {
         vein(spawnX - 7, spawnY + 12, 3, Blocks.oreCoal);
         vein(spawnX + 7, spawnY + 12, 2, manganese);
         vein(enemyX + 7, enemyY, 3, nickel);
+        // A small high-tier deposit along the cleared route remains reachable in every random sector.
+        float uraniumRoute = 0.6f;
+        int uraniumX = Math.round(Mathf.lerp(spawnX, enemyX, uraniumRoute)
+                + Mathf.sin(uraniumRoute * Mathf.PI2) * width * 0.06f);
+        int uraniumY = Math.round(Mathf.lerp(spawnY, enemyY, uraniumRoute));
+        vein(uraniumX, uraniumY, 3, uranium);
+        tiles.get(uraniumX, uraniumY).setOverlay(uranium);
         tiles.get(enemyX, enemyY).setOverlay(Blocks.spawn);
         Schematics.placeLaunchLoadout(spawnX, spawnY);
         AravisLiquidResources.ensure(tiles, tiles.get(spawnX, spawnY));

@@ -5,6 +5,7 @@ import arc.Events;
 import arc.audio.Music;
 import arc.files.Fi;
 import arc.struct.Seq;
+import arc.struct.ObjectMap;
 import arc.util.Log;
 import cryon.CryonJavaMod;
 import cryon.Story.IntrusionMap;
@@ -17,35 +18,89 @@ import static mindustry.Vars.*;
 
 /** Native menu playback and planet-scoped campaign playlists. */
 public final class CampaignMusic{
+    public static final String setting = "cryon-mod-music";
     private static boolean installed;
+    private static boolean applied;
+    private static boolean loadFailed;
     private static Music[] tracks;
     private static MenuPlaylist menu;
     private static SoundControl owner;
     private static Seq<Music> ambient, dark, boss;
+    private static Music originalMenu;
+    private static final ObjectMap<Planet, Music> launchMusic = new ObjectMap<>();
 
     private CampaignMusic(){}
+
+    public static boolean enabled(){ return Core.settings.getBool(setting, false); }
+
+    public static void setEnabled(boolean value){
+        if(value) loadFailed = false;
+        Core.settings.put(setting, value);
+        Core.settings.forceSave();
+        applyPreference();
+    }
 
     public static void install(){
         if(installed || headless) return;
         installed = true;
         Events.on(ClientLoadEvent.class, event -> {
-            load();
+            ui.settings.sound.checkPref(setting, false, CampaignMusic::setEnabled);
             // Run after all ClientLoad listeners, when native music registration is complete.
-            Core.app.post(CampaignMusic::startMenuPlayback);
+            Core.app.post(CampaignMusic::applyPreference);
         });
         Events.run(Trigger.update, () -> {
-            if(tracks == null) return;
+            if(enabled() != applied) applyPreference();
+            if(!applied) return;
             updateCampaign();
             menu.update();
         });
         Events.on(ResetEvent.class, event -> restore());
         Core.app.addListener(new arc.ApplicationListener(){
             @Override public void dispose(){
-                restore();
-                if(menu != null) menu.stop();
+                deactivate();
                 if(tracks != null) for(Music track : tracks) track.dispose();
             }
         });
+    }
+
+    private static void applyPreference(){
+        if(enabled() == applied) return;
+        if(enabled()){
+            if(tracks == null && !loadFailed) load();
+            if(tracks == null) return;
+            originalMenu = Musics.menu;
+            Musics.menu = menu;
+            launchMusic.clear();
+            for(Planet planet : content.planets()){
+                if(isModPlanet(planet)){
+                    launchMusic.put(planet, planet.launchMusic);
+                    planet.launchMusic = menu;
+                }
+            }
+            applied = true;
+            startMenuPlayback();
+            updateCampaign();
+        }else{
+            deactivate();
+            if(control != null && control.sound != null && state != null){
+                if(state.isMenu()) control.sound.update();
+                else if(state.isGame() && !IntrusionMap.active()) control.sound.playRandom();
+            }
+        }
+    }
+
+    private static void deactivate(){
+        restore();
+        if(menu != null && menu.isPlaying()){
+            if(control != null && control.sound != null) control.sound.stop();
+            menu.stop();
+        }
+        if(applied && Musics.menu == menu) Musics.menu = originalMenu;
+        for(var entry : launchMusic){
+            if(entry.key.launchMusic == menu) entry.key.launchMusic = entry.value;
+        }
+        launchMusic.clear();
+        applied = false;
     }
 
     private static void startMenuPlayback(){
@@ -64,11 +119,8 @@ public final class CampaignMusic{
             second = loadTrack(root, "cryon-ultimatum.ogg");
             tracks = new Music[]{first, second};
             menu = new MenuPlaylist();
-            Musics.menu = menu;
-            for(Planet planet : content.planets()){
-                if(isModPlanet(planet)) planet.launchMusic = menu;
-            }
         }catch(Exception error){
+            loadFailed = true;
             if(first != null) first.dispose();
             if(second != null) second.dispose();
             Log.err("[Cryon] Could not load campaign BGM", error);

@@ -1,6 +1,6 @@
 type: ItemTurret
 name: "始祖"
-description: "重型火焰喷射塔。灼烧并穿透前方所有敌人。"
+description: 重型火焰喷射塔。煤用于常规燃烧，余晖合金提高伤害并点燃地面，铀弹强化破甲并附加辐射；高级燃料扩大喷射距离。
 size: 3
 health: 2400
 range: 110
@@ -25,6 +25,76 @@ shoot: {
   spread: 6
 }
 ammoTypes: {
+  "ashes-alloy": {
+    "type": "BulletType",
+    "damage": 55,
+    "speed": 6,
+    "lifetime": 24,
+    "hitSize": 11,
+    "ammoMultiplier": 6,
+    "pierce": true,
+    "pierceBuilding": true,
+    "pierceCap": 8,
+    "collidesAir": true,
+    "hittable": false,
+    "keepVelocity": false,
+    "buildingDamageMultiplier": 0.6,
+    "status": "burning",
+    "statusDuration": 600,
+    "rangeChange": 24,
+    "shootEffect": "none",
+    "smokeEffect": "none",
+    "hitEffect": "hitFlameSmall",
+    "despawnEffect": "none",
+    "trailChance": 1,
+    "trailEffect": {
+      "type": "ParticleEffect",
+      "particles": 2,
+      "lifetime": 22,
+      "length": 7,
+      "sizeFrom": 10,
+      "sizeTo": 0,
+      "colorFrom": "ffb461",
+      "colorTo": "ffb46100"
+    },
+    "incendChance": 0.3,
+    "incendAmount": 2,
+    "incendSpread": 12
+  }
+  "uranium": {
+    "type": "BulletType",
+    "damage": 85,
+    "speed": 6,
+    "lifetime": 24,
+    "hitSize": 11,
+    "ammoMultiplier": 6,
+    "pierce": true,
+    "pierceBuilding": true,
+    "pierceCap": 8,
+    "collidesAir": true,
+    "hittable": false,
+    "keepVelocity": false,
+    "buildingDamageMultiplier": 0.6,
+    "status": "radiated",
+    "statusDuration": 600,
+    "rangeChange": 24,
+    "shootEffect": "none",
+    "smokeEffect": "none",
+    "hitEffect": "hitFlameSmall",
+    "despawnEffect": "none",
+    "trailChance": 1,
+    "trailEffect": {
+      "type": "ParticleEffect",
+      "particles": 2,
+      "lifetime": 22,
+      "length": 7,
+      "sizeFrom": 10,
+      "sizeTo": 0,
+      "colorFrom": "b9ee7b",
+      "colorTo": "b9ee7b00"
+    },
+    "pierceArmor": true
+  }
   coal: {
     type: BulletType
     damage: 28

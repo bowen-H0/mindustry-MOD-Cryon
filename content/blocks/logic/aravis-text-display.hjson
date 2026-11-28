@@ -1,0 +1,9 @@
+type: cryon.Type.ScrollingTextDisplay
+size: 2
+health: 240
+category: logic
+requirements: [
+  ferrum/35
+  silicon/20
+  copper/15
+]

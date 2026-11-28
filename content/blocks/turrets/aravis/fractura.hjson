@@ -1,6 +1,6 @@
 type: ItemTurret
 name: "破碎"
-description: "高级镍弹散射炮塔。齐射穿甲弹丸，拦截逼近的地面重装单位。"
+description: 地面散射炮塔。镍弹用于常规拦截，硬钢弹强化破甲与射程，余晖合金弹造成燃烧爆炸，铀弹重创并辐射逼近的装甲单位。
 size: 3
 health: 2200
 range: 176
@@ -23,6 +23,77 @@ shoot: {
   spread: 5
 }
 ammoTypes: {
+  "hard-steel": {
+    "type": "BasicBulletType",
+    "damage": 125,
+    "speed": 8,
+    "lifetime": 27,
+    "width": 8,
+    "height": 16,
+    "collidesAir": false,
+    "ammoMultiplier": 3,
+    "backColor": "71797e",
+    "frontColor": "ffffff",
+    "trailColor": "b5c6cf",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "hitEffect": "hitBulletColor",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootSmallSmoke",
+    "pierce": true,
+    "pierceBuilding": true,
+    "pierceCap": 3,
+    "pierceArmor": true,
+    "buildingDamageMultiplier": 0.65,
+    "rangeChange": 16
+  }
+  "ashes-alloy": {
+    "type": "BasicBulletType",
+    "damage": 95,
+    "speed": 8,
+    "lifetime": 25,
+    "width": 8,
+    "height": 16,
+    "collidesAir": false,
+    "ammoMultiplier": 3,
+    "backColor": "71797e",
+    "frontColor": "ffffff",
+    "trailColor": "b5c6cf",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "hitEffect": "hitBulletColor",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootSmallSmoke",
+    "splashDamage": 32,
+    "splashDamageRadius": 20,
+    "status": "burning",
+    "statusDuration": 480
+  }
+  "uranium": {
+    "type": "BasicBulletType",
+    "damage": 165,
+    "speed": 8,
+    "lifetime": 27,
+    "width": 8,
+    "height": 16,
+    "collidesAir": false,
+    "ammoMultiplier": 3,
+    "backColor": "9cc76b",
+    "frontColor": "ffffff",
+    "trailColor": "9cc76b",
+    "trailWidth": 1.5,
+    "trailLength": 7,
+    "hitEffect": "hitBulletColor",
+    "shootEffect": "shootBig",
+    "smokeEffect": "shootSmallSmoke",
+    "pierce": true,
+    "pierceBuilding": true,
+    "pierceCap": 3,
+    "status": "radiated",
+    "statusDuration": 600,
+    "buildingDamageMultiplier": 0.65,
+    "rangeChange": 16
+  }
   nickel: {
     type: BasicBulletType
     speed: 7

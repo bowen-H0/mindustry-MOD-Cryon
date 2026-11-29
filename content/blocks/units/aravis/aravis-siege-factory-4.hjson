@@ -1,0 +1,16 @@
+type: cryon.Type.AravisSiegeFactory
+name: T4攻城单位工厂
+description: 直接制造T4震慑攻城单位。可选供水：每秒耗水6单位，生产速度提升50%；缺水时按原速工作。
+spriteSource: cryon-aravis-heavy-mech-reconstructor
+size: 7
+health: 4200
+category: units
+consumes: { power: 27 }
+requirements: [ferrum/800, hard-steel/650, armor-alloy/500, ashes-alloy/250, silicon/700]
+plans: [
+  {
+    unit: aravis-deter
+    time: 10800
+    requirements: [ferrum/200, hard-steel/260, armor-alloy/300, ashes-alloy/150, silicon/400, tungsten/120]
+  }
+]

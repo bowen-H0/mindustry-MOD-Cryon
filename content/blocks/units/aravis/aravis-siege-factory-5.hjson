@@ -1,0 +1,16 @@
+type: cryon.Type.AravisSiegeFactory
+name: T5攻城单位工厂
+description: 直接制造T5倾轧攻城单位。可选供水：每秒耗水6单位，生产速度提升50%；缺水时按原速工作。
+spriteSource: cryon-aravis-ultimate-mech-reconstructor
+size: 9
+health: 6800
+category: units
+consumes: { power: 54 }
+requirements: [ferrum/1800, hard-steel/1500, armor-alloy/1200, ashes-alloy/700, silicon/1600, nickel/700]
+plans: [
+  {
+    unit: aravis-overbear
+    time: 18000
+    requirements: [ferrum/350, hard-steel/600, armor-alloy/700, ashes-alloy/400, silicon/850, nickel/400, tungsten/300]
+  }
+]

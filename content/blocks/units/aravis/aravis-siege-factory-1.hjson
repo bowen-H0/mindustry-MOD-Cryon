@@ -1,0 +1,16 @@
+type: cryon.Type.AravisSiegeFactory
+name: T1攻城单位工厂
+description: 直接制造T1剥蚀攻城单位。可选供水：每秒耗水6单位，生产速度提升50%；缺水时按原速工作。
+spriteSource: cryon-mech-unit-factory
+size: 3
+health: 500
+category: units
+consumes: { power: 4.5 }
+requirements: [ferrum/100, steel/60, silicon/80]
+plans: [
+  {
+    unit: aravis-abrade
+    time: 1800
+    requirements: [ferrum/50, steel/30, silicon/30]
+  }
+]

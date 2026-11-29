@@ -1,0 +1,16 @@
+type: cryon.Type.AravisSiegeFactory
+name: T3攻城单位工厂
+description: 直接制造T3侵夺攻城单位。可选供水：每秒耗水6单位，生产速度提升50%；缺水时按原速工作。
+spriteSource: cryon-advanced-mech-reconstructor
+size: 5
+health: 2600
+category: units
+consumes: { power: 15 }
+requirements: [ferrum/350, hard-steel/220, armor-alloy/180, ashes-alloy/80, silicon/250]
+plans: [
+  {
+    unit: aravis-usurp
+    time: 6300
+    requirements: [ferrum/120, hard-steel/80, armor-alloy/100, ashes-alloy/60, silicon/160, nickel/60]
+  }
+]

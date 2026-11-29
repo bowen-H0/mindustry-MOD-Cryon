@@ -1,0 +1,16 @@
+type: cryon.Type.AravisSiegeFactory
+name: T2攻城单位工厂
+description: 直接制造T2撼动攻城单位。可选供水：每秒耗水6单位，生产速度提升50%；缺水时按原速工作。
+spriteSource: cryon-mech-unit-reconstructor
+size: 3
+health: 800
+category: units
+consumes: { power: 7.5 }
+requirements: [ferrum/120, armor-alloy/80, silicon/90]
+plans: [
+  {
+    unit: aravis-rattle
+    time: 3600
+    requirements: [ferrum/70, hard-steel/40, armor-alloy/50, silicon/70]
+  }
+]

@@ -1,9 +1,12 @@
 type: BeamNode
 name: "风蚀节点"
-description: "节点之间传输电力。"
+description: "节点之间传输电力，可储存1000单位电力，在供电不足时自动释放。"
 size: 1
 health: 140
 category: power
+outputsPower: true
+consumesPower: true
+consumes: { power: { capacity: 1000, buffered: true } }
 range: 7
 pulseScl: 7.0
 pulseMag: 0.05

@@ -6,7 +6,7 @@ health: 800
 hasPower: true
 hasItems: true
 consumes: {
-  power: 9.0
+  power: 7.5
   items: {
     items: [
       silicon/40
@@ -14,7 +14,7 @@ consumes: {
     ]
   }
 }
-constructTime: 3600
+constructTime: 2700
 upgrades: [
   [jaspis, obsidianum]
 ]

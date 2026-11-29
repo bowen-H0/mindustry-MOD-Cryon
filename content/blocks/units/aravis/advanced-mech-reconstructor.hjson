@@ -3,10 +3,10 @@ name: 高级重构厂
 description: 将黑曜机甲重构为T3硝石喷火机甲。
 size: 5
 health: 2600
-constructTime: 7200
+constructTime: 4500
 itemCapacity: 160
 consumes: {
-  power: 18
+  power: 15
   items: {
     items: [silicon/120, armor-alloy/100, ashes-alloy/60]
   }

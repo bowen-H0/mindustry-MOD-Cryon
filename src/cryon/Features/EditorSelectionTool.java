@@ -3,6 +3,7 @@ package cryon.Features;
 import arc.Core;
 import arc.Events;
 import arc.graphics.Color;
+import arc.graphics.Pixmap;
 import arc.graphics.g2d.*;
 import arc.input.KeyCode;
 import arc.math.Mathf;
@@ -13,6 +14,7 @@ import arc.scene.ui.Slider;
 import arc.scene.ui.Button;
 import arc.scene.ui.CheckBox;
 import arc.scene.ui.TextButton;
+import arc.scene.ui.Dialog;
 import arc.scene.ui.layout.Table;
 import arc.struct.*;
 import arc.util.Reflect;
@@ -23,6 +25,7 @@ import mindustry.game.EventType.*;
 import mindustry.gen.Icon;
 import mindustry.graphics.Pal;
 import mindustry.ui.Styles;
+import mindustry.core.Platform;
 import mindustry.world.Tiles;
 
 /** Modal select -> copy -> drag/transform -> commit workflow. Map navigation is frozen until exit. */
@@ -42,6 +45,7 @@ public final class EditorSelectionTool{
     private static Mode mode=Mode.idle;
     private static boolean installed,selected,dragging,syncing,excluding;
     private static int x1,y1,x2,y2,anchorX,anchorY,dragX,dragY;
+    private static int activePointer=-1;
     private static float lockedZoom,lockedX,lockedY,pivotX,pivotY;
     private static String status="";
     private static final Vec2 position=new Vec2();
@@ -54,6 +58,15 @@ public final class EditorSelectionTool{
     }
     private static boolean editing(){return Vars.ui!=null&&Vars.ui.editor.isShown()&&!Vars.state.isGame()&&Vars.editor.width()>0;}
     public static boolean isActive(){return mode!=Mode.idle;}
+    private static boolean editorOnTop(){
+        // Scene.getDialog only checks focus; our input shield owns that focus.
+        var children=Core.scene.root.getChildren();
+        for(int i=children.size-1;i>=0;i--){
+            Element child=children.get(i);
+            if(child instanceof Dialog dialog&&dialog.visible&&dialog.isShown())return dialog==Vars.ui.editor;
+        }
+        return false;
+    }
     private static void update(){
         if(!editing()){if(isActive())finish();return;}
         MapView current=Vars.ui.editor.getView();
@@ -61,7 +74,8 @@ public final class EditorSelectionTool{
         view=current;document=Vars.world.tiles;
         if(!isActive())return;
         freezeCamera();layout();
-        if(Core.input.keyTap(KeyCode.escape)){finish();return;}
+        if(!editorOnTop())return;
+        if(Core.input.keyTap(KeyCode.escape)||Core.input.keyTap(KeyCode.back)){finish();return;}
         if(Core.input.ctrl()&&Core.input.keyTap(KeyCode.c))copySelection();
         if(Core.input.ctrl()&&Core.input.keyTap(KeyCode.v))commit();
     }
@@ -73,7 +87,7 @@ public final class EditorSelectionTool{
         lockedZoom=Reflect.get(MapView.class,view,"zoom");lockedX=Reflect.get(MapView.class,view,"offsetx");lockedY=Reflect.get(MapView.class,view,"offsety");
         options.floors=Vars.editor.showFloor;options.terrain=Vars.editor.showTerrain;options.blocks=Vars.editor.showBuildings;
         options.angle=0f;options.flipX=options.flipY=false;options.excluded.clear();excluding=false;
-        selected=dragging=false;clipboard=null;preview=null;mode=Mode.select;
+        selected=false;stopDragging();clipboard=null;preview=null;mode=Mode.select;
         shield=new Element(){
             @Override public void act(float delta){super.act(delta);if(isActive())freezeCamera();}
             @Override public void draw(){drawOverlay();}
@@ -98,8 +112,10 @@ public final class EditorSelectionTool{
         Reflect.set(MapView.class,view,"zoom",lockedZoom);Reflect.set(MapView.class,view,"offsetx",lockedX);Reflect.set(MapView.class,view,"offsety",lockedY);
         view.setTool(EditorTool.pick);
         // The shield owns focus, so the native editor's polled tool/menu shortcuts do not run.
-        if(Core.scene.getKeyboardFocus()==Vars.ui.editor||Core.scene.getKeyboardFocus()==null)Core.scene.setKeyboardFocus(shield);
-        if(Core.scene.getScrollFocus()==view)Core.scene.setScrollFocus(shield);
+        if(editorOnTop()){
+            if(Core.scene.getKeyboardFocus()==Vars.ui.editor||Core.scene.getKeyboardFocus()==null)Core.scene.setKeyboardFocus(shield);
+            if(Core.scene.getScrollFocus()==view)Core.scene.setScrollFocus(shield);
+        }
     }
     private static void layout(){
         shield.setBounds(0,0,Vars.ui.editor.getWidth(),Vars.ui.editor.getHeight());
@@ -109,7 +125,7 @@ public final class EditorSelectionTool{
     }
     public static void finish(){
         if(!isActive())return;
-        mode=Mode.idle;dragging=excluding=false;preview=null;
+        mode=Mode.idle;stopDragging();excluding=false;preview=null;
         for(var entry:hidden)entry.key.visible=entry.value;hidden.clear();
         if(view!=null&&previousTool!=null)view.setTool(previousTool);
         previousTool=null;
@@ -122,13 +138,13 @@ public final class EditorSelectionTool{
         if(mode!=Mode.select||!selected){status=Core.bundle.get("cryon.editor.clipboard.no-selection");return;}
         try{
             clipboard=EditorClipboard.copy(Vars.editor,x1,y1,x2,y2,options);
-            anchorX=Math.min(x1,x2);anchorY=Math.min(y1,y2);pivotX=anchorX+clipboard.width/2f;pivotY=anchorY+clipboard.height/2f;mode=Mode.paste;dragging=false;
+            anchorX=Math.min(x1,x2);anchorY=Math.min(y1,y2);pivotX=anchorX+clipboard.width/2f;pivotY=anchorY+clipboard.height/2f;mode=Mode.paste;stopDragging();
             refreshPreview();rebuildPanel();
         }catch(RuntimeException error){status=Core.bundle.get("cryon.editor.clipboard.copy-failed");}
     }
     public static void setAngle(float angle){
         if(!Float.isFinite(angle)||mode!=Mode.paste)return;
-        options.angle=((angle%360f)+360f)%360f;transformChanged();
+        stopDragging();options.angle=((angle%360f)+360f)%360f;transformChanged();
         if(angleSlider!=null&&!syncing){syncing=true;angleSlider.setValue(options.angle);syncing=false;}
     }
     private static void flip(boolean horizontal){
@@ -153,12 +169,36 @@ public final class EditorSelectionTool{
     }
     private static void toggleExclusion(){
         if(mode!=Mode.paste)return;
-        excluding=!excluding;dragging=false;refreshPreview();rebuildPanel();
+        excluding=!excluding;stopDragging();refreshPreview();rebuildPanel();
     }
     private static void excludeAt(int x,int y){
         if(preview==null)return;
         mindustry.world.Block block=preview.blockAt(x,y);
         if(block!=null){options.excluded.add(block);refreshPreview();}
+    }
+    private static void stopDragging(){ dragging=false;activePointer=-1; }
+    public static void saveImage(){
+        if(!isActive()||!selected)return;
+        stopDragging();
+        try{
+            Pixmap image=mode==Mode.paste&&preview!=null
+                ?EditorSelectionImage.create(preview,anchorX,anchorY)
+                :EditorSelectionImage.create(Vars.editor,x1,y1,x2,y2,options);
+            int width=image.width,height=image.height;
+            byte[] png;
+            try{png=EditorSelectionImage.encode(image);}finally{image.dispose();}
+            // Snapshot before opening the native chooser; canceling retains no native image memory.
+            Platform.FileWriter writer=file->{
+                file.writeBytes(png,false);
+                status=Core.bundle.format("cryon.editor.clipboard.image-saved",width,height);
+                Vars.ui.showInfoFade(status);
+            };
+            // v160 moved Platform.export to FileChooser; keep the older compile API compatible.
+            Class.forName("mindustry.ui.FileChooser").getMethod("export",String.class,String.class,Platform.FileWriter.class)
+                .invoke(null,"selection-"+width+"x"+height,"png",writer);
+        }catch(Exception error){
+            status=Core.bundle.get("cryon.editor.clipboard.image-failed");Vars.ui.showErrorMessage(status);
+        }
     }
     public static boolean commit(){
         if(mode!=Mode.paste||clipboard==null)return false;
@@ -197,7 +237,7 @@ public final class EditorSelectionTool{
             .name("cryon-editor-clipboard-show-floor").height(36f).row();
         body.label(()->status).wrap().height(110f).row();
         if(mode==Mode.select){
-            footer.button(Icon.copy,Styles.flati,EditorSelectionTool::copySelection).height(54f)
+            footer.button("@cryon.editor.clipboard.copy",Icon.copy,Styles.flatt,EditorSelectionTool::copySelection).height(54f)
                 .name("cryon-editor-clipboard-copy").tooltip("@cryon.editor.clipboard.copy").disabled(b->!selected).row();
         }else{
             footer.button(excluding?"@cryon.editor.clipboard.exclude-done":"@cryon.editor.clipboard.exclude",Icon.eraser,Styles.flatt,EditorSelectionTool::toggleExclusion)
@@ -216,6 +256,8 @@ public final class EditorSelectionTool{
             footer.button("@cryon.editor.clipboard.paste",Icon.paste,Styles.flatt,EditorSelectionTool::commit)
                 .height(54f).name("cryon-editor-clipboard-paste").disabled(b->preview==null||!preview.valid()).row();
         }
+        footer.button("@cryon.editor.clipboard.save-image",Icon.fileImage,Styles.flatt,EditorSelectionTool::saveImage)
+            .height(50f).name("cryon-editor-clipboard-save-image").tooltip("@cryon.editor.clipboard.image-help").disabled(b->!selected).row();
         footer.button(Icon.cancel,Styles.flati,EditorSelectionTool::finish).height(48f)
             .name("cryon-editor-clipboard-cancel").tooltip("@cancel");
         for(Table section:new Table[]{body,footer})for(Element child:section.getChildren())if(child instanceof TextButton button){
@@ -232,8 +274,10 @@ public final class EditorSelectionTool{
         @Override public boolean touchDown(InputEvent event,float x,float y,int pointer,KeyCode button){
             if(!isActive())return false;
             event.stop();
-            if(button==KeyCode.mouseRight){finish();return true;}
-            if(pointer!=0||button!=KeyCode.mouseLeft&&!Vars.mobile)return true;
+            if(button==KeyCode.mouseRight&&(activePointer==-1||activePointer==pointer)){finish();return true;}
+            // Touch may use mouseLeft, unknown, or no button, even on a desktop touch screen.
+            if(activePointer!=-1||pointer<0||button!=null&&button!=KeyCode.mouseLeft&&button!=KeyCode.unknown)return true;
+            activePointer=pointer;
             int gx=gridX(x),gy=gridY(y);
             if(mode==Mode.select){
                 x1=x2=Mathf.clamp(gx,0,Vars.editor.width()-1);y1=y2=Mathf.clamp(gy,0,Vars.editor.height()-1);
@@ -248,15 +292,21 @@ public final class EditorSelectionTool{
             return true;
         }
         @Override public void touchDragged(InputEvent event,float x,float y,int pointer){
-            if(!isActive())return;event.stop();if(pointer!=0||!dragging)return;
+            if(!isActive())return;event.stop();if(pointer!=activePointer||!dragging)return;
             if(mode==Mode.select){x2=Mathf.clamp(gridX(x),0,Vars.editor.width()-1);y2=Mathf.clamp(gridY(y),0,Vars.editor.height()-1);}
             else moveAnchor(gridX(x)-dragX,gridY(y)-dragY);
         }
         @Override public void touchUp(InputEvent event,float x,float y,int pointer,KeyCode button){
             if(!isActive())return;event.stop();
-            if(pointer!=0||!dragging)return;
-            touchDragged(event,x,y,pointer);dragging=false;
+            if(pointer!=activePointer)return;
+            if(event.isTouchFocusCancel()){stopDragging();return;}
+            if(dragging)touchDragged(event,x,y,pointer);
+            stopDragging();
             if(mode==Mode.select)status=Core.bundle.format("cryon.editor.clipboard.selected",Math.abs(x2-x1)+1,Math.abs(y2-y1)+1);
+        }
+        @Override public boolean keyDown(InputEvent event,KeyCode key){
+            if(isActive()&&editorOnTop()&&(key==KeyCode.escape||key==KeyCode.back)){event.stop();finish();return true;}
+            return false;
         }
         @Override public boolean scrolled(InputEvent event,float x,float y,float amountX,float amountY){event.stop();return true;}
     };

@@ -21,7 +21,7 @@ import mindustry.type.unit.MissileUnitType;
 import mindustry.world.meta.BlockFlag;
 import mindustry.world.meta.Env;
 
-/** A five-tier siege line. Upgrade routes are reserved for future production buildings. */
+/** Five siege tiers, each produced directly by its dedicated Aravis factory. */
 public final class AravisSiegeTanks{
     public static UnitType abrade, rattle, usurp, deter, overbear;
     public static final ObjectMap<UnitType, UnitType> upgrades = new ObjectMap<>();

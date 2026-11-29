@@ -20,7 +20,7 @@ public class IntergalacticAcceleratorRenderCheck{
         check(!Vars.mods.locateMod("cryon").hasContentErrors(),"Packaged content errors");
         Accelerator block=(Accelerator)Vars.content.block("cryon-intergalactic-accelerator");
         Accelerator original=(Accelerator)Blocks.interplanetaryAccelerator;
-        check(block.getClass()==Accelerator.class,"Not native accelerator");
+        check(block.launchBlock==Vars.content.block("cryon-core-hegemony"),"Wrong launch core");
         check(block.region.found()&&block.region.width==480&&block.region.height==480,"Enlarged PNG was not loaded");
         check(block.region!=original.region&&block.region.scale==original.region.scale,"Runtime texture scaling or replacement remains");
         check(block.uiIcon.found()&&block.fullIcon.found(),"Native icon generation failed");

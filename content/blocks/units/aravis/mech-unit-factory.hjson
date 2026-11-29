@@ -7,7 +7,7 @@
   hasPower: true
   hasItems: true
   consumes: {
-    power: 6.0
+    power: 4.5
   }
   requirements: [
     ferrum/100
@@ -19,7 +19,7 @@
   plans: [
     {
       unit: jaspis
-      time: 4800
+      time: 1800
       requirements: [
         silicon/30
         hard-steel/20

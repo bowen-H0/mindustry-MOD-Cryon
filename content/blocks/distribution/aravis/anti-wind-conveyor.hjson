@@ -1,4 +1,4 @@
-type: StackConveyor
+type: cryon.Type.AravisStackConveyor
 name: "抗风传送带"
 description: "能在强风天气下正常运作的基础传送带。"
 size: 1
@@ -9,3 +9,4 @@ category: distribution
 requirements: [
   ferrum/1
 ]
+bridgeReplacement: manganese-bridge

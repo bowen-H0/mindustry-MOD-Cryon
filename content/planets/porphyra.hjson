@@ -2,9 +2,9 @@ parent: "kyanos"
 solarSystem: "kyanos"
 orbitRadius: 130
 radius: 1.15
-accessible: true
+accessible: false
 alwaysUnlocked: true
-visible: true
+visible: false
 startSector: 0
 sectorSize: 2
 mesh: [

@@ -65,10 +65,16 @@ public class StackRouter extends Block{
             Building target = findTarget(lastItem);
             if(target != null){
                 int available = items.get(lastItem);
-                int accepted = target.acceptStack(lastItem, available, this);
+                // Sorters, junctions and bridges implement handleItem rather than
+                // handleStack. Use their transport interface instead of filling an
+                // internal buffer which those blocks never drain.
+                int accepted = 0;
+                while(accepted < available && target.acceptItem(this, lastItem)){
+                    target.handleItem(this, lastItem);
+                    items.remove(lastItem, 1);
+                    accepted++;
+                }
                 if(accepted > 0){
-                    target.handleStack(lastItem, accepted, this);
-                    items.remove(lastItem, accepted);
 
                     unloadEffect.at(this);
 
@@ -81,16 +87,16 @@ public class StackRouter extends Block{
             }
         }
 
-        /** 全向轮询找下一个能接收整堆的邻居；排除掉朝向自己的建筑，不往回发 */
+        /** 轮询同队接收方，排除朝向自己的定向输入，防止往回发。 */
         public Building findTarget(Item item){
             int counter = rotation;
             for(int i = 0; i < proximity.size; i++){
                 Building other = proximity.get((i + counter) % proximity.size);
                 rotation = (rotation + 1) % Math.max(proximity.size, 1);
 
-                if(other.front() == this) continue;
+                if(other.block.rotate && other.front() == this) continue;
 
-                if(other.team == team && other.acceptStack(item, items.get(item), this) > 0){
+                if(other.team == team && other.acceptItem(this, item)){
                     return other;
                 }
             }
@@ -99,14 +105,14 @@ public class StackRouter extends Block{
 
         @Override
         public int acceptStack(Item item, int amount, Teamc source){
+            if(source != null && source.team() != team) return 0;
             if(items.any() && !items.has(item)) return 0;
-            return Math.min(amount, itemCapacity - items.total());
+            return Math.max(0, Math.min(amount, itemCapacity - items.total()));
         }
 
         @Override
         public boolean acceptItem(Building source, Item item){
-            //只屏蔽普通传送带，其他来源（载荷传送带、分拣器、其他建筑等）正常接受
-            if(source.block instanceof mindustry.world.blocks.distribution.Conveyor) return false;
+            if(source != null && source.team != team) return false;
             return (items.empty() || items.has(item)) && items.total() < itemCapacity;
         }
 

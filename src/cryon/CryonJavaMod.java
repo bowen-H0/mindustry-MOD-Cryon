@@ -198,13 +198,18 @@ public class CryonJavaMod extends Mod {
         new TeamFlagProjector("team-flag-projector");
         new TeamFlagProjector("large-team-flag-projector", 4, 2.5f);
         new cryon.Type.PlanetProjector("planet-projector");
-        // Register the native accelerator without custom building logic or configuration.
+        // Keep native accelerator behavior; resolve the HJSON core before native intake capacities are initialized.
         Accelerator originalAccelerator = (Accelerator)Blocks.interplanetaryAccelerator;
-        Accelerator accelerator = new Accelerator("intergalactic-accelerator");
+        Accelerator accelerator = new Accelerator("intergalactic-accelerator"){
+            @Override
+            public void init(){
+                launchBlock = CryonContent.block("core-hegemony");
+                super.init();
+            }
+        };
         accelerator.requirements(originalAccelerator.category, originalAccelerator.buildVisibility, originalAccelerator.requirements);
         accelerator.researchCostMultiplier = originalAccelerator.researchCostMultiplier;
         accelerator.powerBufferRequirement = originalAccelerator.powerBufferRequirement;
-        accelerator.launchBlock = originalAccelerator.launchBlock;
         accelerator.size = 15;
         accelerator.consumePower(originalAccelerator.consPower.usage);
         accelerator.buildCostMultiplier = originalAccelerator.buildCostMultiplier;
@@ -937,11 +942,11 @@ public class CryonJavaMod extends Mod {
             hasItems = true;
             hasLiquids = false;
             itemCapacity = 20;
-            consumePower(3f);
+            consumePower(2f);
 
             requirements(Category.crafting, ItemStack.with(
-                    Items.copper, 85,
-                    CryonItems.ferrum, 100
+                    Items.copper, 60,
+                    CryonItems.ferrum, 80
             ));
 
             recipes.add(new CraftRecipe(
@@ -952,7 +957,7 @@ public class CryonJavaMod extends Mod {
                     new ItemStack[]{
                             new ItemStack(Items.silicon, 2)
                     },
-                    120f
+                    90f
             ));
 
             recipes.add(new CraftRecipe(
@@ -962,7 +967,7 @@ public class CryonJavaMod extends Mod {
                     new ItemStack[]{
                             new ItemStack(Items.lead, 2)
                     },
-                    90f
+                    60f
             ));
             recipes.add(new CraftRecipe(
                     new ItemStack[]{
@@ -972,7 +977,7 @@ public class CryonJavaMod extends Mod {
                     new ItemStack[]{
                             new ItemStack(CryonItems.steel, 2)
                     },
-                    180f
+                    120f
             ));
             recipes.add(new CraftRecipe(
                     new ItemStack[]{
@@ -982,7 +987,7 @@ public class CryonJavaMod extends Mod {
                     new ItemStack[]{
                             new ItemStack(CryonItems.hardSteel, 2)
                     },
-                    360f
+                    210f
             ));
             recipes.add(new CraftRecipe(
                     new ItemStack[]{
@@ -993,7 +998,7 @@ public class CryonJavaMod extends Mod {
                     new ItemStack[]{
                             new ItemStack(CryonItems.armorAlloy, 1)
                     },
-                    540f
+                    300f
             ));
             recipes.add(new CraftRecipe(
                     new ItemStack[]{
@@ -1005,7 +1010,7 @@ public class CryonJavaMod extends Mod {
                     new ItemStack[]{
                             new ItemStack(CryonItems.ashesAlloy, 2)
                     },
-                    720f
+                    420f
             ));
 
             drawer = new DrawMulti(
@@ -1021,31 +1026,31 @@ public class CryonJavaMod extends Mod {
             hasPower = true;
             hasItems = true;
             itemCapacity = 80;
-            consumePower(12f);
+            consumePower(10f);
             requirements(Category.crafting, ItemStack.with(
                     CryonItems.ferrum, 320, CryonItems.hardSteel, 180,
                     CryonItems.armorAlloy, 100, Items.silicon, 220));
-            // Same material ratios as the starter furnace; four times the throughput.
+            // Same material ratios; roughly five times the starter furnace throughput.
             recipes.add(new CraftRecipe(
                     ItemStack.with(CryonItems.steel, 12, CryonItems.manganese, 8, Items.coal, 8),
-                    ItemStack.with(CryonItems.armorAlloy, 4), 540f));
+                    ItemStack.with(CryonItems.armorAlloy, 4), 240f));
             recipes.add(new CraftRecipe(
                     ItemStack.with(CryonItems.armorAlloy, 8, Items.coal, 16,
                             CryonItems.manganese, 8, CryonItems.nickel, 12),
-                    ItemStack.with(CryonItems.ashesAlloy, 8), 720f));
+                    ItemStack.with(CryonItems.ashesAlloy, 8), 360f));
             drawer = new DrawMulti(new DrawDefault(), new DrawFlame());
         }};
         windTurbine = new WindTurbine("wind-turbine") {{
             size = 2;
             health = 260;
             clearAreaSize = 9;        // 以自身为中心，9x9范围内不能有其他建筑/障碍
-            powerProduction = 1.5f;   // 90 power/second at full spin-up
+            powerProduction = 2f;     // 120 power/second at full spin-up
             spinUpTime = 60f * 10f;   // 大约10秒爬升到满功率
             spinDownMultiplier = 3f;  // 一旦被挡住，回落速度是爬升速度的3倍（更快停下来）
 
             requirements(Category.power, ItemStack.with(
-                    Items.copper, 250,
-                    CryonItems.ferrum, 150
+                    Items.copper, 160,
+                    CryonItems.ferrum, 100
             ));
         }};
         //tank
@@ -1979,6 +1984,8 @@ public class CryonJavaMod extends Mod {
         ScriptRegistry.register(cryon.Script.CoreCommandScript.id, "script.core-command.name", cryon.Script.CoreCommandScript::new);
         ScriptRegistry.register(cryon.Script.StibnitePatrolScript.id, "script.stibnite-patrol.name", cryon.Script.StibnitePatrolScript::new);
         ScriptRegistry.register(cryon.Script.EmergencyFleetScript.id, "script.emergency-fleet.name", cryon.Script.EmergencyFleetScript::new);
+        ScriptRegistry.register(cryon.Script.AutoAcceleratorLaunchScript.id, "script.auto-accelerator-launch.name", cryon.Script.AutoAcceleratorLaunchScript::new);
+        ScriptRegistry.register(cryon.Script.InitialOilIgnitionScript.id, "script.initial-oil-ignite.name", cryon.Script.InitialOilIgnitionScript::new);
         ScriptRegistry.register(cryon.Script.InitialUnitsScript.id, "script.initial-units.name", cryon.Script.InitialUnitsScript::new);
         ScriptRegistry.register(cryon.Script.CenterCameraLockScript.id, "script.center-camera-lock.name", cryon.Script.CenterCameraLockScript::new);
         cryon.Script.CenterCameraLockScript.install();
@@ -2026,6 +2033,7 @@ public class CryonJavaMod extends Mod {
         NanoLegUnits.install();
         cryon.Story.StoryProgress.install();
         MainMenuTheme.install();
+        cryon.Features.MainMenuReleaseStatus.install();
         cryon.Features.StarMapTime.install();
         CampaignMusic.install();
         OrbitalSupport.install();
@@ -2043,6 +2051,7 @@ public class CryonJavaMod extends Mod {
         cryon.UI.RadioDialogue.install();
         DesolatePlainScript.install();
         cryon.Script.EmergencyFleetScript.install();
+        cryon.Script.AutoAcceleratorLaunchScript.install();
         LoadTiming.measure("init / environment", CryonEnvironment::init);
         LoadTiming.measure("init / depths environment", cryon.Content.CryonDepthsEnvironment::init);
         LoadTiming.measure("init / aravis environment", AravisEnvironment::init);
@@ -2305,9 +2314,9 @@ public class CryonJavaMod extends Mod {
         }
         if(aravisPlanet != null) {
             aravisPlanet.generator = new AravisPlanetGenerator();
-            aravisPlanet.campaignRuleDefaults.fog = true;
-            aravisPlanet.campaignRules.fog = true;
-            aravisPlanet.allowLaunchToNumbered = true;
+            aravisPlanet.campaignRuleDefaults.fog = false;
+            aravisPlanet.campaignRules.fog = false;
+            aravisPlanet.allowLaunchToNumbered = false;
             aravisPlanet.updateLighting = false;
             aravisPlanet.clearSectorOnLose = true;
 
@@ -2321,7 +2330,7 @@ public class CryonJavaMod extends Mod {
                 r.polygonCoreProtection=false;
                 r.unitPayloadsExplode = true;
                 r.waveTeam=Team.malis;
-                r.fog=true;
+                r.fog=false;
                 r.solarMultiplier=1.0f;
                 AravisEnvironment.applyWeather(r);
                 AravisEnvironment.applyResourceRules(r);

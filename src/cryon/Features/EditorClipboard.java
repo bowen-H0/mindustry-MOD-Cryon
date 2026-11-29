@@ -91,6 +91,7 @@ public final class EditorClipboard{
         public int x,y,rotation;
         public Block block;
         private Part source;
+        public Team team(){ return source.team; }
     }
     public static final class Plan{
         public final Seq<PasteCell> cells=new Seq<>();

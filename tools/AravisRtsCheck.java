@@ -46,7 +46,7 @@ public class AravisRtsCheck{
         var mod=Vars.mods.locateMod("cryon");check(mod!=null&&!mod.hasContentErrors(),"Packaged content errors");
         ClassLoader loader=mod.main.getClass().getClassLoader();
         loader.loadClass("cryon.TechTree.AravisTechTree").getMethod("load").invoke(null);Timer.instance().clear();
-        ridgeUnlocks();
+        extensionUnlocks();
         loader.loadClass("cryon.Features.MapAlliances").getMethod("install").invoke(null);
         Vars.logic=new Logic();Vars.logic.reset();Vars.state.rules.unitCap=100;Vars.state.rules.canGameOver=false;
         Vars.world.loadGenerator(100,100,tiles->{
@@ -117,29 +117,28 @@ public class AravisRtsCheck{
         }
         System.out.println("ARAVIS_RANGE_PASS: shortened target and physical projectile ranges; Fargrit equals Chisel at 210; two hover jets per hover unit");
     }
-    static void ridgeUnlocks(){
+    static void extensionUnlocks(){
         if(Core.assets==null)Core.assets=new arc.assets.AssetManager();
-        Sector ridge=Vars.content.sector("cryon-ridge").sector;
+        Sector extension=Vars.content.sector("cryon-extension").sector;
         for(String name:new String[]{"army-headquarters","air-headquarters","light-tank","flak-car",
                 "field-artillery","hover-tank","shorekeeper","needlewing","violet-falcon","ash-kite"}){
             UnlockableContent content=name.endsWith("headquarters")?Vars.content.block("cryon-aravis-"+name):unit(name);
-            var gate=content.techNode.objectives.find(o->o instanceof Objectives.SectorComplete);
-            check(gate instanceof Objectives.SectorComplete&&((Objectives.SectorComplete)gate).preset.sector==ridge,
-                "New RTS content must require Ridge: "+name);
-            check(!gate.complete(),"Ridge gate already satisfied in fresh profile: "+name);
-            ridge.save=new Saves().new SaveSlot(Core.settings.getDataDirectory().child("ridge.msav"));
-            ridge.info.hasCore=true;ridge.info.waves=false;ridge.info.attack=true;
-            check(!gate.complete(),"Unfinished Ridge battle unlocks RTS content: "+name);
-            ridge.info.attack=false;
-            check(gate.complete(),"Capturing Ridge fails to open RTS research: "+name);
+            Objectives.SectorComplete gate=null;
             for(var node=content.techNode;node!=null;node=node.parent){
                 for(var objective:node.objectives)if(objective instanceof Objectives.SectorComplete capture){
-                    check(capture.preset.sector==ridge,"Later sector delays RTS unlock: "+name);
+                    check(capture.preset.sector.id<=extension.id,"Later sector delays RTS unlock: "+name);
+                    if(capture.preset.sector==extension)gate=capture;
                 }
             }
-            ridge.save=null;ridge.info.hasCore=false;
+            check(gate!=null&&!gate.complete(),"Extension gate missing or already satisfied: "+name);
+            extension.save=new Saves().new SaveSlot(Core.settings.getDataDirectory().child("extension.msav"));
+            extension.info.hasCore=true;extension.info.waves=false;extension.info.attack=true;
+            check(!gate.complete(),"Unfinished Extension battle unlocks RTS content: "+name);
+            extension.info.attack=false;
+            check(gate.complete(),"Capturing Extension fails to open RTS research: "+name);
+            extension.save=null;extension.info.hasCore=false;
         }
-        System.out.println("ARAVIS_RIDGE_UNLOCK_PASS: both headquarters and all eight units require Ridge capture, with no later campaign gates");
+        System.out.println("ARAVIS_EXTENSION_UNLOCK_PASS: both headquarters and eight units open after Extension through inherited gates");
     }
     static void factory(String branch,String[] names,int x,int y){
         UnitFactory factory=(UnitFactory)Vars.content.block("cryon-aravis-"+branch+"-headquarters");

@@ -7,7 +7,7 @@ import mindustry.type.Liquid;
 import mindustry.world.*;
 import mindustry.world.blocks.environment.Floor;
 
-/** Small pumpable deposits, shared by generated sectors and existing campaign maps. */
+/** Small pumpable deposits for initial generation and explicit offline map authoring. Never run on save/load. */
 public final class AravisLiquidResources{
     private static final int radius = 4, margin = 6;
 

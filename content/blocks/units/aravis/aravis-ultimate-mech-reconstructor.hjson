@@ -3,12 +3,12 @@ name: 终阶机甲重构厂
 description: 将T4赤铁重构为T5辉钼。可选供水：每秒耗水9单位，生产速度提升50%；缺水时按原速工作。
 size: 9
 health: 6800
-constructTime: 18000
+constructTime: 12600
 itemCapacity: 1200
 consumes: {
-  power: 60
+  power: 54
   items: {
-    items: [silicon/1000, armor-alloy/850, hard-steel/700, ashes-alloy/500, nickel/500]
+    items: [silicon/850, armor-alloy/700, hard-steel/600, ashes-alloy/400, nickel/400]
   }
 }
 upgrades: [[hematites, aravis-molybdenite]]

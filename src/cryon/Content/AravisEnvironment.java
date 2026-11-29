@@ -90,8 +90,7 @@ public class AravisEnvironment {
         // Aravis supports combustion; migrate older sectors with only the terrestrial bit.
         Vars.state.rules.env |= Env.oxygen;
         applyResourceRules(Vars.state.rules);
-        var core = Vars.state.rules.defaultTeam.core();
-        if(core != null) AravisLiquidResources.ensure(Vars.world.tiles, core.tile);
+        // Resource deposits belong to initial map generation. Reloading must preserve edited terrain.
         // Older saves may also contain an already active vanilla sandstorm.
         Weathers.sandstorm.remove();
     }

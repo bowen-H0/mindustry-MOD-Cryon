@@ -116,17 +116,17 @@ public final class AravisRtsUnits{
 
         armyHeadquarters = headquarters("aravis-army-headquarters", 6f,
             ItemStack.with(CryonItems.ferrum, 200, CryonItems.steel, 120, Items.silicon, 100, CryonItems.nickel, 40));
-        plan(armyHeadquarters, lightTank, 1200f, 25, 15, 10, 0, 0, 0);
-        plan(armyHeadquarters, flakCar, 2100f, 55, 0, 40, 15, 30, 0);
-        plan(armyHeadquarters, fieldArtillery, 2700f, 65, 0, 45, 0, 50, 25);
-        plan(armyHeadquarters, hoverTank, 3000f, 90, 0, 65, 40, 0, 65);
-        plan(armyHeadquarters, shorekeeper, 3600f, 100, 70, 70, 40, 0, 0);
+        plan(armyHeadquarters, lightTank, 960f, 25, 15, 10, 0, 0, 0);
+        plan(armyHeadquarters, flakCar, 1680f, 55, 0, 40, 15, 30, 0);
+        plan(armyHeadquarters, fieldArtillery, 2160f, 65, 0, 45, 0, 50, 25);
+        plan(armyHeadquarters, hoverTank, 2400f, 90, 0, 65, 40, 0, 65);
+        plan(armyHeadquarters, shorekeeper, 2880f, 100, 70, 70, 40, 0, 0);
 
         airHeadquarters = headquarters("aravis-air-headquarters", 8f,
             ItemStack.with(CryonItems.ferrum, 240, CryonItems.hardSteel, 140, Items.silicon, 160, CryonItems.nickel, 60));
-        plan(airHeadquarters, needlewing, 1500f, 25, 15, 20, 0, 0, 0);
-        plan(airHeadquarters, violetFalcon, 2400f, 45, 0, 45, 15, 30, 0);
-        plan(airHeadquarters, ashKite, 2700f, 60, 45, 35, 0, 0, 0);
+        plan(airHeadquarters, needlewing, 1200f, 25, 15, 20, 0, 0, 0);
+        plan(airHeadquarters, violetFalcon, 1920f, 45, 0, 45, 15, 30, 0);
+        plan(airHeadquarters, ashKite, 2160f, 60, 45, 35, 0, 0, 0);
     }
 
     private static UnitType air(String name, boolean helicopter, float health, float speed, float hitSize){

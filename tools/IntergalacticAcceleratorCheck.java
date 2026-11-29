@@ -15,7 +15,7 @@ import mindustry.world.Tile;
 import mindustry.world.blocks.campaign.Accelerator;
 import mindustry.world.blocks.payloads.BuildPayload;
 
-/** Verify direct vanilla registration, native resource intake/building type, and native saves. */
+/** Verify Hegemony core construction with native accelerator intake/building logic and saves. */
 public class IntergalacticAcceleratorCheck{
     static void check(boolean ok,String message){if(!ok)throw new AssertionError(message);}
     public static void main(String[] args){try{test();System.exit(0);}catch(Throwable error){error.printStackTrace();System.exit(1);}}
@@ -32,10 +32,11 @@ public class IntergalacticAcceleratorCheck{
         mod.main.getClass().getClassLoader().loadClass("cryon.TechTree.AravisTechTree").getMethod("load").invoke(null);Timer.instance().clear();
         Accelerator block=(Accelerator)Vars.content.block("cryon-intergalactic-accelerator");
         Accelerator original=(Accelerator)Blocks.interplanetaryAccelerator;
-        check(block.getClass()==Accelerator.class,"Registration still uses a custom block class");
-        check(block.size==15&&block.health>original.health&&block.scaledHealth==original.scaledHealth&&block.itemCapacity==original.itemCapacity,"Enlarged native block stats differ");
+        check(block.launchBlock==Vars.content.block("cryon-core-hegemony"),"Launch core is not Aravis Hegemony");
+        check(original.launchBlock==Blocks.coreNucleus,"Original accelerator launch core changed");
+        check(block.size==15&&block.health>original.health&&block.scaledHealth==original.scaledHealth&&block.itemCapacity==java.util.Arrays.stream(block.launchBlock.requirements).mapToInt(stack->stack.amount).sum(),"Enlarged native block stats differ");
         check(block.powerBufferRequirement==original.powerBufferRequirement&&block.consPower.usage==original.consPower.usage,"Native power requirements differ");
-        check(block.launchBlock==original.launchBlock&&block.chargeDuration==original.chargeDuration&&block.launchDuration==original.launchDuration,"Native launch settings differ");
+        check(block.chargeDuration==original.chargeDuration&&block.launchDuration==original.launchDuration,"Native launch settings differ");
         check(block.requirements.length==original.requirements.length,"Native construction requirements differ");
         for(int i=0;i<block.requirements.length;i++)check(block.requirements[i].equals(original.requirements[i]),"Construction material differs");
         check(!block.acceptsPayload&&!block.acceptsUnitPayloads&&!block.configurations.containsKey(String.class),"Custom payload or preview features remain");
@@ -48,17 +49,18 @@ public class IntergalacticAcceleratorCheck{
         check(build.getClass()==Accelerator.AcceleratorBuild.class,"Building still uses custom logic");
         var nativeBuild=(Accelerator.AcceleratorBuild)build;
         check(!nativeBuild.canLaunch(),"Native campaign launch check bypassed");
-        for(var cost:original.launchBlock.requirements){
+        for(var cost:block.launchBlock.requirements){
             check(nativeBuild.acceptItem(build,cost.item),"Native core construction material rejected");
             build.items.add(cost.item,cost.amount);
             check(!nativeBuild.acceptItem(build,cost.item),"Native core material capacity ignored");
         }
+        check(!nativeBuild.acceptItem(build,Items.copper),"Unneeded vanilla core material accepted");
         check(!build.acceptPayload(build,new BuildPayload(Blocks.vault,Team.sharded)),"Native block accepts custom payload storage");
         build.configured(null,"preview");check(!nativeBuild.launching,"Removed preview command still active");
         nativeBuild.progress=0.5f;int total=build.items.total();
         Fi save=new Fi("/tmp/native-accelerator-check.msav");SaveIO.write(save);SaveIO.load(save);
         nativeBuild=(Accelerator.AcceleratorBuild)Vars.world.build(35,35);
         check(nativeBuild.progress==0.5f&&nativeBuild.items.total()==total,"Native state did not survive save/load");
-        System.out.println("NATIVE_ACCELERATOR_CHECK_OK: direct native class/building, 15x15 placement, native materials/power/launch, no custom commands/payload storage, research and native saves");
+        System.out.println("NATIVE_ACCELERATOR_CHECK_OK: Hegemony launch core and material capacities, original accelerator preserved, native building, 15x15 placement, native power/launch, no custom commands/payload storage, research and native saves");
     }
 }

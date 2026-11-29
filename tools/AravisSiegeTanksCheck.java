@@ -63,7 +63,7 @@ public class AravisSiegeTanksCheck{
             UnitType type=unit(names[i]);
             check(type!=null && type.constructor.get() instanceof Tankc,"not a tank " + names[i]);
             check(!type.flying && !type.omniMovement && type.targetGround && type.targetAir==(i>=3),"wrong movement/targeting");
-            check(type.techNode!=null && type.techNode.parent.content.name.equals(i==0?"cryon-aravis-army-headquarters":unit(names[i-1]).name),"incorrect tier research chain");
+            check(type.techNode!=null && type.techNode.parent.content.name.equals("cryon-aravis-siege-factory-"+(i+1)),"incorrect tier research chain");
             check(type.shownPlanets.contains(Vars.content.planet("cryon-aravis")),"wrong planet");
             check(type.health>lastHealth && type.armor>lastArmor,"durability tiers do not progress");
             if(i<4){
@@ -134,7 +134,7 @@ public class AravisSiegeTanksCheck{
             check(damage>0f,"weapon does not damage buildings: " + names[i]);
             check(friendly.health==friendHealth,"siege splash hit friendly building");
             for(var block:Vars.content.blocks()){
-                if(block instanceof UnitFactory factory)check(!factory.plans.contains(p -> p.unit==type),"unexpected factory recipe");
+                if(block instanceof UnitFactory factory && factory.plans.contains(p -> p.unit==type))check(factory.name.equals("cryon-aravis-siege-factory-"+(i+1)),"siege unit available outside its dedicated factory");
                 if(block instanceof mindustry.world.blocks.units.Reconstructor reconstructor)
                     check(!reconstructor.upgrades.contains(pair -> pair[0]==type || pair[1]==type),"unexpected reconstructor recipe");
             }
@@ -170,7 +170,7 @@ public class AravisSiegeTanksCheck{
         check(unit("overbear").weapons.size==3,"T5 auxiliary guns missing");
         check(unit("overbear").weapons.get(1).x==-unit("overbear").weapons.get(2).x
             && Math.abs(unit("overbear").weapons.get(1).x)==13f,"T5 side guns lost symmetric mounting");
-        System.out.println("PASS: packaged five-tier siege tank line, upgrade/research routes, progression, building damage, friendly splash immunity and no production recipes");
+        System.out.println("PASS: packaged five-tier siege tank line, upgrade/research routes, progression, building damage, friendly splash immunity and dedicated direct factory recipes");
     }
 
     static float mainDps(UnitType type){

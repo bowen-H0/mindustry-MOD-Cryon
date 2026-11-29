@@ -3,7 +3,7 @@ size: 4
 health: 1400
 category: production
 tier: 6
-drillTime: 720
+drillTime: 540
 itemCapacity: 48
 liquidCapacity: 60
 hasPower: true

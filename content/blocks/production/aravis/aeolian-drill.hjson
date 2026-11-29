@@ -4,7 +4,7 @@ description: "初始钻头。可用水加速。"
 size: 2
 health: 80
 tier: 2
-drillTime: 900
+drillTime: 480
 category: production
 hasPower: false
 requirements: [

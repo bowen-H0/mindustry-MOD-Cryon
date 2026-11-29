@@ -45,7 +45,7 @@ public class MolybdeniteCheck{
         UnitType t3=Vars.content.unit("cryon-nitrum"),t4=Vars.content.unit("cryon-hematites"),t5=Vars.content.unit("cryon-aravis-molybdenite");
         check(t5!=null&&t5.constructor.get() instanceof Mechc,"T5 not a native mech");
         check(t5.health>t4.health&&t5.armor>t4.armor&&t5.hitSize>t4.hitSize,"T5 durability/size does not advance");
-        check(t5.techNode!=null&&t5.techNode.parent.content==t4,"T5 research not attached to Hematites");
+        check(t5.techNode!=null&&t5.techNode.parent.content.name.equals("cryon-aravis-ultimate-mech-reconstructor"),"T5 research not attached to its production tier");
         check(t5.shownPlanets.contains(Vars.content.planet("cryon-aravis")),"T5 missing from Aravis");
         check(t5.supportsEnv(mindustry.world.meta.Env.terrestrial|mindustry.world.meta.Env.scorching),"T5 lacks native heat compatibility");
         StatusEffect heat=(StatusEffect)loader.loadClass("cryon.Content.PlanetEnvironmentStatuses").getField("heatStress").get(null);

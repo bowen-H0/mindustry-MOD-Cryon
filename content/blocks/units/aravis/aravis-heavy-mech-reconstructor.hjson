@@ -3,12 +3,12 @@ name: 重型机甲重构厂
 description: 将T3硝石重构为T4赤铁。可选供水：每秒耗水9单位，生产速度提升50%；缺水时按原速工作。
 size: 7
 health: 4200
-constructTime: 10800
+constructTime: 7200
 itemCapacity: 500
 consumes: {
-  power: 30
+  power: 27
   items: {
-    items: [silicon/450, armor-alloy/350, hard-steel/300, ashes-alloy/180]
+    items: [silicon/400, armor-alloy/300, hard-steel/260, ashes-alloy/150]
   }
 }
 upgrades: [[nitrum, hematites]]

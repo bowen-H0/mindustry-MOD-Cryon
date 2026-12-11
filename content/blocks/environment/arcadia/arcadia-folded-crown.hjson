@@ -1,0 +1,6 @@
+type: StaticTree
+variants: 2
+solid: true
+breakable: true
+health: 120
+mapColor: 438d7a

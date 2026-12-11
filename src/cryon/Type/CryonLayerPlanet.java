@@ -26,7 +26,7 @@ public class CryonLayerPlanet extends Planet{
         atmosphereRadOut = 0.08f;
         iconColor = Color.valueOf("597be3");
         // Content loads before the custom generator is installed during mod initialization.
-        meshLoader = () -> new NoiseMesh(this, 73, 4, Color.valueOf("153753"), 1f, 4, 0.5f, 0.75f, 0.02f);
+        meshLoader = () -> new cryon.Features.SmoothPlanetSurfaceMesh(this, cryon.Features.SmoothPlanetSurfaceMesh.Profile.DEPTHS);
     }
 
     private Planet surface(){ return Vars.content.planet("cryon-cryon"); }

@@ -1,0 +1,7 @@
+{
+  "method": "Local vanilla liquid-router artwork with four fixed 6px-wide radial outlets; no AI generation.",
+  "source": "/home/h/\u684c\u9762/sprites/blocks/liquid/liquid-router.png",
+  "source_sha256": "5298b2a98b32b508af58e98878981e4e21f43d0ada0ff7cf154042b152cd1f6d",
+  "output": "sprites/blocks/effect/aravis/fire-sprinkler.png",
+  "output_sha256": "110d7a369d0669c711d095d35ed9862bdfc2f6df7d7091713aaec16eb7fce024"
+}

@@ -50,6 +50,10 @@ public class SpaceJumpAbility extends Ability{
     public float landingX(){ return targetX; }
     public float landingY(){ return targetY; }
     public static float reconstructionTime(int level){ return level >= 5 ? 72f : level == 4 ? 54f : 0f; }
+    public float reconstructionProgress(){
+        float duration = reconstructionTime(level);
+        return duration <= 0f ? 1f : Mathf.clamp(1f - reconstruction / duration);
+    }
     public boolean reconstructing(){ return reconstruction > 0f; }
     public boolean digitalizing(){ return level >= 4 && (active || reconstructing()); }
     public boolean ready(Unit unit){ return SpaceJump.allowed(unit) && !active && !reconstructing() && cooldown <= 0f && !unit.dead && unit.isFlying(); }

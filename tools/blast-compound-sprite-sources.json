@@ -1,0 +1,11 @@
+{
+  "method": "Recolored local blast mixer sprite, 6px machine markings; no AI generation.",
+  "sprites": [
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/production/blast-mixer.png",
+      "source_sha256": "544807fc1f5a4059ccc27c087321310d1a3bde37737684001d35a98196e7738c",
+      "output": "sprites/blocks/production/aravis/blast-compound-synthesizer.png",
+      "output_sha256": "6a22fba73d8df62e8439fd00ce793a360e5ae2c4b8082eb478018aef11dcf11a"
+    }
+  ]
+}

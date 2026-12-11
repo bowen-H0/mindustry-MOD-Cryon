@@ -4,6 +4,7 @@ import arc.struct.Seq;
 import cryon.Content.CryonItems;
 import mindustry.Vars;
 import mindustry.content.Fx;
+import mindustry.content.Items;
 import mindustry.gen.Building;
 import mindustry.graphics.*;
 import mindustry.type.*;
@@ -47,7 +48,7 @@ public class NuclearByproductCollector extends Block{
             return source != null && source.isValid() && source.team == team && within(source, range)
                     && source.block instanceof RBMKReactor.ReactorPart
                     && ((RBMKReactor.ReactorPart)source.block).kind == RBMKReactor.Kind.fuel
-                    && source.props().byproductItem == CryonItems.nuclearByproduct;
+                    && source.props().byproductItem == Items.fissileMatter;
         }
 
         public void scanSources(){
@@ -66,7 +67,7 @@ public class NuclearByproductCollector extends Block{
         }
 
         @Override public void updateTile(){
-            dump(CryonItems.nuclearByproduct);
+            dump(Items.fissileMatter);
             if(!enabled || efficiency <= 0f) return;
             scanTimer -= delta();
             if(scanTimer <= 0f){
@@ -78,11 +79,10 @@ public class NuclearByproductCollector extends Block{
             for(int i = 0; i < sources.size; i++){
                 RBMKReactor.ReactorPart.ReactorPartBuild source = sources.get(sourceIndex);
                 sourceIndex = (sourceIndex + 1) % sources.size;
-                if(sourceValid(source) && source.items.get(CryonItems.nuclearByproduct) > 0){
-                    source.items.remove(CryonItems.nuclearByproduct, 1);
-                    items.add(CryonItems.nuclearByproduct, 1);
+                if(sourceValid(source) && source.takeSpentByproduct()){
+                    items.add(Items.fissileMatter, 1);
                     transportCounter = 0f;
-                    if(wasVisible) Fx.itemTransfer.at(source.x, source.y, 0f, CryonItems.nuclearByproduct.color, this);
+                    if(wasVisible) Fx.itemTransfer.at(source.x, source.y, 0f, Items.fissileMatter.color, this);
                     break;
                 }
             }

@@ -32,6 +32,9 @@ public class QuantumCommunicationComputer extends Block{
         consumePower(5f);
         requirements(Category.effect, ItemStack.with(CryonItems.aluminum, 300, CryonItems.nickel, 180,
                 Items.silicon, 250, CryonItems.cryoAlloy, 120, Items.phaseFabric, 80));
+        buildVisibility = mindustry.world.meta.BuildVisibility.hidden;
+        placeablePlayer = false;
+        configurable = false;
         buildType = QuantumComputerBuild::new;
         config(Boolean.class, (QuantumComputerBuild build, Boolean agree) -> {
             if(Boolean.TRUE.equals(agree) && build.ready()) StoryProgress.set(StoryProgress.Flag.underground, true);
@@ -47,6 +50,8 @@ public class QuantumCommunicationComputer extends Block{
             }
         });
     }
+
+    @Override public boolean canPlaceOn(mindustry.world.Tile tile, mindustry.game.Team team, int rotation){ return false; }
 
     @Override public void setStats(){
         super.setStats();
@@ -64,10 +69,7 @@ public class QuantumCommunicationComputer extends Block{
         public float constructorSatisfaction;
 
         public boolean ready(){
-            return Vars.state.isCampaign() && !Vars.state.isEditor()
-                    && isValid() && enabled && power != null && power.status >= 0.999f
-                    && constructorSatisfaction >= 0.999f
-                    && block.unlockedNow();
+            return false; // Retained only for old saves; campaign progression uses sector capture.
         }
         @Override public float constructorUse(){ return constructorUse; }
         @Override public void constructorStatus(float status){ constructorSatisfaction = arc.math.Mathf.clamp(status); }

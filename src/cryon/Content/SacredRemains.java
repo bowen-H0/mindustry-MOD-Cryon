@@ -72,9 +72,9 @@ public final class SacredRemains{
             effect = Fx.sapped;
             effectChance = 0.07f;
         }};
-        ichor = new Liquid("ichor", ichorColor){{
+        ichor = new cryon.Type.IchorLiquid("ichor", ichorColor){{
             effect = ichorCorrosion;
-            viscosity = 0.7f;
+            viscosity = 0.85f;
             temperature = 0.55f;
             heatCapacity = 0.1f;
             boilPoint = 2f;

@@ -43,6 +43,26 @@ drawer: {
   ]
 }
 ammoTypes: {
+  sodium-hydroxide: {
+    type: BasicBulletType
+    damage: 18
+    speed: 7.5
+    lifetime: 26
+    width: 7
+    height: 12
+    ammoMultiplier: 2
+    status: corroded
+    statusDuration: 240
+    frontColor: "e6ffa8"
+    backColor: "31bfa6"
+    hitColor: "61e0b6"
+    trailColor: "61e0b6"
+    trailWidth: 1.7
+    trailLength: 7
+    shootEffect: shootSmallColor
+    hitEffect: hitSquaresColor
+    despawnEffect: hitSquaresColor
+  }
   silicon: {
     type: MissileBulletType
     damage: 12

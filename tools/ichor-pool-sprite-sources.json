@@ -1,0 +1,23 @@
+{
+  "method": "Local arkycite floor texture flipped/rotated and repainted gold; bold cellular details with 6px-wide nuclei. No AI generation.",
+  "sprites": [
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/arkycite-floor.png",
+      "source_sha256": "b72a9dbfaba381a94e80468b7875d6735638454011c07c86a030abc794e109d8",
+      "output": "sprites/blocks/environment/ichor-pool1.png",
+      "output_sha256": "ef9a2428dd0e95af69bcb89f30a798cdd94d0e63a180aa5f35485ee94c6abd6f"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/arkycite-floor.png",
+      "source_sha256": "b72a9dbfaba381a94e80468b7875d6735638454011c07c86a030abc794e109d8",
+      "output": "sprites/blocks/environment/ichor-pool2.png",
+      "output_sha256": "5244ed63b321c0dd40697bcb207bbf2966c75e638921cfcb99f6e45e7dff0e2e"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/arkycite-floor.png",
+      "source_sha256": "b72a9dbfaba381a94e80468b7875d6735638454011c07c86a030abc794e109d8",
+      "output": "sprites/blocks/environment/ichor-pool3.png",
+      "output_sha256": "c3ca15797b882d14a0e9188f31c5d3078fe68a205608856da353fc98f0c5bf86"
+    }
+  ]
+}

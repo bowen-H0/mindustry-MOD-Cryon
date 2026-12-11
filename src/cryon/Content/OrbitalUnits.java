@@ -15,30 +15,21 @@ import cryon.Type.OmniBurnBeamBulletType;
 import cryon.Type.OmniPlasmaBulletType;
 import cryon.Type.OrbitalFleetAI;
 import cryon.Type.UniversalUnitAssembler;
-import cryon.Type.SkywatchBeamBulletType;
-import cryon.Type.SkywatchUnitType;
 import arc.struct.Seq;
-import mindustry.world.blocks.units.UnitFactory;
 import mindustry.content.Fx;
 import mindustry.entities.bullet.BombBulletType;
 import mindustry.gen.EntityMapping;
 import mindustry.gen.Sounds;
 import mindustry.type.Weapon;
-import mindustry.type.ItemStack;
 import mindustry.type.PayloadStack;
 import mindustry.type.LiquidStack;
-import mindustry.content.Items;
-import mindustry.type.Category;
-import mindustry.world.meta.BuildVisibility;
 import cryon.Features.CryonContent;
 
 public final class OrbitalUnits{
     public static OrbitalUnitType startrail;
-    public static OrbitalUnitType skywatch;
     public static OrbitalUnitType transit;
     public static OrbitalUnitType halo;
     public static OrbitalUnitType aphelion, firmament;
-    public static UnitFactory deploymentPad;
     private OrbitalUnits(){}
 
     public static void load(){
@@ -91,43 +82,6 @@ public final class OrbitalUnits{
         bomb.trailWidth = 0.8f;
         bombs.bullet = bomb;
         startrail.weapons.add(bombs);
-
-        skywatch = new SkywatchUnitType("skywatch");
-        skywatch.health = 520f;
-        skywatch.armor = 3f;
-        skywatch.hitSize = 16f;
-        skywatch.speed = 1.1f;
-        skywatch.accel = 0.035f;
-        skywatch.drag = 0.045f;
-        skywatch.rotateSpeed = 2.5f;
-        skywatch.range = 360f;
-        skywatch.aimDst = 0f;
-        skywatch.targetAir = false;
-        skywatch.targetGround = true;
-        skywatch.faceTarget = true;
-        skywatch.omniMovement = true;
-        skywatch.itemCapacity = 30;
-        skywatch.engineOffset = 9f;
-        skywatch.engineSize = 2f;
-        skywatch.drawCell = false;
-        skywatch.outlineColor = Color.valueOf("44413c");
-        skywatch.clipSize = 780f;
-
-        Weapon beam = new Weapon();
-        beam.mirror = false;
-        beam.x = beam.y = 0f;
-        beam.reload = 180f;
-        beam.shootCone = 360f;
-        beam.ignoreRotation = true;
-        beam.predictTarget = false;
-        beam.autoTarget = false;
-        beam.shootSound = Sounds.shootLancer;
-        SkywatchBeamBulletType column = new SkywatchBeamBulletType();
-        column.shootEffect = Fx.circleColorSpark;
-        column.collidesAir = false;
-        column.collidesGround = true;
-        beam.bullet = column;
-        skywatch.weapons.add(beam);
 
         transit = new OrbitalUnitType("transit"){
             @Override public void setStats(){
@@ -266,20 +220,7 @@ public final class OrbitalUnits{
             gun.bullet = plasma;
             firmament.weapons.add(gun);
         }
-        deploymentPad = new UnitFactory("orbital-deployment-pad"){
-            @Override public void init(){
-                requirements(Category.units, ItemStack.with(CryonContent.item("aluminum"), 200,
-                        Items.silicon, 140, Items.graphite, 120, Items.titanium, 80));
-                plans = Seq.with(new UnitPlan(skywatch, 3600f, ItemStack.with(
-                        CryonContent.item("aluminum"), 100, Items.silicon, 80, Items.graphite, 60, Items.titanium, 40)));
-                super.init();
-            }
-        };
-        deploymentPad.size = 4;
-        deploymentPad.health = 1200;
-        deploymentPad.hasPower = deploymentPad.hasItems = true;
-        deploymentPad.buildVisibility = BuildVisibility.shown;
-        deploymentPad.consumePower(6f);
+
     }
 
     public static void configureProduction(){

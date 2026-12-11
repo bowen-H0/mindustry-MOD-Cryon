@@ -27,6 +27,29 @@ drawer: {
   basePrefix: cryon-
 }
 ammoTypes: {
+  sodium-hydroxide: {
+    type: BasicBulletType
+    damage: 16
+    speed: 9
+    lifetime: 25
+    width: 8
+    height: 15
+    ammoMultiplier: 2
+    status: corroded
+    statusDuration: 300
+    frontColor: "e6ffa8"
+    backColor: "31bfa6"
+    hitColor: "61e0b6"
+    trailColor: "61e0b6"
+    trailWidth: 2.1
+    trailLength: 9
+    shootEffect: shootSmallColor
+    hitEffect: hitSquaresColor
+    despawnEffect: hitSquaresColor
+    pierce: true
+    pierceCap: 3
+    pierceDamageFactor: 0.65
+  }
   graphite: {
     type: BasicBulletType
     damage: 15

@@ -14,6 +14,26 @@ drawer: {
   basePrefix: cryon-
 }
 ammoTypes: {
+  sodium-hydroxide: {
+    type: BasicBulletType
+    damage: 14
+    speed: 6.5
+    lifetime: 27
+    width: 6
+    height: 10
+    ammoMultiplier: 2
+    status: corroded
+    statusDuration: 180
+    frontColor: "e6ffa8"
+    backColor: "31bfa6"
+    hitColor: "61e0b6"
+    trailColor: "61e0b6"
+    trailWidth: 1.2
+    trailLength: 5
+    shootEffect: shootSmallColor
+    hitEffect: hitSquaresColor
+    despawnEffect: hitSquaresColor
+  }
   magnesium: {
     type: BasicBulletType
     damage: 10

@@ -49,7 +49,7 @@ public final class CryoAlloyProduction{
         configure(gammaCrystallizer, 4, 600f, 20f, "80e8b1", 0);
         gammaCrystallizer.requirements(Category.crafting, with(CryonItems.farstarAlloy, 200, CryonItems.nickel, 150,
                 Items.silicon, 250, Items.graphite, 200));
-        gammaCrystallizer.consumeItems(with(CryonItems.nuclearByproduct, 2, CryonItems.quartz, 4));
+        gammaCrystallizer.consumeItems(with(Items.fissileMatter, 2, CryonItems.quartz, 4));
         gammaCrystallizer.consumeLiquid(Liquids.cryofluid, 6f / 60f);
         gammaCrystallizer.outputItem = new ItemStack(CryonItems.gammaCrystal, 16);
 

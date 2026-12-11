@@ -49,10 +49,10 @@ public class OrbitalCollisionCheck{
         });
         Vars.state.set(mindustry.core.GameState.State.playing);
         Vars.state.rules.unitCap = 100; Vars.state.rules.canGameOver = false; Time.delta = 1f;
-        UnitType star = Vars.content.unit("cryon-startrail"), watch = Vars.content.unit("cryon-skywatch");
+        UnitType star = Vars.content.unit("cryon-startrail"), watch = Vars.content.unit("cryon-transit");
         Unit a = star.spawn(Team.sharded, 400, 300), b = watch.spawn(Team.sharded, 402, 300);
         step(physics, 40);
-        check(a.dst(b) >= (a.hitSize + b.hitSize) * 0.59f, "Friendly Startrail / Skywatch remain overlapped");
+        check(a.dst(b) >= (a.hitSize + b.hitSize) * 0.59f, "Friendly Startrail / Transit remain overlapped");
         clear(); step(physics, 1); check(!physics.shouldProcess(), "Removed units retained collision bodies");
         a = star.spawn(Team.sharded, 400, 300); b = watch.spawn(Team.crux, 402, 300);
         step(physics, 40);
@@ -79,12 +79,12 @@ public class OrbitalCollisionCheck{
         step(physics, 1);
         clear(); physics.reset(); check(!physics.shouldProcess(), "Reset kept stale physics state");
         a = watch.spawn(Team.sharded, 400, 300); b = watch.spawn(Team.crux, 402, 300);
-        step(physics, 40); check(a.dst(b) > 18f, "Collision failed after reset/reinitialization");
+        step(physics, 40); check(a.dst(b) >= (a.hitSize + b.hitSize) * 0.59f, "Collision failed after reset/reinitialization");
         clear(); step(physics, 1);
         // Exercise the actual AsyncCore worker/end handoff, not only direct solver calls.
         a = star.spawn(Team.sharded, 400, 300); b = watch.spawn(Team.sharded, 402, 300);
         for(int i = 0; i < 40; i++){ Vars.asyncCore.begin(); Vars.asyncCore.end(); }
-        check(a.dst(b) > 15f, "Registered asynchronous orbital solver did not separate units");
+        check(a.dst(b) >= (a.hitSize + b.hitSize) * 0.59f, "Registered asynchronous orbital solver did not separate units");
         check(!star.physics && !watch.physics, "Orbital units entered the ordinary air physics world");
         System.out.println("ORBITAL_COLLISION_PASS: friendly/enemy/mixed hulls, exact overlap, isolated air/ground layers, native solver, snapshot movement, removal/reset, AsyncCore integration");
     }

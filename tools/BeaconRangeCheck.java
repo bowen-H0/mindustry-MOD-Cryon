@@ -91,7 +91,41 @@ public class BeaconRangeCheck{
         markers.clear();
         fuse.invoke(block.shootType, source(block.shootType, unit, unit.team, 0, 0), unit.x + unit.range() + 1f, unit.y);
         check(markers.isEmpty(), "Unit launcher marks outside its range");
+        Time.clear(); markers.clear();
+        check(Vars.content.unit("cryon-skywatch") == null, "Removed support unit still registered");
+        check(Vars.content.block("cryon-orbital-deployment-pad") == null, "Removed support factory still registered");
+        Vars.state.rules.tags.put("cryon-allied-teams", Integer.toString(Team.green.id));
+        Time.setDeltaProvider(() -> 1f);
+        Vars.world.tile(10,10).setBlock(Blocks.coreShard,Team.sharded);
+        Vars.world.tile(160,100).setBlock(Blocks.coreShard,Team.crux);
+        Vars.world.tile(10,100).setBlock(Blocks.coreShard,Team.green);
+        float delay = cls.getField("strikeDelay").getFloat(block.shootType);
+        float damage = cls.getField("strikeDamage").getFloat(block.shootType);
+        for(Team team : new Team[]{Team.sharded, Team.crux}){
+            Time.clear();markers.clear();
+            Vars.world.tile(80,50).setBlock(block,team);
+            var gun = (Turret.TurretBuild)Vars.world.build(80,50);
+            Team enemyTeam = team == Team.sharded ? Team.crux : Team.sharded;
+            Unit enemy = UnitTypes.dagger.spawn(enemyTeam,gun.x+100,gun.y);
+            Unit friend = UnitTypes.dagger.spawn(team,gun.x+100,gun.y+10);
+            Unit ally = UnitTypes.dagger.spawn(Team.green,gun.x+100,gun.y-10);
+            for(Unit target : new Unit[]{enemy,friend,ally}){target.health=target.maxHealth=10000;target.armor=0;}
+            Vars.state.teams.updateTeamStats();
+            for(Team indexed : new Team[]{Team.sharded,Team.crux,Team.green}){
+                indexed.data().tree().clear();
+                for(Unit target:Groups.unit)if(target.team==indexed)indexed.data().tree().insert(target);
+            }
+            fuse.invoke(block.shootType,source(block.shootType,gun,team,0,0),enemy.x,enemy.y);
+            check(markers.size==1 && enemy.health==10000,"Beacon did not mark before strike");
+            for(int tick=0;tick<(int)delay-1;tick++)Time.update();
+            check(enemy.health==10000 && markers.size==1,"Strike arrived before its delay");
+            for(int tick=0;tick<3;tick++)Time.update();
+            check(enemy.health==10000-damage && markers.isEmpty(),"Automatic delayed strike failed without support unit: team="+team+" health="+enemy.health+" markers="+markers.size);
+            check(friend.health==10000,"Beacon damaged its own team");
+            if(team==Team.sharded)check(ally.health==10000,"Beacon damaged allied team");
+            enemy.remove();friend.remove();ally.remove();gun.tile.remove();
+        }
         Time.clear();
-        System.out.println("BEACON_RANGE_PASS: update/hit/fusion paths, player/enemy, exact radial boundaries, live launcher range, muzzle independence, invalid aim, unit launcher");
+        System.out.println("BEACON_RANGE_PASS: update/hit/fusion paths, player/enemy, exact radial boundaries, live launcher range, muzzle independence, invalid aim, unit launcher; removed support content; player/enemy automatic delayed damage and friendly/allied protection");
     }
 }

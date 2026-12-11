@@ -25,6 +25,7 @@ public class SpaceJumpPointRenderer{
     private static FrameBuffer discarded, hull;
     private static Shader shader;
     private static float progress;
+    private static Unit capturedUnit;
     private static int tier, pointDraws;
     private static boolean failed;
     private static final Blending premultiplied = new Blending(Gl.one, Gl.oneMinusSrcAlpha);
@@ -43,6 +44,7 @@ public class SpaceJumpPointRenderer{
         for(Ability ability : unit.abilities){
             if(ability instanceof SpaceJumpAbility){
                 SpaceJumpAbility jump = (SpaceJumpAbility)ability;
+                if(SpaceJumpAbility.level(unit) >= 5 && jump.reconstructing()) return 1f - jump.reconstructionProgress();
                 if(jump.active() && jump.digitalizing()) return arc.math.Mathf.clamp((jump.chargeProgress() - 0.55f) / 0.45f);
             }
         }
@@ -72,7 +74,7 @@ public class SpaceJumpPointRenderer{
                     float margin = unit.type.clipSize;
                     if(Math.abs(unit.x - Core.camera.position.x) > Core.camera.width / 2f + margin
                         || Math.abs(unit.y - Core.camera.position.y) > Core.camera.height / 2f + margin) continue;
-                    progress = amount(unit); tier = SpaceJumpAbility.level(unit);
+                    capturedUnit = unit; progress = amount(unit); tier = SpaceJumpAbility.level(unit);
                     // Each processed hull costs a full-screen framebuffer pass.
                     // Keep excess ships visible through the ordinary native draw.
                     if(progress <= 0f || pointDraws >= (Vars.mobile ? 3 : 12)){ drawNativeHull(unit, layer); Draw.flush(); continue; }
@@ -130,6 +132,10 @@ public class SpaceJumpPointRenderer{
                 setUniformf("u_origin",Core.camera.position.x-Core.camera.width/2f,Core.camera.position.y-Core.camera.height/2f);
                 setUniformf("u_worldsize",Core.camera.width,Core.camera.height);
                 setUniformf("u_progress",progress);
+                setUniformf("u_tier",tier);
+                setUniformf("u_center",capturedUnit.x,capturedUnit.y);
+                setUniformf("u_heading",(capturedUnit.rotation-90f)*arc.math.Mathf.degRad);
+                setUniformf("u_radius",SpaceJumpFx.digitalHalfSize(capturedUnit));
                 Color tint = SpaceJumpFx.tint(tier);
                 setUniformf("u_tint",tint.r,tint.g,tint.b);
             }

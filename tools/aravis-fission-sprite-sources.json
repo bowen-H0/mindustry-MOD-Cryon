@@ -1,0 +1,23 @@
+{
+  "method": "Local thorium-reactor layers resized with nearest-neighbor, repainted uranium accents and roughly 6px markings; no AI image generation.",
+  "sprites": [
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/thorium-reactor.png",
+      "source_sha256": "4a52fe6920a748e98476ed299f5c2bd523f9276d9d150e74bc31d932182ee056",
+      "output": "sprites/blocks/power/aravis/aravis-fission-reactor.png",
+      "output_sha256": "d990c7a18ba6147a3ded1fe435939da2673a36b72361eb597c9f35bd057906dd"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/thorium-reactor-top.png",
+      "source_sha256": "a215a854375523b3137bc431d6e068772d5a234e59a539ec55b1367ece8311d0",
+      "output": "sprites/blocks/power/aravis/aravis-fission-reactor-top.png",
+      "output_sha256": "b1118777c2d7713b76748f94967fbf3f38742c26227cf545f2981154e34217f6"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/thorium-reactor-lights.png",
+      "source_sha256": "690d0f6f2243f295dec0b6c99c4a6670bdb13d35932ede5e4c43c7a849efb835",
+      "output": "sprites/blocks/power/aravis/aravis-fission-reactor-lights.png",
+      "output_sha256": "5160b385f1ef10db2ce754d45362d01f3bd13dc22fc4162c0777b7313ac6f520"
+    }
+  ]
+}

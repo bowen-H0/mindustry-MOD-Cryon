@@ -43,7 +43,7 @@ public class AfterglowUraniumCheck{
   ItemTurret turret=(ItemTurret)Vars.content.block("cryon-afterglow-cannon");
   var uranium=Vars.content.item("cryon-uranium");var ashes=Vars.content.item("cryon-ashes-alloy");
   var rad=Vars.content.statusEffect("cryon-radiated");
-  check(turret.ammoTypes.size==2&&turret.ammoTypes.containsKey(uranium),"Missing uranium ammo");
+  check(turret.ammoTypes.size==4&&turret.ammoTypes.containsKey(uranium)&&turret.ammoTypes.containsKey(Items.pyratite)&&turret.ammoTypes.containsKey(Items.blastCompound),"Missing uranium ammo");
   var old=turret.ammoTypes.get(ashes);
   check(old.damage==40&&old.splashDamage==100&&old.fragBullets==5&&turret.shoot.shots==7,"Original cluster ammo changed");
   var shell=turret.ammoTypes.get(uranium);

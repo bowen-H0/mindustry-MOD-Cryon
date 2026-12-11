@@ -1,0 +1,7 @@
+type: TreeBlock
+variants: 0
+solid: true
+breakable: true
+health: 120
+mapColor: 86aaa1
+clipSize: 120

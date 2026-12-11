@@ -39,6 +39,18 @@ drawer: {
   basePrefix: cryon-
 }
 ammoTypes: {
+  gamma-crystal: {
+    type: cryon.Type.GammaRailBulletType
+    damage: 650
+    length: 600
+    reloadMultiplier: 1.3
+    ammoMultiplier: 4
+    pierceDamageFactor: 0.4
+    pierceCap: 3
+    prisonRadius: 72
+    prisonDuration: 120
+    prisonForce: 0.65
+  }
   surge-alloy: {
     type: cryon.Type.OrbitalRailBulletType
     shootEffect: instShoot
@@ -70,18 +82,27 @@ ammoTypes: {
     statusDuration: 300
   }
   cryo-alloy: {
-    type: cryon.Type.OrbitalRailBulletType
-    shootEffect: instShoot
-    hitEffect: instHit
-    pierceEffect: railHit
-    smokeEffect: smokeCloud
-    pointEffect: instTrail
-    despawnEffect: instBomb
-    length: 600
-    damage: 1400
-    pierceDamageFactor: 1
-    fragBullets: 20
-    splashDamage: 40
-    splashDamageRadius: 25
+    type: cryon.Type.HomingRailBulletType
+    smokeEffect: none
+    despawnEffect: none
+    speed: 30
+    lifetime: 22
+    rangeOverride: 600
+    turnInterval: 2
+    turnAngle: 28
+    trackingRange: 600
+    damage: 240
+    reloadMultiplier: 20
+    ammoMultiplier: 20
+    pierceDamageFactor: 0.25
+    pierceCap: 4
+    fragBullets: 0
+    splashDamage: 0
+    splashDamageRadius: 0
+    shootPattern: {
+      type: ShootSpread
+      shots: 5
+      spread: 6
+    }
   }
 }

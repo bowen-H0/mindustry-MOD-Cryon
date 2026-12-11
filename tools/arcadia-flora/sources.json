@@ -1,0 +1,194 @@
+{
+  "method": "Local source sprites with explicit palette remapping and hand-authored pixel veins, folded leaf shapes and waxy tips; no AI image generation.",
+  "sprites": [
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-verdant-carpet1.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/grass1.png",
+      "source_sha256": "e83e9186e37479ab0e5ec0cd0b2cfcfa693e69473ff6a3840eeb3c17c933404e",
+      "output_sha256": "7e3d25f2ab8529530254dc9b644e90aae564f1371e072e70fd61e1232289675d",
+      "edit": "verdant-carpet"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-verdant-carpet2.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/grass2.png",
+      "source_sha256": "98c5b7912e91832266b74f92b93208936904140191fb2767f0e95db8c5018992",
+      "output_sha256": "7e2d60c8c6e006097aac0c9aeedda6569c2e96bd32f4b0e83b0b9f9113bbecc5",
+      "edit": "verdant-carpet"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-verdant-carpet3.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/grass3.png",
+      "source_sha256": "b924047aae40ee14b6320007403a7581679cf36667cb26603ff4ca7ea58c1f39",
+      "output_sha256": "f0a669e9df3f0ca907a365ba1b8a1b48a096a592c286b22cab98501e97c22fd1",
+      "edit": "verdant-carpet"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-blue-moss1.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/moss1.png",
+      "source_sha256": "d971b0215cb7014513c0ed66fb92616f497bbbb26e075147bf82fff935d6b53f",
+      "output_sha256": "19b7786f705b2254d7d892a1350c47e79a2ce2fd28563d07763a728bdeb50768",
+      "edit": "blue-moss"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-blue-moss2.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/moss2.png",
+      "source_sha256": "d69285f37374ce4f0b9ca5b5cf89da9c288e1c196a05b682e1af1c794ee276b1",
+      "output_sha256": "861460b786a2c7ede6a49cc810d43a07b4b5364c245bc251450d7e1ba40d170c",
+      "edit": "blue-moss"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-blue-moss3.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/moss3.png",
+      "source_sha256": "bd1f07b91a8c98ede1a4fd05f8f23f967d9858dc84965bca1f27ca2ec2e3c4e2",
+      "output_sha256": "103897fba0e74423edcf9d9dc906dfdb1daf2381085a1b1f44200e9c9ba4d4bd",
+      "edit": "blue-moss"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-waxleaf-mat1.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/shrubs1.png",
+      "source_sha256": "19e9243e6c4874aca5c075bb3f52b67c6a186ac463b8749ca203d54d51b33d69",
+      "output_sha256": "68371468ae419f26f0b9086f06d31bd0bb619a6b1e55a7da683e922829ba41df",
+      "edit": "waxleaf-mat"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-waxleaf-mat2.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/shrubs2.png",
+      "source_sha256": "d23df4e906a7366f1f399f46014a8577a44b0022597c10511d4c9ee66aca6eaa",
+      "output_sha256": "65df40081ac46a766a23b00b146363f47bc76731109eab5b3bfae2eb23199a08",
+      "edit": "waxleaf-mat"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-violet-rootbed1.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/redmat1.png",
+      "source_sha256": "9b21af592aa4bbeb6599c3dc6ec07eee05a2da89be27ec044370fbf989bf2ea8",
+      "output_sha256": "7995a1e5a33f3b48acafb7c1d3ab832f43c95798383df4a6291d6aa19665adff",
+      "edit": "violet-rootbed"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-violet-rootbed2.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/redmat2.png",
+      "source_sha256": "62cfd900e7973e838954431854cc56e4af84045fc903c322e96bbd907f0d9bd0",
+      "output_sha256": "b0b22f21e067531beda7797e5ba4c2ad0540fb9d2ca9e34071d0fe16ebcf4dff",
+      "edit": "violet-rootbed"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-violet-rootbed3.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/redmat3.png",
+      "source_sha256": "7e17a91c6385a723f6c4296859512afbe4ea497bd85ec1766be6029c2437020c",
+      "output_sha256": "d61927acc215bae5ffa890a22597649dc90cb416c3df41fbcfc6390a9f879fe7",
+      "edit": "violet-rootbed"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-river-felt1.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/bluemat1.png",
+      "source_sha256": "203ed67a67e96e7cc574fef8f3b697addc69c10e1fca45c6a7f52e18242acb90",
+      "output_sha256": "7a4fea986487918a2e299c52c377effda5850fa40e428d4dff66e1e6cfdb27cc",
+      "edit": "river-felt"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-river-felt2.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/bluemat2.png",
+      "source_sha256": "e375954cbc202f0fb0060927f3fe00c3d0b20b91020b162fcaa96c4acbf04d0c",
+      "output_sha256": "4c26a5df6407eec984025adbd5e7c9856bd8d0fdfffcbcb4f270f7e2ef44ccdf",
+      "edit": "river-felt"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-river-felt3.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/bluemat3.png",
+      "source_sha256": "36a698810e12096ae396a9b3aa1d036974236cefe1c04db96b10e211b2762885",
+      "output_sha256": "98788de8d5e2d1bf96797f3dede9be07b317669b0a957ce7827b755186cf107b",
+      "edit": "river-felt"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-fan-frond1.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/redweed1.png",
+      "source_sha256": "8cbb6ce7aecbd6b35c393c0b586274688394b5a54cf9cf8547ae678ce513ada6",
+      "output_sha256": "99ea2c0daca59010d7061702763201fa37979c6b1965fee828d25e779d22d065",
+      "edit": "fan-frond"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-fan-frond2.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/redweed2.png",
+      "source_sha256": "d6dcbd9ca4fe6cc9461a7d3612200561e5e97135a962b337e8125baede4b37f2",
+      "output_sha256": "a1c2d6e443cb4702a2b46833e2b54200754c3aeac80dd1dbf8eb943f3df5376c",
+      "edit": "fan-frond"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-fan-frond3.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/redweed3.png",
+      "source_sha256": "d2a5c3071b22aa063e0c0d3ae82f455b0a72e9a8b3e3efcd52f6e655657e0f63",
+      "output_sha256": "e94d6f9da556147d7a47999f75d5bc278c3ad7a45e4e099d49a31fbad04d4da9",
+      "edit": "fan-frond"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-cup-flower1.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/spore-cluster1.png",
+      "source_sha256": "81fa6d23ff2ec1e995f82100bb5787b159b69a8e4f4c98120de8b9574326fe9f",
+      "output_sha256": "059a63172628ef95b4b82ef9f14793334baf02027f14ca1eeee3672e42b2e6c6",
+      "edit": "cup-flower"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-cup-flower2.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/spore-cluster2.png",
+      "source_sha256": "dd77b8a15fcb3a6a288410b27ff7e9f2c17b251dfb95a76dc09424ddbb7db65a",
+      "output_sha256": "e2b35e42a99f0d9827d7fd20d8e031281b150a93d80c9544dd56eeb3ff16f3c0",
+      "edit": "cup-flower"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-cup-flower3.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/spore-cluster3.png",
+      "source_sha256": "c06c8759bb69a97ae7369c18c32f797bc5ebb25fc418c2f90ceb600ec9d21963",
+      "output_sha256": "8085f74f446fc2de7c3b6c60f63c377ce255ee4aab8d9edadfd7d6168c4fbc14",
+      "edit": "cup-flower"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-ribbon-shrub1.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/pur-bush.png",
+      "source_sha256": "158dedef82c03ce3004c9c60ad867119b184ec771070a5ee47edbe542ad10438",
+      "output_sha256": "79cb8db04901345129ef23c5131e9a7fc2bd1b9e73172c8d9a2c96c88a37b5ad",
+      "edit": "ribbon-shrub"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-ribbon-shrub2.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/pur-bush.png",
+      "source_sha256": "158dedef82c03ce3004c9c60ad867119b184ec771070a5ee47edbe542ad10438",
+      "output_sha256": "d5882f52b10dd9225207b44051fdea29e1b56beef156fc18af014fde0debbd03",
+      "edit": "ribbon-shrub"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-ribbon-shrub3.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/pur-bush.png",
+      "source_sha256": "158dedef82c03ce3004c9c60ad867119b184ec771070a5ee47edbe542ad10438",
+      "output_sha256": "4eaed473a9536bb97cfe1cda79c95739279e63d5b0d899168db95ae17ff437b8",
+      "edit": "ribbon-shrub"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-folded-crown1.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/spore-pine.png",
+      "source_sha256": "19586f4c3fdee87164a66df1ab77e8f2de22a56278e293c1cfba0ec7e80c6dc0",
+      "output_sha256": "5c4c3fe70142ba41357a8d588e2a79c63f8208783795f75c75f51200d18c64e3",
+      "edit": "folded-crown"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-folded-crown2.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/spore-pine.png",
+      "source_sha256": "19586f4c3fdee87164a66df1ab77e8f2de22a56278e293c1cfba0ec7e80c6dc0",
+      "output_sha256": "e88e0e74cfa7d5b30640ded093fa6bf2835ecb82c26745ef036735fe1ae28b7b",
+      "edit": "folded-crown"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-wax-branch.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/props/white-tree.png",
+      "source_sha256": "dd9e926fceed4f64c555c1e4f3a5c0f6e5c8ff82bb27680f081009dac87fa083",
+      "output_sha256": "0e61e661dcb0d4a6424d6a29902575066610cfdeecd742c8d65892b7ea50bfed",
+      "edit": "wax-branch"
+    },
+    {
+      "output": "sprites/blocks/environment/arcadia/arcadia-mirror-rosette.png",
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/pine.png",
+      "source_sha256": "38f930cc38f507886894c186de6cd4fc325eec3c172885e4f75c658c2dd38c48",
+      "output_sha256": "774cb3a3f70a9a1315d0a1e1123a7ef78e1809c2cbbf664ea0615e59baf0a53b",
+      "edit": "mirror-rosette"
+    }
+  ]
+}

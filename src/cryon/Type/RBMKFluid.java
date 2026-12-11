@@ -13,7 +13,6 @@ import cryon.Type.RBMKReactor.NeutronCore;
 import cryon.Type.RBMKReactor.NeutronNode;
 import cryon.Type.RBMKReactor.NeutronProps;
 import mindustry.content.*;
-import mindustry.entities.Damage;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.type.*;
@@ -22,6 +21,7 @@ import mindustry.world.Block;
 import mindustry.world.Edges;
 import mindustry.world.Tile;
 import mindustry.world.blocks.liquid.Conduit;
+import mindustry.world.blocks.Autotiler.SliceMode;
 import mindustry.world.blocks.power.PowerGenerator;
 import mindustry.world.blocks.production.GenericCrafter;
 import mindustry.world.meta.BlockGroup;
@@ -69,7 +69,7 @@ public class RBMKFluid {
     public static class HeatPipe extends Conduit {
         public NeutronProps np = new NeutronProps();
 
-        /** 压力 = 管内液体总量 / liquidCapacity。超过 burstPressure 持续 burstDelay tick 就爆管 */
+        /** 压力 = 管内液体总量 / liquidCapacity。burstPressure 仅作为压力显示与储量基准，不触发爆炸。 */
         public float burstPressure = 2f;
         public float burstDelay = 20f;
         public float burstRadius = 4f, burstDamage = 150f;
@@ -130,12 +130,15 @@ public class RBMKFluid {
         public class HeatPipeBuild extends ConduitBuild implements NeutronNode {
             public NeutronCore core = new NeutronCore();
             public float overTime = 0f;
+            // Transient per-frame relief allocation, shared by valves on this pipe.
+            public float reliefSampleTime = Float.NaN, reliefQuota;
+            public boolean reliefOpen;
             boolean moved = false;
 
             @Override public NeutronCore neutron() { return core; }
             @Override public NeutronProps props() { return np; }
 
-            /** 允许的最大存量（压力可以超过 1，直到爆管阈值） */
+            /** 允许的最大存量；满压只限制继续输入，不再爆管。 */
             float limit() { return liquidCapacity * burstPressure * 1.25f; }
 
             /** LiquidModule 没有 total()，自己累加所有液体 */
@@ -188,7 +191,6 @@ public class RBMKFluid {
                 fixCurrent();
                 pressureCheck();
 
-                core.visuals(this, np);
                 if (core.begin(this, np)) core.end(this, np);
             }
 
@@ -251,9 +253,7 @@ public class RBMKFluid {
             /** 管内各液体按量加权混合出的颜色 */
             Color mixColor() {
                 float w = 0f, r = 0f, g = 0f, b = 0f;
-                for (int i = 0; i < 4; i++) {
-                    Liquid l = i == 0 ? Liquids.water : i == 1 ? hotSteam : i == 2 ? coldSteam : liquids.current();
-                    if (i == 3 && isMix(l)) break;
+                for (Liquid l : content.liquids()) {
                     float a = liquids.get(l);
                     if (a <= 0.0001f) continue;
                     w += a;
@@ -300,58 +300,42 @@ public class RBMKFluid {
             }
 
             void pressureCheck() {
-                float pr = pressure();
-                if (pr > burstPressure) {
-                    overTime += delta();
-                    if (overTime > burstDelay) burst(pr);
-                } else {
-                    overTime = Math.max(0f, overTime - delta() * 2f);
-                }
-                if (!headless && pr > burstPressure * 0.7f && Mathf.chanceDelta(0.1)) {
-                    Fx.smoke.at(x + Mathf.range(3f), y + Mathf.range(3f));
-                }
+                // Keep the serialized field for old saves; pressure alone is harmless.
+                overTime = 0f;
             }
 
-            void burst(float pr) {
-                core.exploded = true; // 自己处理，不再触发普通爆炸
-                float heatMul = 1f + core.heat / np.meltHeat;
-                float scale = pr / burstPressure;
-                Damage.damage(x, y, tilesize * burstRadius * scale, burstDamage * scale * heatMul);
-                Fx.explosion.at(x, y);
-                Sounds.explosion.at(x, y);
-                kill();
+            // v157 calls the five-argument hook; v160 uses the six-argument hook.
+            @Override
+            protected void drawAt(float px, float py, int bits, int direction, SliceMode slice){
+                drawAt(px, py, bits, direction, slice, false);
+            }
+
+            protected void drawAt(float px, float py, int bits, int direction, SliceMode slice, boolean bottom){
+                float angle = direction * 90f;
+                if(bottom){
+                    Draw.color(botColor);
+                    Draw.rect(sliced(botRegions[bits], slice), px, py, angle);
+                }else{
+                    // Use a fixed liquid frame and actual weighted mixture color.
+                    // Never render liquids.current(), which switches during transfers.
+                    Drawf.liquid(sliced(renderer.fluidFrames[0][0], slice), px, py,
+                            Mathf.clamp(smoothLiquid), mixColor(), angle);
+                    Draw.color();
+                    Draw.rect(sliced(topRegions[bits], slice), px, py, angle);
+                }
+                Draw.color();
             }
 
             @Override
             public void draw() {
                 super.draw();
-
-                // 水+蒸汽混合：在管内叠一层按量加权的混合色
-                float la = Mathf.clamp(smoothLiquid) * 0.9f;
-                if (la > 0.02f) {
-                    Draw.z(Layer.blockUnder + 0.1f);
-                    Draw.color(mixColor(), la);
-                    Fill.rect(x, y, tilesize * 0.6f, tilesize * 0.6f);
-                    Draw.reset();
-                }
-
-                float a = Mathf.clamp(core.heat / np.meltHeat) * 0.55f;
+                float a = Mathf.clamp(core.heat / np.meltHeat) * 0.15f;
                 if (a > 0.01f) {
                     Draw.z(Layer.blockOver);
                     Draw.color(Pal.lightOrange, a);
                     Fill.rect(x, y, tilesize, tilesize);
                     Draw.reset();
                 }
-
-                float pr = pressure() / burstPressure;
-                if (pr > 0.7f) {
-                    Draw.z(Layer.blockOver + 0.05f);
-                    Draw.color(Pal.remove, Mathf.clamp((pr - 0.7f) * 2f) * (0.4f + 0.6f * Mathf.absin(Time.time, 5f, 1f)));
-                    Fill.rect(x, y, tilesize, tilesize);
-                    Draw.reset();
-                }
-
-                core.drawGlow(this, np);
             }
 
             @Override

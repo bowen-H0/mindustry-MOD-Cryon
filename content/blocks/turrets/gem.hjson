@@ -1,6 +1,6 @@
-type: PowerTurret
+type: cryon.Type.OrbitalPowerTurret
 name: "宝石"
-description: "小型电力炮塔，消耗少量电力发射高速弹丸。"
+description: "小型电力炮塔，消耗少量电力发射高速弹丸，可攻击地面、空中和轨道层单位。"
 size: 1
 health: 240
 range: 200
@@ -22,7 +22,7 @@ drawer: {
   basePrefix: cryon-
 }
 shootType: {
-    type: BasicBulletType
+    type: cryon.Type.OrbitalBasicBulletType
     damage: 10
     speed: 4
     lifetime: 50

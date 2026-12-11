@@ -103,21 +103,13 @@ public final class ConfiguredDialogueCheck{
             Seq<?> steps = (Seq<?>)field(sequence, "steps");
             check(steps.size > 5, "Missing chapter content: " + id);
             if(id.equals("porphyra-landing")){
-                boolean silence = false, encrypted = false, restored = false;
-                for(int i = 0; i < steps.size; i++){
-                    Object step = steps.get(i);
-                    if(field(step, "speaker").equals("联盟") && field(step, "text").equals("……")){
-                        check((float)field(step, "hold") == 12f && i + 1 < steps.size
-                            && field(steps.get(i + 1), "text").equals("回答我！"), "Long silence misplaced");
-                        silence = true;
-                    }
-                    if(field(step, "mode").toString().equals("encrypted")) encrypted = true;
-                    if(encrypted && field(step, "speaker").equals("Malis")){
-                        check(field(step, "mode").toString().equals("normal"), "Public transmission remained encrypted");
-                        restored = true;
-                    }
+                boolean crux = false, expedition = false;
+                for(Object step : steps){
+                    check(field(step, "event") == null, "Joint expedition still triggers a Sharded raid");
+                    crux |= field(step, "speaker").equals("Crux");
+                    expedition |= field(step, "speaker").equals("联盟");
                 }
-                check(silence && encrypted && restored, "Missing silence or encrypted/public transition");
+                check(crux && expedition, "Joint channel lacks both expedition participants");
             }
         }
         for(String bad : new String[]{"{steps: []}", "{steps:[{wait:-1}]}", "{steps:[{wait:NaN}]}",
@@ -142,20 +134,14 @@ public final class ConfiguredDialogueCheck{
         var entries = root.get("steps");
         for(int i = 0; i < entries.size; i++) if(entries.get(i).has("event")){ entries.remove(i); break; }
         root.remove("titleKey");
-        for(var entry : entries){ entry.remove("textKey"); entry.remove("speakerKey"); entry.remove("duration"); }
+        for(var entry : entries){ entry.remove("speakerKey"); entry.remove("duration"); }
         String legacy = root.toJson(arc.util.serialization.JsonWriter.OutputType.json);
         Seq<?> freshPages = (Seq<?>)field(parse(fresh), "steps");
-        int event = -1;
-        for(int i = 0; i < freshPages.size; i++) if(field(freshPages.get(i), "event") != null){ event = i; break; }
-        check(event > 0, "Missing preset raid event");
-        readScript(legacy, event - 1, 2.5f);
-        check(((String)call(script, "source")).contains("sharded-receptor-raid")
-            && (int)call(script, "cursor") == event - 1 && (float)call(script, "remaining") == 2.5f,
-            "Legacy upgrade lost pre-event dialogue position");
-        readScript(legacy, event + 2, 2.5f);
-        check((int)call(script, "cursor") == event + 3 && (float)call(script, "remaining") == 2.5f,
-            "Legacy upgrade lost post-event dialogue position");
-        readScript(legacy, freshPages.size - 1, -1f);
+        readScript(legacy, 2, 2.5f);
+        check(call(script, "source").equals(fresh)
+            && (int)call(script, "cursor") == 2 && (float)call(script, "remaining") == 2.5f,
+            "Localization upgrade lost dialogue position");
+        readScript(legacy, freshPages.size, -1f);
         check((boolean)call(script, "finished"), "Legacy completed dialogue restarted");
         String edited = legacy.replace("波菲拉", "自定义剧情");
         readScript(edited, 0, -1f);
@@ -195,6 +181,6 @@ public final class ConfiguredDialogueCheck{
         tick(1500); check((boolean)call(script, "finished"), "Dialogue did not finish");
         int done = (int)call(script, "cursor"); tick(300);
         check((int)call(script, "cursor") == done, "Finished dialogue replayed automatically");
-        System.out.println("CONFIGURED_DIALOGUE_PASS: packaged chapters, 12s silence, encryption, validation, editor/wave/pause, native saves, copy and one-shot playback");
+        System.out.println("CONFIGURED_DIALOGUE_PASS: joint expedition, localized chapters, custom silence/encryption, validation, editor/wave/pause, saves, copy and one-shot playback");
     }
 }

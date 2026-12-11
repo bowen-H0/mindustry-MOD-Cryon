@@ -22,6 +22,19 @@ drawer: {
 }
 shootY: 10
 ammoTypes: {
+  gamma-crystal: {
+    type: cryon.Type.GammaRayBulletType
+    damage: 28
+    speed: 12
+    lifetime: 30
+    homingPower: 0.1
+    homingRange: 100
+    collidesGround: false
+    ammoMultiplier: 4
+    prisonRadius: 36
+    prisonDuration: 45
+    prisonForce: 0.25
+  }
   titanium: {
     type: cryon.Type.OrbitalMissileBulletType
     speed: 4

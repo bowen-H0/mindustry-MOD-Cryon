@@ -1,0 +1,68 @@
+{
+  "method": "Local sprites repainted with explicit palettes and 6px authored branching veins; no AI image generation.",
+  "sprites": [
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/shrubs1.png",
+      "source_sha256": "19e9243e6c4874aca5c075bb3f52b67c6a186ac463b8749ca203d54d51b33d69",
+      "output": "sprites/blocks/environment/arcadia/arcadia-foliage-wall1.png",
+      "output_sha256": "06edb460b9fbed76d895cd52afa238bdd94d511a8cd0834867b238bfeba0cc21",
+      "stroke_width_px": 6
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/shrubs2.png",
+      "source_sha256": "d23df4e906a7366f1f399f46014a8577a44b0022597c10511d4c9ee66aca6eaa",
+      "output": "sprites/blocks/environment/arcadia/arcadia-foliage-wall2.png",
+      "output_sha256": "34e888a5c7c204a31b98bdf347d17bc49b4f87c158a671bf4b572a484e026499",
+      "stroke_width_px": 6
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/shrubs-large.png",
+      "source_sha256": "dc9c4a9c325e30b2c8525211f9a7ef56c479f9bc7289c26f5818b8ecc235b341",
+      "output": "sprites/blocks/environment/arcadia/arcadia-foliage-wall-large.png",
+      "output_sha256": "cb0a60e18e28ea1494d720e430e0fc349a0c92560462a085d0d5f3c4354ac64e",
+      "stroke_width_px": 6
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/spore-wall1.png",
+      "source_sha256": "0dc084ec7bed84349a7cb840d99607d45017f433192a6434b68a0616b960ccb0",
+      "output": "sprites/blocks/environment/arcadia/arcadia-blue-moss-wall1.png",
+      "output_sha256": "c596757addfbe5bf0acf5e238f11d12e664e0952170c44f1d9b2b7a306376ec5",
+      "stroke_width_px": 6
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/spore-wall2.png",
+      "source_sha256": "7d4b54ec740399a4eb531a4a3d2b66831daa1e6b6030bc7b5cd8f1ae362cbb74",
+      "output": "sprites/blocks/environment/arcadia/arcadia-blue-moss-wall2.png",
+      "output_sha256": "a36f91b344bec36e4de0e66c22ec4d4023480d189ae99413f644d0c7fbb2e82f",
+      "stroke_width_px": 6
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/spore-wall-large.png",
+      "source_sha256": "8de7fcb51affcfbf28cc5963e53902d6931b7474e3309c078a61cc6ec0d0aad2",
+      "output": "sprites/blocks/environment/arcadia/arcadia-blue-moss-wall-large.png",
+      "output_sha256": "657d60700ef372a8fff3d31d620f8152492d2ddb5ce88c7d134e5bd4f7b045ba",
+      "stroke_width_px": 6
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/dirt-wall1.png",
+      "source_sha256": "0fb65ccb002a6578fa8011820807cc970d0c9838e09e707e8ca9e3e57aa00a21",
+      "output": "sprites/blocks/environment/arcadia/arcadia-root-wall1.png",
+      "output_sha256": "1696c60f623b4110f6ea9f9727e2da36d5f5b6b973d76a8530b112ab36d6a4b1",
+      "stroke_width_px": 6
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/dirt-wall2.png",
+      "source_sha256": "d94ceddd018554a2185e3e03ef9d3f6b66dcf19769dd9cc8ea15804101212478",
+      "output": "sprites/blocks/environment/arcadia/arcadia-root-wall2.png",
+      "output_sha256": "588643b97f5a2eb66bbfe4bb7c390501efb40cecabc773dc99961b0a1ce33bea",
+      "stroke_width_px": 6
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/environment/dirt-wall-large.png",
+      "source_sha256": "d0a7b1554f67a16852e71aaba04514b58c8b612976687a3b56ab6e40179b2560",
+      "output": "sprites/blocks/environment/arcadia/arcadia-root-wall-large.png",
+      "output_sha256": "882149fc152dc5eac7628f445997f3285dc9db315221cffb6dc57a451233c6bb",
+      "stroke_width_px": 6
+    }
+  ]
+}

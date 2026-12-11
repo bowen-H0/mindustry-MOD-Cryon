@@ -14,7 +14,7 @@ import mindustry.Vars;
 import mindustry.game.EventType.DisposeEvent;
 import mindustry.graphics.Layer;
 
-/** Batched screen-space folds and destination squares. Native source points use a separate capture pass. */
+/** Batched screen-space folds, digital arrivals and dimensional lenses. Native source points use a separate capture pass. */
 public class SpaceJumpRiftRenderer{
     private static final int max = 16;
     private static final float layer = Layer.weather + 2f;

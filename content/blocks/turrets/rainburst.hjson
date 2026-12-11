@@ -34,6 +34,19 @@ drawer: {
   ]
 }
 ammoTypes: {
+  gamma-crystal: {
+    type: cryon.Type.GammaRayBulletType
+    damage: 95
+    speed: 24
+    lifetime: 22
+    ammoMultiplier: 4
+    width: 6
+    height: 32
+    trailLength: 18
+    prisonRadius: 52
+    prisonDuration: 75
+    prisonForce: 0.45
+  }
   nuclear-explosive: {
     type: BasicBulletType
     setDefaults: false

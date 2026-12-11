@@ -14,6 +14,15 @@ public final class EonBarrierRenderer{
 
     public static void draw(TextureRegion region, float x, float y, float rotation,
                             float worldScale, float impactAngle, float intensity){
+        float[] impacts = new float[24];
+        impacts[0] = Angles.trnsx(impactAngle, 1f);
+        impacts[1] = Angles.trnsy(impactAngle, 1f);
+        impacts[2] = intensity;
+        draw(region, x, y, rotation, worldScale, impacts);
+    }
+
+    public static void draw(TextureRegion region, float x, float y, float rotation,
+                            float worldScale, float[] impacts){
         Draw.draw(Layer.flyingUnit + 1f, () -> {
             if(shader == null) shader = new Shader(Vars.tree.get("shaders/eon-barrier.vert"),
                 Vars.tree.get("shaders/eon-barrier.frag"));
@@ -25,8 +34,7 @@ public final class EonBarrierRenderer{
             shader.setUniformf("u_region", region.u, region.v, region.u2 - region.u, region.v2 - region.v);
             shader.setUniformf("u_size", region.width * worldScale, region.height * worldScale);
             shader.setUniformf("u_distanceScale", EonHullField.distanceRange * worldScale);
-            shader.setUniformf("u_impact", Angles.trnsx(impactAngle, 1f), Angles.trnsy(impactAngle, 1f));
-            shader.setUniformf("u_intensity", intensity);
+            shader.setUniform3fv("u_impacts[0]", impacts, 0, impacts.length);
             shader.setUniformf("u_time", Time.time);
             try{
                 Draw.blend(Blending.additive);

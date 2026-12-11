@@ -65,10 +65,7 @@ public final class CryonCampaignLayers{
             rules.placeRangeCheck = false;
             rules.coreDestroyClear = true;
         };
-        if(!Vars.headless){
-            depths.meshLoader = () -> new HexMesh(depths, 6);
-            depths.reloadMesh();
-        }
+        PlanetSurfaceStyles.install(depths, SmoothPlanetSurfaceMesh.Profile.DEPTHS);
     }
 
     public static void shareResearch(){
@@ -98,6 +95,7 @@ public final class CryonCampaignLayers{
             }
             TechNode node = new TechNode(parent, preset, ItemStack.empty);
             node.planet = surface;
+            if(i == 0) node.objectives.add(new SectorComplete(Vars.content.sector("cryon-relay-32a")));
             if(i > 0) node.objectives.add(new SectorComplete(Vars.content.sector("cryon-" + stages[i - 1])));
             preset.shownPlanets = ObjectSet.with(depths);
             preset.databaseTabs.add(depths);
@@ -132,7 +130,7 @@ public final class CryonCampaignLayers{
 
     /** Also repairs progression when opening an existing ocean save after an update. */
     public static void unlockRoute(){
-        if(!cryon.Story.StoryProgress.get(cryon.Story.StoryProgress.Flag.underground)) return;
+        if(!cryon.Story.StoryProgress.undergroundUnlocked()) return;
         for(int i = 0; i < shownStages; i++){
             SectorPreset current = Vars.content.sector("cryon-" + stages[i]);
             if(current == null) return;

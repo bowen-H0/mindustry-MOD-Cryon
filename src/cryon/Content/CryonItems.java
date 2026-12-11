@@ -28,7 +28,7 @@ public class CryonItems{
     public static Item aluminum, magnesium, quartz, salt, sodium, crystalSand,
             dryIce, cryoAlloy, farstarAlloy, nickel, neutronite, nanoMaterial, ferrum,steel,hardSteel,redSand, manganese, armorAlloy,ashesAlloy,
             rhenium, technetium, promethium, neptunium, oganesson, gammaCrystal, protocolPoint, laminatedRhenium, phaseCrystal, porphyraAlloy, rheniumPlate,
-            abyssalSediment, nuclearExplosive, sodiumHydroxide, sodiumCarbonate, nuclearByproduct, perfectLattice, uranium;
+            abyssalSediment, nuclearExplosive, sodiumHydroxide, sodiumCarbonate, perfectLattice, uranium;
 
     // ================== 白名单 ==================
 
@@ -125,7 +125,11 @@ public class CryonItems{
         nuclearExplosive.cost = 10f;
         sodiumHydroxide = item("sodium-hydroxide", "d5e9e6", 0);
         sodiumCarbonate = item("sodium-carbonate", "e4dcca", 0);
-        nuclearByproduct = item("nuclear-byproduct", "a8bc76", 0, 0f, 0f, 0f, 0.7f);
+        // Reserved former nuclear-byproduct slot. Keep registration order stable until reused.
+        Item reservedByproduct = item("nuclear-byproduct", "a8bc76", 0);
+        reservedByproduct.hidden = true;
+        reservedByproduct.buildable = false;
+        mindustry.content.Items.fissileMatter.hidden = false;
         perfectLattice = item("perfect-lattice", "96f7d2", 0);
         uranium = item("uranium", "a6b56c", 5, 0f, 0f, 0f, 0.85f);
         uranium.cost = 3f;
@@ -141,7 +145,7 @@ public class CryonItems{
         planet("sodium", "cryon-cryon");
         planet("sodium-hydroxide", "cryon-cryon");
         planet("sodium-carbonate", "cryon-cryon");
-        planet("nuclear-byproduct", "cryon-cryon");
+        planet("fissile-matter", "cryon-cryon");
         planet("crystal-sand", "cryon-cryon");
         planet("dry-ice", "cryon-cryon");
         planet("abyssal-sediment", "cryon-cryon", "cryon-cryon-depths");
@@ -163,6 +167,8 @@ public class CryonItems{
         planet("manganese", "cryon-aravis");
         planet("armor-alloy", "cryon-aravis");
         planet("uranium", "cryon-aravis");
+        planet("pyratite", "cryon-aravis");
+        planet("blast-compound", "cryon-aravis");
         planet("gamma-crystal", "cryon-porphyra", "cryon-cryon");
         planet("protocol-point", "cryon-porphyra");
         planet("laminated-rhenium", "cryon-porphyra");

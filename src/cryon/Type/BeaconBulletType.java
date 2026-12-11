@@ -7,7 +7,6 @@ import arc.math.Mathf;
 import arc.struct.Seq;
 import arc.util.Time;
 import cryon.Fx.BeaconFx;
-import cryon.Features.OrbitalSupport;
 import mindustry.Vars;
 import mindustry.content.Fx;
 import mindustry.entities.Effect;
@@ -26,7 +25,6 @@ import mindustry.world.blocks.defense.turrets.Turret.TurretBuild;
  */
 public class BeaconBulletType extends ArtilleryBulletType {
     public boolean fusedTargeting;
-    public boolean requiresSkywatch = true;
 
     public float strikeDelay = 90f;
     public float strikeRadius = 80f;
@@ -38,9 +36,6 @@ public class BeaconBulletType extends ArtilleryBulletType {
         public float x, y, radius, delay, startTime;
         public Color color;
         public Team team;
-        public boolean supportRequired;
-        public int claimedBy = -1;
-        public float attenuation = 1f;
 
         public Marker(float x, float y, float radius, float delay, Color color, Team team) {
             this.x = x;
@@ -110,11 +105,6 @@ public class BeaconBulletType extends ArtilleryBulletType {
 
     protected void mark(Team team, float x, float y) {
         float attenuation = cryon.Features.ProjectileTags.current != null && cryon.Features.ProjectileTags.current.realityWeakened ? 0.5f : 1f;
-        if(requiresSkywatch && !fusedTargeting && OrbitalSupport.playerTeam(team)){
-            OrbitalSupport.request(this, team, x, y, attenuation);
-            Fx.circleColorSpark.at(x, y, markColor);
-            return;
-        }
         markDirect(team, x, y, attenuation);
     }
 
@@ -157,7 +147,7 @@ public class BeaconBulletType extends ArtilleryBulletType {
 
     public static void drawMarkers() {
         for (Marker m : markers) {
-            float progress = m.supportRequired ? 0f : m.progress();
+            float progress = m.progress();
 
             Draw.z(Layer.flyingUnit + 1f);
             Draw.color(m.color);

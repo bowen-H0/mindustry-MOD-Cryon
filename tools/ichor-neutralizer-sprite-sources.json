@@ -1,0 +1,23 @@
+{
+  "method": "Local separator layers resized with nearest-neighbor, tinted, with 6px markings. No AI generation.",
+  "sprites": [
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/production/separator.png",
+      "source_sha256": "c5f081d4844cb896980a67285ca18f1c705b4fba50d6a8c5221948f7f6d98986",
+      "output": "sprites/blocks/production/aravis/ichor-neutralizer.png",
+      "output_sha256": "c0505124ceb63ae608a7dc8ce31bc474e7aa6d98fdb470d25dbd5727b3a75d04"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/production/separator-bottom.png",
+      "source_sha256": "61ad7c90f46f9b00e1fd0c948259b88a267e2bcb44262528ad122dd3d6b01ad4",
+      "output": "sprites/blocks/production/aravis/ichor-neutralizer-bottom.png",
+      "output_sha256": "7fe190da8233ce72eaa2d03b9f596a5ffd3329db550d474b3564def0d4b9fe70"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/production/separator-spinner.png",
+      "source_sha256": "1449c9544f148ef5315726cf3450cb96f16049219e6aa62c7adfc5b092ac28ed",
+      "output": "sprites/blocks/production/aravis/ichor-neutralizer-spinner.png",
+      "output_sha256": "0417c66ea9307d9bcc4b5123231cfa6a07758fa611e99426c8264a79f4d441d7"
+    }
+  ]
+}

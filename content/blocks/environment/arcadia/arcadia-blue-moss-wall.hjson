@@ -1,0 +1,4 @@
+type: StaticWall
+variants: 2
+solid: true
+mapColor: 467776

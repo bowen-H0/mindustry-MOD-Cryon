@@ -45,50 +45,49 @@ public final class NanoReactorCheck{
         });
         Vars.state.set(mindustry.core.GameState.State.playing);Time.delta=1f;
         Building b=Vars.world.build(40,40); b.power.status=1f;
-        check(b.acceptItem(b,nano)&&b.acceptItem(b,Items.silicon)&&!b.acceptItem(b,Items.copper),"input filter");
-        b.items.add(Items.silicon,80);b.items.add(Items.titanium,80);
-        tick(b,240);check(b.items.get(nano)==0,"replication without seed");
-        b.items.add(nano,1);b.power.status=0;tick(b,240);check(b.items.get(nano)==1,"replication without power");
-        b.power.status=1;tick(b,240);check(b.items.get(nano)==2&&b.items.get(Items.silicon)==79&&b.items.get(Items.titanium)==79,"first doubling and cost");
-        tick(b,240);check(b.items.get(nano)==4&&b.items.get(Items.silicon)==77&&b.items.get(Items.titanium)==77,"food must scale with existing stock");
-        b.items.set(Items.silicon,3);b.items.set(Items.titanium,4);
-        tick(b,240);check(b.items.get(nano)==4&&b.items.get(Items.silicon)==3,"short food consumed or replicated");
-        b.items.add(Items.silicon,1);tick(b,240);
-        check(b.items.get(nano)==8&&b.items.get(Items.silicon)==0&&b.items.get(Items.titanium)==0,"stock food accounting");
-        b.enabled=false;tick(b,240);check(b.items.get(nano)==8,"disabled replication");b.enabled=true;
-        check(b.removeStack(nano,100)==7&&b.items.get(nano)==1,"seed extracted");
-        b.items.set(nano,768);b.enabled=false;tick(b,90);
-        check(get(b,"blocked")==90f,"unpowered stock not dangerous");
-        Fi save=data.child("nano.msav");SaveIO.write(save);SaveIO.load(save);
-        b=Vars.world.build(40,40);check(b.items.get(nano)==768&&get(b,"blocked")==90f,"saved stock or danger lost");
-        tick(b,90);check(Vars.world.build(40,40)==null,"blocked reactor did not explode");
+        var hydroxide=Vars.content.item("cryon-sodium-hydroxide");
+        check(b.acceptItem(b,nano)&&b.acceptItem(b,hydroxide)&&!b.acceptItem(b,Items.silicon)&&!b.acceptItem(b,Items.titanium),"input filter");
+        tick(b,600);check(b.items.get(nano)==0,"replication without seed");
+        b.handleStack(nano,30,b);check(getInt(b,"seeds")==30&&!b.acceptItem(b,nano)&&b.acceptStack(nano,20,b)==0,"seed limit");
+        b.power.status=0;tick(b,600);check(b.items.get(nano)==0&&get(b,"capacity")==0,"unpowered reaction advanced");
+        b.power.status=1;b.items.add(hydroxide,60);tick(b,300);
+        check(b.items.get(nano)==60&&getInt(b,"seeds")==30,"batch output or seed retention");
+        check(b.items.get(hydroxide)==56||b.items.get(hydroxide)==55,"continuous caustic consumption");
+        float capacity=get(b,"capacity");tick(b,1800);
+        check(b.isValid()&&b.items.get(nano)==60&&get(b,"capacity")<2,"blocked output caused explosion or stopped capacity burn");
+        check(getInt(b,"seeds")==30,"output inventory fed back into seeds");
+        b.enabled=false;float progress=get(b,"progress");capacity=get(b,"capacity");int reagent=b.items.get(hydroxide);
+        tick(b,180);check(get(b,"progress")==progress&&get(b,"capacity")==capacity&&b.items.get(hydroxide)==reagent,"disabled reaction advanced");
+        b.enabled=true;
+        Fi save=data.child("nano.msav");SaveIO.write(save);SaveIO.load(save);b=Vars.world.build(40,40);b.power.status=1;
+        check(getInt(b,"seeds")==30&&b.items.get(nano)==60&&Math.abs(get(b,"capacity")-capacity)<0.001f,"saved state lost");
+        b.items.set(hydroxide,0);set(b,"capacity",99.99f);tick(b,1);
+        check(Vars.world.build(40,40)==null,"capacity overflow did not explode");
         check(Vars.world.tile(40,40).floor()==floor&&Vars.world.tile(45,40).block()==wall,"explosion terrain/wall");
         check(Vars.world.tile(44,44).block()==Blocks.air,"blast did not damage friendly structure");
-        int before=count(floor);terrain.getMethod("spreadStep").invoke(null);int after=count(floor);
-        check(after>before,"contamination did not spread");
-        // Saving terrain is sufficient to reconstruct active edges, including editor-placed ore/walls.
+        int before=count(floor);terrain.getMethod("spreadStep").invoke(null);check(count(floor)>before,"contamination did not spread");
         SaveIO.write(save);SaveIO.load(save);before=count(floor);terrain.getMethod("spreadStep").invoke(null);
         check(count(floor)>before,"spread stopped after load");
-        Vars.world.tile(120,120).setBlock(reactor,Team.sharded);
-        Building empty=Vars.world.build(120,120);empty.kill();
-        check(Vars.world.tile(120,120).floor()==floor,"destroyed empty reactor did not explode");
+        Vars.world.tile(120,120).setBlock(reactor,Team.sharded);Vars.world.build(120,120).kill();
+        check(Vars.world.tile(120,120).floor()==floor,"destroyed reactor did not contaminate");
         Vars.world.tile(100,30).setBlock(reactor,Team.sharded);b=Vars.world.build(100,30);
-        b.items.add(nano,600);b.items.add(Items.silicon,600);b.items.add(Items.titanium,600);b.power.status=1;
-        tick(b,240);check(Vars.world.build(100,30)==null,"doubling overflow did not explode");
+        b.handleItem(b,nano);b.power.status=1;tick(b,599);check(b.items.get(nano)==0,"single-seed molding too fast");
+        tick(b,1);check(b.items.get(nano)==2&&getInt(b,"seeds")==1,"single-seed batch");
         Vars.world.tile(100,100).setBlock(reactor,Team.sharded);b=Vars.world.build(100,100);
         Vars.world.tile(104,100).setBlock(Blocks.vault,Team.sharded);Building output=Vars.world.build(104,100);
-        b.items.add(nano,100);tick(b,60);
-        check(output.items.get(nano)==99&&b.items.get(nano)==1,"automatic output/retained seed");
-        Vars.world.tile(100,60).setBlock(reactor,Team.sharded);
-        Vars.world.tile(106,60).setBlock(reactor,Team.sharded);
-        Building first=Vars.world.build(100,60), second=Vars.world.build(106,60);
-        first.items.add(nano,600);second.items.add(nano,600);first.kill();
-        for(int i=0;i<5;i++)Time.update();
-        check(Vars.world.build(106,60)==null&&Vars.world.tile(117,60).floor()==floor,"chain reaction missing");
+        b.items.add(nano,60);b.handleStack(nano,30,b);b.enabled=false;tick(b,60);
+        check(output.items.get(nano)==60&&b.items.get(nano)==0&&getInt(b,"seeds")==30,"output drained seeds or failed to export");
+        // Read the old two-float payload, keeping a bounded seed input instead of unsafe legacy stock.
+        Vars.world.tile(100,60).setBlock(reactor,Team.sharded);b=Vars.world.build(100,60);b.items.set(nano,768);
+        java.io.ByteArrayOutputStream bytes=new java.io.ByteArrayOutputStream();
+        b.writeAll(new arc.util.io.Writes(new java.io.DataOutputStream(bytes)));
+        byte[] legacy=java.util.Arrays.copyOf(bytes.toByteArray(),bytes.size()-8);
+        b.readAll(new arc.util.io.Reads(new java.io.DataInputStream(new java.io.ByteArrayInputStream(legacy))),(byte)1);
+        check(getInt(b,"seeds")==30&&b.items.get(nano)<=60,"old-save input migration");
         containment(floor);
         int infections=count(floor);Vars.state.set(mindustry.core.GameState.State.paused);
         Events.fire(mindustry.game.EventType.Trigger.update);check(count(floor)==infections,"paused spread");
-        System.out.println("NANO_REACTOR_CHECK_PASS: content, seed, power, doubling/cost, disable, export, blockage, destruction, overflow, friendly damage, terrain/walls, spread, save/load");
+        System.out.println("NANO_REACTOR_CHECK_PASS: 30-seed input, 1x/2x molding, doubled batch, power/disable, caustic burn, safe blocked output, independent capacity explosion, export, destruction, terrain/spread, save/load and legacy migration");
     }
     static void containment(Block floor) throws Exception{
         Block suppressor=Vars.content.block("cryon-nano-suppressor");
@@ -125,5 +124,7 @@ public final class NanoReactorCheck{
     static int countNear(Block floor,int x,int y,int r){int n=0;for(int dx=-r;dx<=r;dx++)for(int dy=-r;dy<=r;dy++)if(Vars.world.tile(x+dx,y+dy).floor()==floor)n++;return n;}
     static void tick(Building b,int ticks){for(int i=0;i<ticks&&b.isValid();i++){b.updateTile();Time.update();}}
     static float get(Building b,String name)throws Exception{return b.getClass().getField(name).getFloat(b);}
+    static int getInt(Building b,String name)throws Exception{return b.getClass().getField(name).getInt(b);}
+    static void set(Building b,String name,float value)throws Exception{b.getClass().getField(name).setFloat(b,value);}
     static int count(Block floor){int n=0;for(Tile t:Vars.world.tiles)if(t.floor()==floor)n++;return n;}
 }

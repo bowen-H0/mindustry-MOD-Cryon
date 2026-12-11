@@ -65,7 +65,7 @@ public class AravisSkyguardCheck{
         Unit nearbyAir=UnitTypes.flare.spawn(Team.crux,gun.x+85f,gun.y);
         ground.set(air.x,air.y);index();
         check(gun.acquire()==air || gun.target==nearbyAir,"AA turret failed to acquire aircraft");
-        check(turret.ammoTypes.size==4,"Unexpected ammo set");
+        check(turret.ammoTypes.size==6&&turret.ammoTypes.containsKey(Items.pyratite)&&turret.ammoTypes.containsKey(Items.blastCompound),"Unexpected ammo set");
         for(var item:new mindustry.type.Item[]{ferrum,steel}){
             check(gun.acceptItem(null,item),"Ammo rejected: "+item.name);
             var type=(FlakBulletType)turret.ammoTypes.get(item);

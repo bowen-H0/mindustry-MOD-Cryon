@@ -1,0 +1,17 @@
+{
+  "method": "Unmodified contributed native maps; source metadata preserved.",
+  "maps": [
+    {
+      "source": "/home/h/\u4e0b\u8f7d/\u65e0\u5c3d\u51b0\u8c37(\u65e0\u5c3d\u6a21\u5f0f)",
+      "output": "maps/cryon-endless-ice-valley.msav",
+      "sha256": "b1145db49ba7296821a1a83f648205df2caee4967786c1a5e5f76299ad9d6702",
+      "author": "LSK133"
+    },
+    {
+      "source": "/home/h/\u4e0b\u8f7d/\u5c79\u4e91\u5de8\u67842",
+      "output": "maps/cryon-cloudbound-megastructure.msav",
+      "sha256": "918f1d1cd1245c47d2e59cfd19fdb82677d3c2767ebd5b728ea4f4fa4412656a",
+      "author": "LSK133"
+    }
+  ]
+}

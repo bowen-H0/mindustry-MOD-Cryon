@@ -1,0 +1,15 @@
+type: GenericCrafter
+size: 2
+health: 480
+category: crafting
+hasPower: true
+hasItems: true
+itemCapacity: 20
+craftTime: 60
+outputItem: pyratite/1
+craftEffect: pulverizeSmall
+consumes: {
+  power: 2
+  items: [lead/1, coal/1, av-red-sand/1]
+}
+requirements: [ferrum/80, lead/50, silicon/40, steel/40]

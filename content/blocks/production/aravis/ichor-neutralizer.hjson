@@ -1,0 +1,26 @@
+type: GenericCrafter
+size: 3
+health: 960
+category: crafting
+hasPower: true
+hasLiquids: true
+hasItems: true
+itemCapacity: 20
+liquidCapacity: 80
+craftTime: 60
+outputLiquid: arkycite/0.33333334
+consumes: {
+  power: 4
+  liquid: ichor/0.33333334
+  items: [lead/2]
+}
+requirements: [ferrum/180, hard-steel/100, silicon/120, lead/100, ashes-alloy/80]
+drawer: {
+  type: DrawMulti
+  drawers: [
+    {type: DrawRegion, suffix: -bottom}
+    {type: DrawLiquidTile, drawLiquid: arkycite, padding: 2}
+    {type: DrawDefault}
+    {type: DrawRegion, suffix: -spinner, rotateSpeed: 2}
+  ]
+}

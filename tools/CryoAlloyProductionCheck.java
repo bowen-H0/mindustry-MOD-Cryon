@@ -44,6 +44,13 @@ public class CryoAlloyProductionCheck{
         check(!Vars.mods.locateMod("cryon").hasContentErrors(),"mod content errors");
         Vars.world.loadGenerator(140,120,tiles->{for(int x=0;x<140;x++)for(int y=0;y<120;y++)tiles.set(x,y,new Tile(x,y,Blocks.sand,Blocks.air,Blocks.air));});
         Time.delta=1;Vars.state.rules.env=Env.space;
+        ClassLoader loader=Vars.mods.locateMod("cryon").main.getClass().getClassLoader();
+        loader.loadClass("cryon.TechTree.CryonTechTree").getMethod("load").invoke(null);
+        Item reserved=item("nuclear-byproduct");
+        check(reserved!=null && reserved.hidden && !reserved.buildable && reserved.techNode==null,"former byproduct slot is not an unused hidden reservation");
+        check(reserved.id+1==item("perfect-lattice").id && reserved.id+2==item("uranium").id,"reserved slot changed item registration order");
+        check(!Items.fissileMatter.hidden && Items.fissileMatter.techNode!=null,"native fission product missing from research/database");
+        check(item("gamma-crystal").techNode.parent.content==Items.fissileMatter,"gamma research still depends on old byproduct");
         GenericCrafter gamma=(GenericCrafter)Vars.content.block("cryon-gamma-crystallizer");
         GenericCrafter lattice=(GenericCrafter)Vars.content.block("cryon-perfect-lattice-assembler");
         GenericCrafter phase=(GenericCrafter)Vars.content.block("cryon-superphase-synthesizer");
@@ -56,15 +63,15 @@ public class CryoAlloyProductionCheck{
         }
         var g=(GenericCrafter.GenericCrafterBuild)place(gamma,60,70);
         g.items.add(item("quartz"),4);g.liquids.add(Liquids.cryofluid,300);advance();step(g);
-        check(g.progress==0,"gamma crystallizer ran without nuclear byproducts");
-        g.items.add(item("nuclear-byproduct"),2);g.liquids.set(Liquids.cryofluid,0);advance();step(g);
+        check(g.progress==0,"gamma crystallizer ran without fission products");
+        g.items.add(Items.fissileMatter,2);g.liquids.set(Liquids.cryofluid,0);advance();step(g);
         check(g.progress==0,"gamma crystallizer ran without coolant");
         g.liquids.set(Liquids.cryofluid,300);g.power.status=0;g.updateConsumption();g.updateTile();
         check(g.progress==0,"gamma crystallizer ran without power");
         produce(g,item("gamma-crystal"),16);
-        check(g.items.get(item("nuclear-byproduct"))==0 && g.items.get(item("quartz"))==0,"gamma recipe inputs not consumed");
+        check(g.items.get(Items.fissileMatter)==0 && g.items.get(item("quartz"))==0,"gamma recipe inputs not consumed");
         check(Math.abs(g.liquids.get(Liquids.cryofluid)-240)<.3,"wrong gamma coolant usage");
-        g.items.add(item("quartz"),4);g.items.add(item("nuclear-byproduct"),2);produce(g,item("gamma-crystal"),32);
+        g.items.add(item("quartz"),4);g.items.add(Items.fissileMatter,2);produce(g,item("gamma-crystal"),32);
         var l=(GenericCrafter.GenericCrafterBuild)place(lattice,20,20);
         l.items.add(item("nano-material"),4);l.items.add(Items.graphite,20);advance();step(l);check(l.progress==0,"lattice ran without nitrogen");
         l.liquids.add(Liquids.nitrogen,300);produce(l,item("perfect-lattice"),8);
@@ -97,7 +104,7 @@ public class CryoAlloyProductionCheck{
         a.items.add(item("perfect-lattice"),2);a.liquids.add(gas,300);advance();step(a);check(a.progress==0,"alloy ran without gamma crystals");
         check(g.items.get(item("gamma-crystal"))==32,"local gamma supply did not match alloy demand");
         g.items.remove(item("gamma-crystal"),8);a.items.add(item("gamma-crystal"),8);produce(a,item("cryo-alloy"),6);
-        g.items.set(item("gamma-crystal"),100);g.items.add(item("quartz"),4);g.items.add(item("nuclear-byproduct"),2);
+        g.items.set(item("gamma-crystal"),100);g.items.add(item("quartz"),4);g.items.add(Items.fissileMatter,2);
         float gammaProgress=g.progress, coolant=g.liquids.get(Liquids.cryofluid);advance();step(g);
         check(g.progress==gammaProgress && g.liquids.get(Liquids.cryofluid)==coolant,"full gamma output wasted coolant");
         check(a.items.get(item("perfect-lattice"))==0 && a.items.get(item("gamma-crystal"))==0,"alloy solids not consumed");

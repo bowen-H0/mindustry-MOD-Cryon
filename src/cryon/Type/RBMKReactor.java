@@ -57,6 +57,29 @@ public class RBMKReactor {
 
     public enum Kind { fuel, moderator, reflector, control, source }
 
+    /** Gameplay fuel multipliers: heat, neutron yield and fuel consumption. */
+    public static class FuelProfile {
+        public final float heat, neutrons, burn;
+        public FuelProfile(float heat, float neutrons, float burn){
+            this.heat = heat;
+            this.neutrons = neutrons;
+            this.burn = burn;
+        }
+    }
+
+    public static boolean isFissionFuel(Item item){
+        return item != null && item.radioactivity > 0f;
+    }
+
+    public static FuelProfile fuelProfile(Item item){
+        if(item == CryonItems.neutronite || item == null) return new FuelProfile(1f, 1f, 1f);
+        if(item == Items.thorium) return new FuelProfile(0.65f, 0.8f, 0.65f);
+        if(item == CryonItems.uranium) return new FuelProfile(1.15f, 1.1f, 0.8f);
+        if(item == Items.fissileMatter) return new FuelProfile(1.4f, 1.2f, 1.4f);
+        float strength = Mathf.clamp(item.radioactivity / 0.9f, 0.2f, 2f);
+        return new FuelProfile(strength, 0.7f + strength * 0.3f, 0.6f + strength * 0.4f);
+    }
+
     /** 所有可调参数（每个方块自己持有一份） */
     public static class NeutronProps {
         public float step = 5f;
@@ -77,7 +100,7 @@ public class RBMKReactor {
 
         // 燃料棒
         public Item fuelItem = CryonItems.neutronite;
-        public Item byproductItem = CryonItems.nuclearByproduct;
+        public Item byproductItem = Items.fissileMatter;
         public float pSlow = 0.25f, pFast = 0.006f;
         public float nu = 2.2f;
         public float heatPerFission = 3f;
@@ -559,14 +582,40 @@ public class RBMKReactor {
         }
 
         @Override
+        public void setStats(){
+            super.setStats();
+            if(kind == Kind.fuel){
+                stats.add(Stat.input, table -> {
+                    table.row();
+                    for(Item item : content.items()){
+                        if(!isFissionFuel(item)) continue;
+                        FuelProfile p = fuelProfile(item);
+                        table.image(item.uiIcon).size(24f).padRight(6f);
+                        table.add(item.localizedName).left().padRight(8f);
+                        table.add(Core.bundle.format("stat.cryon-rbmk-fuel", Strings.fixed(p.heat, 2),
+                                Strings.fixed(p.neutrons, 2), Strings.fixed(p.burn, 2))).left();
+                        table.row();
+                    }
+                });
+            }
+        }
+
+        @Override
         public void setBars() {
             super.setBars();
             addBars(this, np);
+            if(kind == Kind.fuel){
+                addBar("fuel", (ReactorPartBuild b) -> new Bar(
+                        () -> b.activeFuel == null || b.fuelLeft <= 0f ? Core.bundle.get("bar.cryon-rbmk-no-fuel")
+                                : b.activeFuel.localizedName + ": " + Strings.fixed(b.fuelLeft * 100f, 1) + "%",
+                        () -> b.activeFuel == null ? Pal.lightOrange : b.activeFuel.color,
+                        () -> b.fuelLeft));
+            }
             if(kind == Kind.fuel && np.byproductItem != null){
                 addBar("nuclear-byproduct", (ReactorPartBuild b) -> new Bar(
-                        () -> np.byproductItem.localizedName + ": " + b.items.get(np.byproductItem) + "/" + byproductCapacity,
+                        () -> np.byproductItem.localizedName + ": " + b.spentByproducts() + "/" + byproductCapacity,
                         () -> np.byproductItem.color,
-                        () -> (float)b.items.get(np.byproductItem) / byproductCapacity));
+                        () -> (float)b.spentByproducts() / byproductCapacity));
             }
         }
 
@@ -574,6 +623,9 @@ public class RBMKReactor {
             public NeutronCore core = new NeutronCore();
             public int depth = 100;
             public float fuelLeft = 0f;
+            public Item activeFuel;
+            /** Fresh externally supplied byproduct-type fuel; generated waste is never auto-loaded. */
+            public int freshByproductFuel;
             /** 仅用于绘制的平滑深度 */
             public float smoothDepth = 100f;
 
@@ -594,7 +646,55 @@ public class RBMKReactor {
 
             @Override
             public boolean acceptItem(Building source, Item item) {
-                return kind == Kind.fuel && item == np.fuelItem && items.get(item) < itemCapacity;
+                return kind == Kind.fuel && isFissionFuel(item) && storedFuel() < itemCapacity;
+            }
+
+            public int spentByproducts(){
+                return np.byproductItem == null || items == null ? 0
+                        : Math.max(0, items.get(np.byproductItem) - freshByproductFuel);
+            }
+
+            public int storedFuel(){
+                return items == null ? 0 : items.total() - spentByproducts();
+            }
+
+            public boolean takeSpentByproduct(){
+                if(spentByproducts() <= 0) return false;
+                items.remove(np.byproductItem, 1);
+                return true;
+            }
+
+            @Override
+            public int getMaximumAccepted(Item item){
+                if(kind != Kind.fuel || !isFissionFuel(item)) return 0;
+                return items.get(item) + Math.max(0, itemCapacity - storedFuel());
+            }
+
+            @Override
+            public void handleItem(Building source, Item item){
+                super.handleItem(source, item);
+                if(kind == Kind.fuel && item == np.byproductItem) freshByproductFuel++;
+            }
+
+            @Override
+            public void handleStack(Item item, int amount, Teamc source){
+                super.handleStack(item, amount, source);
+                if(kind == Kind.fuel && item == np.byproductItem) freshByproductFuel += amount;
+            }
+
+            @Override
+            public int removeStack(Item item, int amount){
+                int removed = super.removeStack(item, amount);
+                if(item == np.byproductItem) freshByproductFuel = Math.min(freshByproductFuel, items.get(item));
+                return removed;
+            }
+
+            private Item nextFuel(){
+                for(Item item : content.items()){
+                    int count = item == np.byproductItem ? freshByproductFuel : items.get(item);
+                    if(count > 0 && isFissionFuel(item)) return item;
+                }
+                return null;
             }
             @Override
             public void control(LAccess type, double p1, double p2, double p3, double p4) {
@@ -700,31 +800,36 @@ public class RBMKReactor {
                         break;
                     case fuel: {
                         // Reserve space before loading a fresh fuel item; existing heat/neutrons still update.
-                        if (fuelLeft <= 0f && enabled && items.get(np.fuelItem) > 0
-                                && (np.byproductItem == null || items.get(np.byproductItem) < byproductCapacity)) {
-                            items.remove(np.fuelItem, 1);
-                            fuelLeft = 1f;
+                        if (fuelLeft <= 0f && enabled && spentByproducts() < byproductCapacity) {
+                            Item next = nextFuel();
+                            if(next != null){
+                                items.remove(next, 1);
+                                if(next == np.byproductItem) freshByproductFuel--;
+                                activeFuel = next;
+                                fuelLeft = 1f;
+                            }
                         }
                         if (fuelLeft > 0f && enabled) {
+                            FuelProfile profile = fuelProfile(activeFuel);
                             float fs = core.slow * np.pSlow, ff = core.fast * np.pFast, f = fs + ff;
                             core.slow -= fs;
                             core.fast -= ff;
-                            core.fast += f * np.nu;
-                            core.heat += f * np.heatPerFission;
-                            fuelLeft = Math.max(0f, fuelLeft - f * np.burnPerFission);
+                            core.fast += f * np.nu * profile.neutrons;
+                            core.heat += f * np.heatPerFission * profile.heat;
+                            fuelLeft = Math.max(0f, fuelLeft - f * np.burnPerFission * profile.burn);
                             if(fuelLeft <= 0f && np.byproductItem != null){
                                 items.add(np.byproductItem, 1);
                             }
 
                             // k 统计：裂变消耗 f 个中子，产生 f*nu 个
                             core.lossStep += f;
-                            core.prodStep += f * np.nu;
+                            core.prodStep += f * np.nu * profile.neutrons;
 
                             if (NeutronCore.debug && (f > 0.0001f || core.stepCount % NeutronCore.debugFuelLog == 0)) {
                                 Log.info("[RBMK][FUEL] @ fission f=@ (from slow=@ fast=@) -> fast+=@ heat+=@ fuelLeft=@",
                                         core.tag, Strings.fixed(f, 4),
                                         Strings.fixed(fs, 4), Strings.fixed(ff, 4),
-                                        Strings.fixed(f * np.nu, 3), Strings.fixed(f * np.heatPerFission, 3),
+                                        Strings.fixed(f * np.nu * profile.neutrons, 3), Strings.fixed(f * np.heatPerFission * profile.heat, 3),
                                         Strings.fixed(fuelLeft, 3));
                             }
                         } else if (NeutronCore.debug && core.stepCount % NeutronCore.debugFuelLog == 0) {
@@ -799,11 +904,16 @@ public class RBMKReactor {
             }
 
             @Override
+            public byte version(){ return 1; }
+
+            @Override
             public void write(Writes write) {
                 super.write(write);
                 core.write(write);
                 write.i(depth);
                 write.f(fuelLeft);
+                write.s(activeFuel == null ? -1 : activeFuel.id);
+                write.i(freshByproductFuel);
             }
 
             @Override
@@ -812,6 +922,11 @@ public class RBMKReactor {
                 core.read(read);
                 depth = read.i();
                 fuelLeft = read.f();
+                activeFuel = revision >= 1 ? content.item(read.s()) : (fuelLeft > 0f ? np.fuelItem : null);
+                freshByproductFuel = revision >= 1 ? read.i() : 0;
+                if(np.byproductItem != null && items != null){
+                    freshByproductFuel = Mathf.clamp(freshByproductFuel, 0, items.get(np.byproductItem));
+                }
                 smoothDepth = depth;
                 lastDepth = depth / 100f;
             }

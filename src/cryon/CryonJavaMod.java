@@ -1950,6 +1950,14 @@ public class CryonJavaMod extends Mod {
             ));
         }};
 
+        new cryon.Type.PressureReliefValve("pressure-relief-valve"){{
+            requirements(Category.power, with(
+                    CryonItems.aluminum, 12,
+                    Items.graphite, 6,
+                    CryonItems.nickel, 4
+            ));
+        }};
+
         RBMKFluid.Condenser condenser = new RBMKFluid.Condenser("condenser"){{
             requirements(Category.power, with(
                     CryonItems.aluminum, 30,
@@ -2014,10 +2022,15 @@ public class CryonJavaMod extends Mod {
         new OrbitalBarrierNode("orbital-barrier-node");
         new NanoRegenerationMatrix("nano-regeneration-matrix");
         new NanoReactor("nano-reactor");
+        new cryon.Type.SodaQuartzCrystallizer("soda-quartz-crystallizer");
+        cryon.Content.CrystalDefense.load();
         new NanoSuppressor("nano-suppressor");
         new EmpBomb("emp-bomb");
         DatabaseSections.load();
         new RealityAnchoringMatrix("reality-anchoring-matrix");
+        new cryon.Type.CryonNuclearAssembler("nuclear-explosive-assembler");
+        cryon.Content.ArcadiaEnvironment.load();
+        cryon.Content.ArcadiaPlanets.load();
     }
 
     // ══════════════════════════════════════════════════════════════
@@ -2035,8 +2048,10 @@ public class CryonJavaMod extends Mod {
         MainMenuTheme.install();
         cryon.Features.MainMenuReleaseStatus.install();
         cryon.Features.StarMapTime.install();
+        cryon.Features.ArcadiaStarMap.install();
         CampaignMusic.install();
-        OrbitalSupport.install();
+        Events.on(ResetEvent.class, event -> BeaconBulletType.markers.clear());
+        Events.on(WorldLoadEvent.class, event -> BeaconBulletType.markers.clear());
         OrbitalPhysics.install();
         PorphyraFlyingAI.install();
         PlanetTraits.install();
@@ -2056,6 +2071,7 @@ public class CryonJavaMod extends Mod {
         LoadTiming.measure("init / depths environment", cryon.Content.CryonDepthsEnvironment::init);
         LoadTiming.measure("init / aravis environment", AravisEnvironment::init);
         LoadTiming.measure("init / porphyra environment", PorphyraEnvironment::init);
+        cryon.Content.ArcadiaEnvironment.install();
         PorphyraCampaign.install();
         cryon.Story.ShardedReceptorRaid.install();
         Events.on(ClientLoadEvent.class, event -> {
@@ -2178,7 +2194,6 @@ public class CryonJavaMod extends Mod {
 
             applyRailgunFx(railgun, Items.surgeAlloy, Pal.surgeAmmoBack, Pal.surgeAmmoFront);
             applyRailgunFx(railgun, CryonContent.item("farstar-alloy"), Color.valueOf("e0c8ff"), Color.valueOf("ffffff"));
-            applyRailgunFx(railgun, CryonContent.item("cryo-alloy"), Color.valueOf("ffffff"), Color.valueOf("feb380"));
         } else {
             Log.warn("[CryonCore] railgun block not found, boost not applied");
         }
@@ -2194,11 +2209,11 @@ public class CryonJavaMod extends Mod {
                 lifetime = 40f;
                 hitSize = 6f;
 
-                pierce = true;
-                pierceCap = 5;
+                pierce = false;
+                pierceCap = 0;
                 splashDamage = 2400f;
                 splashDamageRadius = 48f;
-                pierceBuilding = true;
+                pierceBuilding = false;
                 hitColor = backColor = trailColor = pink;
                 frontColor = white;
                 trailWidth = 7f;
@@ -2227,10 +2242,10 @@ public class CryonJavaMod extends Mod {
                             lifetime = life + 5f;
                             weaveRandom = false;
                             hitSize = 5f;
-                            pierceCap = 3;
-                            pierce = true;
+                            pierceCap = 0;
+                            pierce = false;
                             showStats = show;
-                            pierceBuilding = true;
+                            pierceBuilding = false;
                             hitColor = backColor = trailColor = pink;
                             frontColor = white;
                             trailWidth = 2.5f;
@@ -2288,10 +2303,8 @@ public class CryonJavaMod extends Mod {
             generator.baseSeed = 12;
             cryonPlanet.updateLighting = false;
             cryonPlanet.generator = generator;
-            if(!Vars.headless){
-                CryonSurfaceMesh.install(cryonPlanet);
-                CruxStationMesh.install(cryonPlanet);
-            }
+            CryonSurfaceMesh.install(cryonPlanet);
+            if(!Vars.headless) CruxStationMesh.install(cryonPlanet);
             cryonPlanet.allowWaves = true;
             cryonPlanet.allowSectorInvasion = true;
             cryonPlanet.enemyCoreSpawnReplace = true;
@@ -2314,6 +2327,7 @@ public class CryonJavaMod extends Mod {
         }
         if(aravisPlanet != null) {
             aravisPlanet.generator = new AravisPlanetGenerator();
+            cryon.Features.PlanetSurfaceStyles.install(aravisPlanet, cryon.Features.SmoothPlanetSurfaceMesh.Profile.ARAVIS);
             aravisPlanet.campaignRuleDefaults.fog = false;
             aravisPlanet.campaignRules.fog = false;
             aravisPlanet.allowLaunchToNumbered = false;
@@ -2348,6 +2362,7 @@ public class CryonJavaMod extends Mod {
             porphyraPlanet.allowLaunchToNumbered = false;
             porphyraPlanet.clearSectorOnLose = true;
             porphyraPlanet.updateLighting = false;
+            cryon.Features.PlanetSurfaceStyles.install(porphyraPlanet, cryon.Features.SmoothPlanetSurfaceMesh.Profile.PORPHYRA);
             if(!Vars.headless) PorphyraRingMesh.install(porphyraPlanet);
             porphyraPlanet.ruleSetter = r -> {
                 r.lighting = true;
@@ -2360,6 +2375,8 @@ public class CryonJavaMod extends Mod {
                 PorphyraCampaign.setFactions(r);
             };
         }
+        cryon.Features.PlanetSurfaceStyles.install(Vars.content.planet("cryon-aurelia"),
+                cryon.Features.SmoothPlanetSurfaceMesh.Profile.AURELIA);
         fluxBarrier.requirements(Category.effect, BuildVisibility.shown, new ItemStack[]{
                 new ItemStack(Items.graphite, 80),
                 new ItemStack(magnesium, 60),
@@ -2665,6 +2682,7 @@ public class CryonJavaMod extends Mod {
             CryonTechTree.load();
             AravisTechTree.load();
             PorphyraTechTree.load();
+            cryon.TechTree.ArcadiaTechTree.load();
             CryonCampaignLayers.shareResearch();
             DatabaseSections.configure();
             // Control's ClientLoad listener ran before these trees existed.

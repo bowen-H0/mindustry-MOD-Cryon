@@ -1,0 +1,53 @@
+{
+  "method": "Local neoplasia reactor layers with golden repaint and 6px markings; no AI generation.",
+  "sprites": [
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/neoplasia-reactor.png",
+      "source_sha256": "8d4ad0b462c48e025facf9298cafd99714efb2de56a28ffaf0a1f1e51d9c2248",
+      "output": "sprites/blocks/power/aravis/infestation-reactor.png",
+      "output_sha256": "26e5da77f5fcbd8c163c42089b6c5dbd395fcfc28155c325752f245595d919f4"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/neoplasia-reactor-bottom.png",
+      "source_sha256": "05664473953f50c47759cf86f849fa5d8172bf53ee1fb644bf476b72d746bae5",
+      "output": "sprites/blocks/power/aravis/infestation-reactor-bottom.png",
+      "output_sha256": "2bcbbaeaa9782d757d202dcd3c3bfe2f3c429bd9768cecc77774c74cb262f817"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/neoplasia-reactor-center.png",
+      "source_sha256": "184533f84a80ea30b3f314d37c6cd133ab19387fd0c575a581528f1db57b056c",
+      "output": "sprites/blocks/power/aravis/infestation-reactor-center.png",
+      "output_sha256": "99366417c5ceff111459d6104aff9bd2f611231a6ce1ee7d7b0d081ba5a2d070"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/neoplasia-reactor-middle.png",
+      "source_sha256": "cdd53c5fb4977300e8f5cce2c9682dd1ea441fa53efd283228a6b9aa29b0272c",
+      "output": "sprites/blocks/power/aravis/infestation-reactor-middle.png",
+      "output_sha256": "bb2b8218af4bbd598af1e43f662c8b66d96598861b87d9eb7f451b8b46f98517"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/neoplasia-reactor-glow.png",
+      "source_sha256": "5b3a6b1063ac6c893254ac567c33dac392bc76c885f96d9b49ca85fc2e0e9973",
+      "output": "sprites/blocks/power/aravis/infestation-reactor-glow.png",
+      "output_sha256": "5abe3fd79d8679731d033e9e8e4f0674e4973d768d1f45b156694fd4e5440203"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/neoplasia-reactor-heat.png",
+      "source_sha256": "406d53fc45226ed779d520320594b8bcd88db02013f346da9268ccb2ddd7a39e",
+      "output": "sprites/blocks/power/aravis/infestation-reactor-heat.png",
+      "output_sha256": "90730958f170cde2b4eedaa5b4e849357f9ebcb9010905b2ebefc643a035d1f8"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/neoplasia-reactor-top1.png",
+      "source_sha256": "8d63719ca90981991f1b7fcacbd8db089468fe777af2e63abaf1e3655c11fe66",
+      "output": "sprites/blocks/power/aravis/infestation-reactor-top1.png",
+      "output_sha256": "9f4943539ed9e1c0c52ba6843567649d041e1cae41c0885f9f06cf30cb695526"
+    },
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/power/neoplasia-reactor-top2.png",
+      "source_sha256": "f133eb26b520f8d8fdb3228b9f92a728210cd24c52770fdefcf4fff00806bc1b",
+      "output": "sprites/blocks/power/aravis/infestation-reactor-top2.png",
+      "output_sha256": "67b65bbbd6395c0701f1ca397d61b098b52c5c6d1b5a5d4b4fae650b816bb19a"
+    }
+  ]
+}

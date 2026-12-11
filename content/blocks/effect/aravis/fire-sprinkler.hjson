@@ -1,0 +1,6 @@
+type: cryon.Type.FireSprinkler
+size: 1
+health: 280
+category: effect
+liquidCapacity: 30
+requirements: [ferrum/30, lead/20, silicon/15]

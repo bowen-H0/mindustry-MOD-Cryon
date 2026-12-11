@@ -1,0 +1,13 @@
+type: Floor
+variants: 3
+isLiquid: true
+liquidDrop: ichor
+liquidMultiplier: 1
+speedMultiplier: 0.55
+drownTime: 180
+status: ichor-corrosion
+statusDuration: 120
+supportsOverlay: false
+supportsBeingOverlaid: false
+cacheLayer: water
+mapColor: cca052

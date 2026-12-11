@@ -16,7 +16,12 @@ public class OrbitalItemTurret extends ItemTurret{
         stats.add(targetsOrbit, true);
     }
     public class OrbitalItemTurretBuild extends ItemTurretBuild{
-        @Override protected void findTarget(){ OrbitalTargeting.run(super::findTarget); }
+        @Override protected void findTarget(){
+            mindustry.entities.Units.Sortf previous = unitSort;
+            if(peekAmmo() instanceof HomingRailBulletType) unitSort = mindustry.entities.UnitSorts.strongest;
+            try{ OrbitalTargeting.run(super::findTarget); }
+            finally{ unitSort = previous; }
+        }
         @Override protected boolean validateTarget(){
             return OrbitalTargeting.test(super::validateTarget);
         }

@@ -30,16 +30,17 @@ public class PhaseDamageStatus extends StatusEffect{
         Events.on(EventType.ResetEvent.class, e -> states.clear());
         Events.on(EventType.UnitDestroyEvent.class, e -> states.remove(e.unit));
         Events.on(EventType.UnitDamageEvent.class, e -> {
-            if(Vars.net.client() || e.bullet == null || e.bullet.damage <= 0f
-                    || cryon.Features.MapAlliances.allied(e.unit.team, e.bullet.team)) return;
-            if(consume(e.unit)){
-                float armor = e.unit.armorOverride >= 0f ? e.unit.armorOverride : e.unit.armor;
+            Unit target = e.unit;
+            if(target == null || Vars.net.client() || e.bullet == null || e.bullet.damage <= 0f
+                    || cryon.Features.MapAlliances.allied(target.team, e.bullet.team)) return;
+            if(consume(target)){
+                float armor = target.armorOverride >= 0f ? target.armorOverride : target.armor;
                 float base = e.bullet.type.pierceArmor ? e.bullet.damage
                     : Damage.applyArmor(e.bullet.damage, armor * e.bullet.type.armorMultiplier);
                 // The original hit already dealt one share; add four with armor applied only once.
-                e.unit.damagePierce(base * 4f);
+                target.damagePierce(base * 4f);
             }
-            trackDamage(e.unit);
+            trackDamage(target);
         });
     }
 
@@ -59,6 +60,7 @@ public class PhaseDamageStatus extends StatusEffect{
     }
 
     public void trackDamage(Unit unit){
+        if(unit == null) return;
         State state = states.get(unit);
         if(state != null) state.ceiling = Math.min(state.ceiling, unit.health);
     }

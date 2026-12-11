@@ -28,6 +28,31 @@ public class EditorSelectionImageCheck{
   options.angle=0;options.excluded.add(Blocks.message);Pixmap excluded=EditorSelectionImage.create(clip.plan(Vars.editor,22,20,options),22,20);check(excluded.get(3,3)!=Team.blue.color.rgba(),"Excluded building exported");excluded.dispose();
   Pixmap partial=EditorSelectionImage.create(Vars.editor,9,8,9,9,new EditorClipboard.Options());check(partial.width==1&&partial.height==2&&partial.get(0,0)==Team.crux.color.rgba()&&partial.get(0,1)==Team.crux.color.rgba(),"Image export loses partial multiblock tiles");partial.dispose();
   check(EditorClipboardCheck.signature().equals(before),"Image export edited map/configuration/history");new Fi("/tmp/editor-selection-image-check/selection.png").writeBytes(EditorSelectionImage.encode(raw),false);raw.dispose();
+  colored();
   System.out.println("EDITOR_SELECTION_IMAGE_PASS: one pixel per tile, PNG round-trip/orientation, floor/wall/ore/team/full and partial building colors, hidden layers/transparency, preview/90-degree/arbitrary-angle/flip/exclusion, no map mutations");System.exit(0);
  }
+ static void colored()throws Exception{
+  Vars.editor.load(()->{
+   int[] colors={0xf22c5500,0x2266cc00,0x00000000,0xaabbcc00};
+   for(int x=0;x<4;x++){var tile=Vars.editor.tile(30+x,30);tile.setFloor(Blocks.coloredFloor.asFloor());tile.extraData=colors[x];}
+   Vars.editor.tile(33,30).setOverlay(Blocks.oreCopper);
+   var green=Vars.editor.tile(30,31);green.setFloor(Blocks.coloredFloor.asFloor());green.extraData=0x22bb6600;
+   var wall=Vars.editor.tile(31,31);wall.setFloor(Blocks.stone.asFloor());wall.setBlock(Blocks.coloredWall);wall.extraData=0x9944bb00;
+   var building=Vars.editor.tile(32,31);building.setFloor(Blocks.coloredFloor.asFloor());building.setBlock(Blocks.message,Team.blue);building.extraData=0xffee1100;
+   var natural=Vars.editor.tile(33,31);natural.setFloor(Blocks.coloredFloor.asFloor());natural.setBlock(Blocks.stoneWall);natural.extraData=0x22dddd00;
+  });
+  String before=EditorClipboardCheck.signature();var options=new EditorClipboard.Options();
+  Pixmap raw=EditorSelectionImage.create(Vars.editor,30,30,33,31,options);
+  check(raw.get(0,1)==0xf22c55ff&&raw.get(1,1)==0x2266ccff&&raw.get(2,1)==0x000000ff,"Configured floor RGB/black lost");
+  check(raw.get(3,1)==Blocks.oreCopper.mapColor.rgba()&&raw.get(0,0)==0x22bb66ff&&raw.get(1,0)==0x9944bbff&&raw.get(2,0)==Team.blue.color.rgba()&&raw.get(3,0)==Blocks.stoneWall.mapColor.rgba(),"Configured color layer precedence incorrect");
+  var clip=EditorClipboard.copy(Vars.editor,30,30,33,31,options);Pixmap preview=EditorSelectionImage.create(clip.plan(Vars.editor,10,20,options),10,20);equal(raw,preview);preview.dispose();
+  options.angle=90;Pixmap rotated=EditorSelectionImage.create(clip.plan(Vars.editor,10,20,options),10,20);for(int y=0;y<2;y++)for(int x=0;x<4;x++)check(raw.get(x,y)==rotated.get(y,3-x),"Rotated preview loses configured colors");rotated.dispose();
+  options.angle=0;options.flipX=true;Pixmap mirrored=EditorSelectionImage.create(clip.plan(Vars.editor,10,20,options),10,20);for(int y=0;y<2;y++)for(int x=0;x<4;x++)check(raw.get(x,y)==mirrored.get(3-x,y),"Flipped preview loses configured colors");mirrored.dispose();
+  options.flipX=false;options.terrain=false;Pixmap floors=EditorSelectionImage.create(Vars.editor,30,30,33,31,options);check(floors.get(1,0)==Blocks.stone.mapColor.rgba(),"Hidden colored wall leaks into floor image");floors.dispose();
+  Pixmap decoded=PixmapIO.readPNG(EditorSelectionImage.encode(raw));equal(raw,decoded);decoded.dispose();
+  new Fi("build/previews/editor-colored-floors/selection.png").writeBytes(EditorSelectionImage.encode(raw),false);raw.dispose();
+  check(EditorClipboardCheck.signature().equals(before),"Configured-color export changed map/state/history");
+  System.out.println("EDITOR_CONFIGURED_COLOR_PASS: native v160 colored floors/walls, opaque black, layer precedence, raw selection/PNG/preview/rotation/flip, no map mutations");
+ }
+
 }

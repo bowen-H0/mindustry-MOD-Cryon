@@ -5,10 +5,33 @@ uniform vec2 u_origin;
 uniform vec2 u_worldsize;
 uniform vec3 u_tint;
 uniform float u_progress;
+uniform float u_tier;
+uniform vec2 u_center;
+uniform float u_heading;
+uniform float u_radius;
 varying vec2 v_texCoords;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 void main(){
     vec2 world=u_origin+v_texCoords*u_worldsize;
+    if(u_tier >= 4.5){
+        float p=clamp(u_progress,0.0,1.0);
+        float flatten=mix(1.0,0.025,smoothstep(0.08,0.95,p));
+        float stretch=1.0+sin(p*3.141593)*0.32;
+        float c=cos(u_heading),s=sin(u_heading);
+        vec2 local=world-u_center-vec2(0.0,u_radius*p*0.55);
+        local=vec2(c*local.x+s*local.y,-s*local.x+c*local.y);
+        local/=vec2(flatten,stretch);
+        vec2 source=u_center+vec2(c*local.x-s*local.y,s*local.x+c*local.y);
+        vec2 uv=(source-u_origin)/u_worldsize;
+        vec4 hull=texture2D(u_texture,clamp(uv,u_pixel*0.5,vec2(1.0)-u_pixel*0.5));
+        float bounds=step(0.0,uv.x)*step(uv.x,1.0)*step(0.0,uv.y)*step(uv.y,1.0);
+        float fade=1.0-smoothstep(0.82,1.0,p);
+        float alpha=hull.a*fade*bounds;
+        // Preserve the actual hull and mounted weapons while their section leaves the plane.
+        vec3 rgb=mix(hull.rgb,u_tint*hull.a,smoothstep(0.1,0.9,p)*0.85)*fade*bounds;
+        gl_FragColor=vec4(rgb,alpha);
+        return;
+    }
     float worldPixel=max(u_worldsize.x*u_pixel.x,u_worldsize.y*u_pixel.y);
     float spacing=worldPixel*3.0;
     vec2 pointWorld=(floor(world/spacing)+0.5)*spacing;

@@ -1,0 +1,7 @@
+{
+  "source": "/home/h/桌面/sprites/blocks/liquid/liquid-router.png",
+  "source_sha256": "5298b2a98b32b508af58e98878981e4e21f43d0ada0ff7cf154042b152cd1f6d",
+  "output": "sprites/blocks/RBMK/pressure-relief-valve.png",
+  "output_sha256": "68b18bfef16e9fe42b80749276bff9ac92d7b2dcd70476f67afe94536a44193e",
+  "method": "Local sprite derivative: preserved router housing with six-pixel valve handle and exhaust."
+}

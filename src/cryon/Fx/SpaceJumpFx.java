@@ -226,7 +226,7 @@ public class SpaceJumpFx{
                 trails[i].draw(tint(level), unit.type.engines.get(i).radius * (0.7f + progress));
             }
             if(progress > 0f){
-                if(level <= 3){
+                if(level <= 3 || level >= 5){
                     SpaceJumpRiftRenderer.submit(unit.x, unit.y, radius, unit.rotation,
                             progress, progress * intensity(level), level, 0f);
                     signature(unit.x, unit.y, radius, unit.rotation, progress, level, Time.time, false);
@@ -274,7 +274,10 @@ public class SpaceJumpFx{
             Draw.color(tint(tier));
             Draw.alpha(Mathf.sin(cycle * Mathf.pi) * progress * 0.4f * scale);
             float px = x + Angles.trnsx(angle, distance), py = y + Angles.trnsy(angle, distance);
-            if(tier >= 4) Fill.square(px, py, (0.8f + tier * 0.3f) * cycle, 45f);
+            if(tier >= 5){
+                Fill.circle(px, py, (0.8f + tier * 0.22f) * cycle);
+                gLine(px, py, px, py + radius * 0.13f * cycle, 0.8f, progress * 0.3f);
+            }else if(tier == 4) Fill.square(px, py, (0.8f + tier * 0.3f) * cycle, 45f);
             else Drawf.tri(px, py, (1.2f + tier * 0.4f) * cycle, (6f + tier * 2f) * cycle, angle + 180f);
         }
     }
@@ -318,6 +321,9 @@ public class SpaceJumpFx{
                     Fill.circle(x + Angles.trnsx(ang, r), y + Angles.trnsy(ang, r), 1.6f + p * 1.2f);
                 }
                 break;
+            case 5:
+                dimensionalFold(x, y, r, heading, p, time, a);
+                break;
             case 4:
             default:
                 digitalFrame(x, y, r, p, tier, warning, a, w);
@@ -353,7 +359,41 @@ public class SpaceJumpFx{
         gLine(x - size, scanY, x + size, scanY, w, a);
     }
 
+    /** Intersecting curved sections of a higher-dimensional hull; no rectangular surface. */
+    public static void dimensionalFold(float x, float y, float radius, float heading, float progress, float time, float alpha){
+        float p = Mathf.clamp(progress);
+        Draw.blend(Blending.additive);
+        Draw.color(tint(5));
+        int sections = scale > 0.6f ? 5 : 3;
+        for(int i = 0; i < sections; i++){
+            float depth = i / (float)(sections - 1) - 0.5f;
+            float lift = radius * depth * (0.5f + p * 0.65f);
+            float span = radius * (0.65f + 0.35f * Mathf.cos(depth * Mathf.pi));
+            gEllipse(x, y + lift, span, 0.16f + 0.22f * (1f - p),
+                heading + 25f + depth * 100f + time * 0.12f, 1f + p, alpha * (0.65f - Math.abs(depth) * 0.4f));
+        }
+        gArc(x, y, radius * (1.1f + (1f - p) * 0.3f), 0.33f, time * 0.35f, 1.5f, alpha);
+        gArc(x, y, radius * 1.25f, 0.33f, 180f - time * 0.28f, 1.2f, alpha * 0.7f);
+        for(int i = 0; i < 10; i++){
+            float angle = i * 137.5f + time * 0.15f;
+            float cycle = Mathf.mod(time / 75f + i * 0.173f, 1f);
+            float spread = radius * (0.35f + 0.75f * (1f - p));
+            float px = x + Angles.trnsx(angle, spread), py = y + Angles.trnsy(angle, spread) * 0.4f;
+            float rise = radius * (cycle - 0.3f) * (0.6f + p);
+            gLine(px, py + rise, px, py + rise + radius * 0.12f,
+                0.8f + p * 0.5f, Mathf.sin(cycle * Mathf.pi) * alpha * 0.55f);
+        }
+    }
+
     public static void digitalCube(float x, float y, float halfSize, float progress, int tier, boolean departure){
+        if(tier >= 5){
+            Blending previous = Draw.getBlend();
+            dimensionalFold(x, y, halfSize * (departure ? 1f - progress * 0.8f : 0.2f + progress * 0.8f),
+                0f, departure ? progress : 1f - progress, Time.time, departure ? 1f - progress : 1f - progress * 0.7f);
+            Draw.blend(previous);
+            Draw.reset();
+            return;
+        }
         if(departure) return;
         float collapse = departure ? progress : Mathf.clamp((progress - 0.38f) / 0.62f);
         if(collapse >= 1f) return;
@@ -416,7 +456,9 @@ public class SpaceJumpFx{
         Draw.alpha(0.35f * scale);
         Lines.dashLine(unit.x, unit.y, x, y, Math.max(2, Math.min(80, (int)(unit.dst(x, y) / 12f))));
         shellRing(x, y, radius, Time.time * 0.6f, 1f, 0.45f);
-        gPoly(x, y, 4, radius * 0.55f, 45f, 0.9f, 0.35f);
+        if(cryon.Type.SpaceJumpAbility.level(unit) >= 5)
+            dimensionalFold(x, y, radius, unit.rotation, 0.3f, Time.time, 0.35f);
+        else gPoly(x, y, 4, radius * 0.55f, 45f, 0.9f, 0.35f);
         gLine(x - 8f, y, x + 8f, y, 0.9f, 0.45f);
         gLine(x, y - 8f, x, y + 8f, 0.9f, 0.45f);
         Draw.blend(blend); Draw.reset(); Draw.z(z);
@@ -434,7 +476,7 @@ public class SpaceJumpFx{
 
     public static void fold(Unit unit, float ox, float oy, float x, float y, float rotation, int level, Trail[] trails){
         FoldVisual visual = new FoldVisual(level >= 4 ? digitalHalfSize(unit) * 2f : unit.hitSize, level);
-        if(level <= 3) departureEffects[level - 1].at(ox, oy, rotation, tint(level), visual);
+        if(level <= 3 || level >= 5) departureEffects[level - 1].at(ox, oy, rotation, tint(level), visual);
         arrivalEffects[level - 1].at(x, y, rotation, tint(level), visual);
         // 震动取最大值而非叠加，这里再按强度略降，避免多发时镜头狂抖
         float shakeScale = Mathf.lerp(0.6f, 1f, scale) * intensity(level);
@@ -504,7 +546,7 @@ public class SpaceJumpFx{
                     ? (departure ? 32f : cryon.Type.SpaceJumpAbility.reconstructionTime(tier) + 18f)
                     : (departure ? 36f : 62f);
             effects[i] = new Effect(life, 1800f, e -> {
-                if(tier >= 4 && departure) return;
+                if(tier == 4 && departure) return;
                 FoldVisual visual = e.data instanceof FoldVisual ? (FoldVisual)e.data : new FoldVisual(30f, tier);
                 float radius = tier >= 4 ? visual.size * 0.5f : (visual.size * 0.65f + 25f) * Mathf.sqrt(intensity(tier));
                 if(!enter(e.x, e.y, radius)) return;
@@ -525,7 +567,10 @@ public class SpaceJumpFx{
                     float f = e.fout();
                     float moving = departure ? e.fout() : e.fin();
 
-                    if(tier >= 4){
+                    if(tier >= 5){
+                        dimensionalFold(e.x, e.y, radius * (departure ? 1f - aperture * 0.8f : 0.2f + aperture * 0.8f),
+                            e.rotation, departure ? aperture : 1f - aperture, e.time, energy * 0.8f);
+                    }else if(tier >= 4){
                         if(!shaded) digitalCube(e.x, e.y, radius, aperture, tier, departure);
                     }else{
                         shellRing(e.x, e.y, radius * (0.6f + 0.8f * Interp.pow3Out.apply(e.fin())),

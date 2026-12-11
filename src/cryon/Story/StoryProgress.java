@@ -28,6 +28,14 @@ public final class StoryProgress{
         return Core.settings != null && Core.settings.getBool(key, false);
     }
 
+    /** Capture-based replacement for the retired terminal agreement. */
+    public static boolean undergroundUnlocked(){
+        if(value("cryon-story-captured-relay-32a")) return true;
+        if(Vars.net != null && Vars.net.client()) return false;
+        var relay = Vars.content.sector("cryon-relay-32a");
+        return relay != null && relay.sector.isCaptured();
+    }
+
     private static String contactKey(QuantumConversation.Contact contact){
         return "cryon-quantum-contacted-" + contact.name();
     }
@@ -94,7 +102,12 @@ public final class StoryProgress{
     }
 
     public static void publish(){
+        if((Vars.net == null || !Vars.net.client()) && undergroundUnlocked()){
+            writeValue("cryon-story-captured-relay-32a", true);
+            set(Flag.underground, true);
+        }
         if(Vars.state != null && (Vars.net == null || !Vars.net.client())){
+            Vars.state.rules.tags.put("cryon-story-captured-relay-32a", Boolean.toString(undergroundUnlocked()));
             for(Flag flag : Flag.values()) Vars.state.rules.tags.put(flag.key, Boolean.toString(get(flag)));
             for(QuantumConversation.Contact contact : QuantumConversation.Contact.values()){
                 Vars.state.rules.tags.put(contactKey(contact), Boolean.toString(contacted(contact)));
@@ -118,9 +131,10 @@ public final class StoryProgress{
         Events.on(ClientLoadEvent.class, event -> publish());
         Events.on(SectorCaptureEvent.class, event -> {
             if(Vars.net != null && Vars.net.client() || event.sector == null || event.sector.preset == null) return;
-            for(String sector : new String[]{"desolate-plain", "terminus"}){
+            for(String sector : new String[]{"relay-32a", "desolate-plain", "terminus"}){
                 if(event.sector.preset.name.equals("cryon-" + sector)){
                     writeValue("cryon-story-captured-" + sector, true);
+                    if(sector.equals("relay-32a")) set(Flag.underground, true);
                     save();
                 }
             }
@@ -145,7 +159,7 @@ public final class StoryProgress{
     }
 
     public static class UndergroundObjective implements Objective{
-        @Override public boolean complete(){ return get(Flag.underground); }
+        @Override public boolean complete(){ return undergroundUnlocked(); }
         @Override public String display(){ return Core.bundle.get("cryon.story.requires-underground"); }
     }
 }

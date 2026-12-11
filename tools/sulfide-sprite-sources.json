@@ -1,0 +1,11 @@
+{
+  "method": "Recolored local pyratite mixer sprite with 6px machine markings; no AI generation.",
+  "sprites": [
+    {
+      "source": "/home/h/\u684c\u9762/sprites/blocks/production/pyratite-mixer.png",
+      "source_sha256": "ff5b96959201d67e759710a1cec61bcdf823d1b2699515f466d7c43978a0ba0b",
+      "output": "sprites/blocks/production/aravis/sulfide-synthesizer.png",
+      "output_sha256": "6f341def1f9f6272bed69a61e869a01b807a04d86cf897efbeb9d574da829088"
+    }
+  ]
+}

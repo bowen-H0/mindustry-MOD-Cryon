@@ -1,0 +1,26 @@
+type: cryon.Type.AravisFissionReactor
+size: 4
+health: 2400
+category: power
+itemCapacity: 30
+liquidCapacity: 120
+itemDuration: 120
+powerProduction: 90
+heating: 0.01
+coolantPower: 0.2
+fuelItem: uranium
+heatOutput: 0
+lightColor: a6b56c
+explosionRadius: 40
+explosionDamage: 30000
+explosionShake: 12
+explosionShakeDuration: 80
+consumes: {
+  items: [uranium/1]
+  liquid: {
+    liquid: water
+    amount: 0.05
+    update: false
+  }
+}
+requirements: [ferrum/400, hard-steel/300, armor-alloy/200, silicon/260, uranium/100]

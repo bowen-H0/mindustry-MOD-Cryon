@@ -1,0 +1,23 @@
+type: cryon.Type.InfestationReactor
+size: 5
+health: 3200
+category: power
+hasItems: true
+hasLiquids: true
+itemCapacity: 20
+liquidCapacity: 80
+itemDuration: 180
+powerProduction: 140
+outputLiquid: ichor/0.33333334
+explodeOnFull: true
+explosionRadius: 9
+explosionDamage: 2000
+explosionPuddles: 24
+explosionPuddleRange: 32
+explosionPuddleAmount: 40
+explosionMinWarmup: 0.5
+consumes: {
+  liquid: oil/1.3333334
+  items: [manganese/2, ashes-alloy/1]
+}
+requirements: [ferrum/750, hard-steel/300, armor-alloy/250, silicon/500, manganese/200, ashes-alloy/200]

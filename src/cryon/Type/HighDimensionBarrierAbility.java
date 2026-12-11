@@ -35,6 +35,7 @@ public class HighDimensionBarrierAbility extends Ability{
 
     @Override public void update(Unit unit){
         data = Math.max(unit.hitTime, Math.max(0f, data - Time.delta / 40f));
+        if(unit instanceof EonEntity eon) eon.fadeBarrierHits(Time.delta);
     }
 
     @Override public void draw(Unit unit){
@@ -42,8 +43,24 @@ public class HighDimensionBarrierAbility extends Ability{
         float intensity = Math.max(unit.hitTime, data);
         if(intensity <= 0.001f || hull.name == null) return;
         if(hull.region == null) hull.region = Core.atlas.find(hull.name);
-        float impact = unit instanceof EonEntity ? ((EonEntity)unit).barrierAngle - unit.rotation + 90f : 0f;
+        float[] impacts = new float[EonEntity.barrierHitSlots * 3];
+        boolean any = false;
+        if(unit instanceof EonEntity eon){
+            for(int i = 0; i < EonEntity.barrierHitSlots; i++){
+                float angle = eon.barrierAngles[i] - unit.rotation + 90f;
+                impacts[i * 3] = arc.math.Angles.trnsx(angle, 1f);
+                impacts[i * 3 + 1] = arc.math.Angles.trnsy(angle, 1f);
+                impacts[i * 3 + 2] = eon.barrierStrengths[i];
+                any |= eon.barrierStrengths[i] > 0f;
+            }
+        }
+        if(!any){
+            float angle = unit instanceof EonEntity eon ? eon.barrierAngle - unit.rotation + 90f : 0f;
+            impacts[0] = arc.math.Angles.trnsx(angle, 1f);
+            impacts[1] = arc.math.Angles.trnsy(angle, 1f);
+            impacts[2] = intensity;
+        }
         EonBarrierRenderer.draw(hull.region, unit.x, unit.y, unit.rotation - 90f,
-            unit.type.region.scl(), impact, intensity);
+            unit.type.region.scl(), impacts);
     }
 }

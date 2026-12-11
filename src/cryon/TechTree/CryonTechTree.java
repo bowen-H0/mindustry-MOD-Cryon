@@ -55,8 +55,9 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.ITEM, "sodium", "salt");
         addAuto(Kind.ITEM, "sodium-hydroxide", "sodium");
         addAuto(Kind.ITEM, "sodium-carbonate", "sodium-hydroxide");
-        addAuto(Kind.ITEM, "nuclear-byproduct", "neutronite");
-        addAuto(Kind.ITEM, "gamma-crystal", "nuclear-byproduct");
+        addAuto(Kind.ITEM, "fissile-matter", "neutronite");
+        addAuto(Kind.ITEM, "gamma-crystal", "fissile-matter");
+        addAuto(Kind.ITEM, "nuclear-explosive", "fissile-matter");
         addAuto(Kind.ITEM, "perfect-lattice", "nano-material");
         addAuto(Kind.ITEM, "cryo-alloy", "perfect-lattice");
 
@@ -110,6 +111,10 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "cryo-alloy-wall", "charged-surge-wall-large");
         addAuto(Kind.BLOCK, "cryo-alloy-wall-large", "cryo-alloy-wall");
         addAuto(Kind.BLOCK, "nano-wall-large", "charged-surge-wall-large");
+        addAuto(Kind.BLOCK, "gamma-crystal-wall", "gamma-crystallizer");
+        addAuto(Kind.BLOCK, "gamma-crystal-wall-large", "gamma-crystal-wall");
+        addAuto(Kind.BLOCK, "perfect-lattice-wall", "perfect-lattice-assembler");
+        addAuto(Kind.BLOCK, "perfect-lattice-wall-large", "perfect-lattice-wall");
 
 
 
@@ -183,7 +188,6 @@ public class CryonTechTree extends ModPlanetTechTree {
 
         addAuto(Kind.BLOCK, "constructor-node", "aluminum-node");
         addAuto(Kind.BLOCK, "construct-wave-emitter", "constructor-node");
-        addAuto(Kind.BLOCK, "quantum-communication-computer", "construct-wave-emitter");
         addAuto(Kind.BLOCK, "constructor-drill", "construct-wave-emitter");
         addAuto(Kind.BLOCK, "wave-reactor", "construct-wave-emitter");
 
@@ -249,6 +253,8 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "nano-suppressor", "nano-material-weaver");
         addAuto(Kind.BLOCK, "emp-bomb", "nano-suppressor");
         addAuto(Kind.BLOCK, "quartz-reactor", "magnesium-converter");
+        addAuto(Kind.BLOCK, "soda-quartz-crystallizer", "quartz-reactor");
+        sectorGate("laboratory-088", "soda-quartz-crystallizer");
         addAuto(Kind.BLOCK, "scrap-pyrolyzer", "magnesium-converter");
         addAuto(Kind.BLOCK, "shattering-drill", "core-pioneer");
         addAuto(Kind.BLOCK, "sediment-separator", "shattering-drill");
@@ -322,9 +328,11 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "reactor-feeder", "fuel-rod");
         addAuto(Kind.BLOCK, "nuclear-byproduct-collector", "reactor-feeder");
         addAuto(Kind.BLOCK, "gamma-crystallizer", "nuclear-byproduct-collector");
+        addAuto(Kind.BLOCK, "nuclear-explosive-assembler", "nuclear-byproduct-collector");
 
         addAuto(Kind.BLOCK, "heat-pipe", "fuel-rod");
         addAuto(Kind.BLOCK, "heat-pipe-router", "heat-pipe");
+        addAuto(Kind.BLOCK, "pressure-relief-valve", "heat-pipe");
 
         addAuto(Kind.BLOCK, "stirling-generator", "heat-pipe");
         addAuto(Kind.BLOCK, "steam-turbine", "heat-pipe");
@@ -338,7 +346,6 @@ public class CryonTechTree extends ModPlanetTechTree {
         // ---- UNIT_BLOCK ----
         addAuto(Kind.UNIT_BLOCK, "mechanical-assembler", "benignitas");
         addAuto(Kind.UNIT_BLOCK, "mechanical-factory", "unit-projector");
-        addAuto(Kind.UNIT_BLOCK, "orbital-deployment-pad", "unit-projector");
         addAuto(Kind.UNIT_BLOCK, "t2factory", "unit-projector");
         addAuto(Kind.UNIT_BLOCK, "t3universal-assembler", "t2factory");
         addAuto(Kind.UNIT_BLOCK, "t4universal-assembler", "t3universal-assembler");
@@ -364,7 +371,6 @@ public class CryonTechTree extends ModPlanetTechTree {
         add(Kind.UNIT, "halo", "transit", r(CryonContent.item("farstar-alloy"), 600, CryonContent.item("silicon"), 1200, CryonContent.item("titanium"), 800));
         add(Kind.UNIT, "aphelion", "halo", r(CryonContent.item("surge-alloy"), 2500, CryonContent.item("silicon"), 3000, CryonContent.item("neutronite"), 1000));
         add(Kind.UNIT, "firmament", "aphelion", r(CryonContent.item("cryo-alloy"), 5000, CryonContent.item("nano-material"), 2500, CryonContent.item("silicon"), 6000));
-        add(Kind.UNIT, "skywatch", "orbital-deployment-pad", r(CryonContent.item("aluminum"), 400, CryonContent.item("silicon"), 300, CryonContent.item("titanium"), 200));
         add(Kind.UNIT, "subsonic", "unit-projector", r(CryonContent.item("magnesium"), 150, CryonContent.item("silicon"), 100));
         add(Kind.UNIT, "transonic", "subsonic", r(CryonContent.item("titanium"), 400, CryonContent.item("silicon"), 500, CryonContent.item("graphite"), 300));
         add(Kind.UNIT, "supersonic", "transonic", r(CryonContent.item("farstar-alloy"), 800, CryonContent.item("silicon"), 1600, CryonContent.item("phase-fabric"), 1200));
@@ -422,11 +428,13 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.SECTOR, "magnificent-rift", "cryon-sector-shattered-shoal");
         addAuto(Kind.SECTOR, "frost-highway", "magnificent-rift");
         addAuto(Kind.SECTOR, "industrial-ruins", "frost-highway");
+        addAuto(Kind.SECTOR, "cloudbound-megastructure", "industrial-ruins");
         addAuto(Kind.SECTOR, "outer-belt", "industrial-ruins");
 
 
         addAuto(Kind.SECTOR, "twilight-icefield", "magnificent-rift");
         addAuto(Kind.SECTOR, "desolate-plain", "twilight-icefield");
+        addAuto(Kind.SECTOR, "endless-ice-valley", "desolate-plain");
 
 
 
@@ -518,7 +526,7 @@ public class CryonTechTree extends ModPlanetTechTree {
         sectorGate("cryon-fusion-bastion",
                 "phase-reactor", "agitator-tower");
         sectorGate("relay-32a",
-                "beacon", "quantum-communication-computer");
+                "beacon");
         sectorGate("stellar-observatory",
                 "aurora");
 

@@ -25,7 +25,7 @@ public class AravisAmmoProgressionCheck{
    ItemTurret turret=(ItemTurret)Vars.content.block("cryon-"+entry[0]);
    Vars.world.tile(30,30).setBlock(turret,Team.sharded);var gun=(ItemTurret.ItemTurretBuild)Vars.world.build(30,30);
    var base=turret.ammoTypes.get(entry[1].equals("coal")?Items.coal:entry[1].equals("copper")?Items.copper:Vars.content.item("cryon-"+entry[1]));
-   check(base!=null&&turret.ammoTypes.size==entry.length-1,"Missing or unexpected ammo for "+entry[0]);
+   check(base!=null&&turret.ammoTypes.size==entry.length+1&&turret.ammoTypes.containsKey(Items.pyratite)&&turret.ammoTypes.containsKey(Items.blastCompound),"Missing or unexpected ammo for "+entry[0]);
    for(int i=2;i<entry.length;i++){
     var item=Vars.content.item("cryon-"+entry[i]);BulletType ammo=turret.ammoTypes.get(item);
     check(ammo!=null&&gun.acceptItem(null,item),"Ammo rejected by "+entry[0]+": "+entry[i]);

@@ -59,6 +59,33 @@ vec3 digitalFold(vec3 base, vec2 q, vec4 state, float clock){
     return boundedGlow(result, tint * ((mask * 0.85 + edge * 0.55 + halo * 0.55) * remaining + dissolveEdge * mask * 1.3) * power);
 }
 
+// A curved intersection with a higher dimension: nested caustics and a collapsing lens.
+vec3 dimensionalFold(vec3 base, vec2 world, float radius, vec2 q, vec4 state, float clock){
+    float p = clamp(state.x, 0.0, 1.0);
+    float departure = 1.0 - step(1.5, state.w);
+    float opening = state.w < 0.5 ? 1.0 - p * 0.65 : mix(p, 1.0 - p, departure);
+    float power = state.y;
+    vec3 tint = vec3(0.72, 0.55, 1.0);
+    float lens = exp(-dot(q, q) * 1.4) * power;
+    vec2 bent = world + q * radius * lens * (0.06 + 0.18 * (1.0 - opening));
+    vec2 chroma = normalize(q + vec2(0.0001)) * radius * lens * 0.008;
+    vec3 refracted = vec3(scene(bent + chroma).r, scene(bent).g, scene(bent - chroma).b);
+    vec3 result = mix(base, refracted, lens * 0.75);
+    float rings = 0.0;
+    for(int j = 0; j < 4; j++){
+        float a = clock * 0.18 + float(j) * 0.83;
+        vec2 orbit = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
+        orbit.y += (float(j) - 1.5) * 0.12 * opening;
+        float section = length(orbit * vec2(1.0, 2.6));
+        float boundary = section - (0.18 + opening * 0.72 + float(j) * 0.06);
+        rings += exp(-abs(boundary) * 65.0) * 0.65;
+    }
+    float core = exp(-dot(q * vec2(1.0, 5.0), q * vec2(1.0, 5.0)) * 35.0)
+        * pow(1.0 - opening, 2.0);
+    result *= 1.0 - lens * 0.16;
+    return boundedGlow(result, (tint * rings + vec3(0.9, 0.85, 1.0) * core * 1.4) * power);
+}
+
 void main(){
     vec2 world = u_offset + v_texCoords * u_texsize;
     vec3 result = texture2D(u_scene, v_texCoords).rgb;
@@ -74,6 +101,10 @@ void main(){
         float power = clamp(state.y, 0.0, 1.0);
         float tier = state.z;
         float clock = u_time + float(i) * 0.37;
+        if(tier >= 4.5){
+            result = dimensionalFold(result, world, radius, q, state, clock);
+            continue;
+        }
         if(tier >= 3.5){
             result = digitalFold(result, d, state, clock);
             continue;

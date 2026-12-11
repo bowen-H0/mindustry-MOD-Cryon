@@ -50,6 +50,7 @@ public class AravisTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "aeolian-pump", "aeolian-drill");
         addAuto(Kind.BLOCK, "aravis-deep-water-pump", "aeolian-pump");
         addAuto(Kind.BLOCK, "aeolian-conduit", "aeolian-pump");
+        addAuto(Kind.BLOCK, "fire-sprinkler", "aeolian-conduit");
         addAuto(Kind.BLOCK, "aeolian-liquid-router", "aeolian-conduit");
         addAuto(Kind.BLOCK, "aeolian-liquid-junction", "aeolian-conduit");
         addAuto(Kind.BLOCK, "aeolian-liquid-bridge", "aeolian-conduit");
@@ -62,11 +63,21 @@ public class AravisTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "coal-burner", "wind-turbine");
         addAuto(Kind.BLOCK, "aeolian-turbine-generator", "coal-burner");
         addAuto(Kind.BLOCK, "aravis-oil-generator", "aeolian-turbine-generator");
+        addAuto(Kind.BLOCK, "infestation-reactor", "aravis-oil-generator");
+        addAuto(Kind.LIQUID, "ichor", "infestation-reactor");
+        addAuto(Kind.BLOCK, "ichor-neutralizer", "infestation-reactor");
+        addAuto(Kind.LIQUID, "arkycite", "ichor-neutralizer");
         addAuto(Kind.BLOCK, "aravis-slag-generator", "aeolian-turbine-generator");
+        addAuto(Kind.BLOCK, "aravis-fission-reactor", "aravis-slag-generator");
+        sectorGate("dunes", "aravis-fission-reactor");
         addAuto(Kind.BLOCK, "aeolian-solar-panel", "wind-turbine");
         addAuto(Kind.BLOCK, "aeolian-large-solar-panel", "aeolian-solar-panel");
 
         addAuto(Kind.BLOCK, "metallurgical-furnace", "aeolian-drill");
+        addAuto(Kind.BLOCK, "sulfide-synthesizer", "metallurgical-furnace");
+        addAuto(Kind.ITEM, "pyratite", "sulfide-synthesizer");
+        addAuto(Kind.BLOCK, "blast-compound-synthesizer", "sulfide-synthesizer");
+        addAuto(Kind.ITEM, "blast-compound", "blast-compound-synthesizer");
         addAuto(Kind.BLOCK, "advanced-alloy-furnace", "metallurgical-furnace");
         addAuto(Kind.BLOCK, "aravis-regen-projector", "iron-wall");
 

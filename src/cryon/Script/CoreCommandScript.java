@@ -22,7 +22,7 @@ import mindustry.world.blocks.storage.CoreBlock;
 import mindustry.world.blocks.storage.CoreBlock.CoreBuild;
 
 /** One elected processor per team coordinates persistent core engineers and idle combat units. */
-public final class CoreCommandScript extends MapScript{
+public class CoreCommandScript extends MapScript{
     public static final String id = "core-command";
     public static final float respawnDelay = 600f;
     // Exact integer doubles survive native unit saves. Each home has a stable, unique marker.
@@ -159,6 +159,9 @@ public final class CoreCommandScript extends MapScript{
 
     @Override public void update(){
         if(Vars.net.client()) return;
+        if(build != null && build.isValid() && build.enabled && !Vars.state.isEditor()){
+            team().rules().rtsAi = false;
+        }
         if(!enabled() || !elected()){
             if(active) release();
             return;

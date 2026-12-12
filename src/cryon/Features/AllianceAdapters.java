@@ -26,7 +26,8 @@ final class AllianceAdapters{
         for(Block block : Vars.content.blocks()){
             if(block.buildType == null) continue;
             Prov<Building> original = block.buildType;
-            block.buildType = () -> MapAlliances.enabled() ? building(original.get(), block) : original.get();
+            block.buildType = () -> MapAlliances.enabled() || OrbitalBlockade.supported(block)
+                    ? building(original.get(), block) : original.get();
         }
         for(var type : Vars.content.units()){
             Prov<? extends Unit> original = type.constructor;
@@ -108,6 +109,16 @@ final class AllianceAdapters{
             guarded(code, owner, "targetable", "(" + team + ")Z", "mayTarget", "(" + teamc + team + ")Z", new Class<?>[]{mindustry.game.Team.class});
             guarded(code, owner, "collides", "(Lmindustry/gen/Hitboxc;)Z", "mayCollide", "(" + teamc + "Ljava/lang/Object;)Z", new Class<?>[]{Hitboxc.class});
         }else{
+            // Landing/arrival callbacks can be invoked by a shared native waiting queue.
+            for(String method : new String[]{"accessible", "handleLanding", "handleArrival"}){
+                try{
+                    Method original = base.getMethod(method);
+                    if(!Modifier.isFinal(original.getModifiers()) && !Modifier.isStatic(original.getModifiers())){
+                        String desc = descriptor(original.getReturnType());
+                        guarded(code, owner, method, desc, "mayUpdate", "(" + teamc + ")Z", new Class<?>[0]);
+                    }
+                }catch(NoSuchMethodException ignored){}
+            }
             guarded(code, owner, "collide", "(Lmindustry/gen/Bullet;)Z", "mayCollide", "(" + teamc + "Ljava/lang/Object;)Z", new Class<?>[]{Bullet.class});
             guarded(code, owner, "damage", "(" + team + "F)V", "mayDamageFrom", "(" + teamc + team + ")Z", new Class<?>[]{mindustry.game.Team.class, float.class});
             // This overload exists in both supported engine versions and carries deferred splash attribution.
@@ -199,6 +210,10 @@ final class AllianceAdapters{
 
     private static void scoped(ClassFileWriter code, String owner, String method, String desc, Class<?>[] args){
         code.startMethod(method, desc, ClassFileWriter.ACC_PUBLIC);
+        if(method.equals("update")){
+            code.addLoadThis(); code.addInvoke(INVOKESTATIC, helper, "mayUpdate", "(" + teamc + ")Z");
+            int allowed = code.acquireLabel(); code.add(IFNE, allowed); code.add(RETURN); code.markLabel(allowed);
+        }
         code.addLoadThis(); code.addInvoke(INVOKESTATIC, helper, "enter", "(" + teamc + ")Lcryon/Features/MapAlliances$Scope;"); code.addAStore(1);
         int start = code.acquireLabel(), end = code.acquireLabel(), handler = code.acquireLabel();
         code.markLabel(start); code.addLoadThis(); code.addInvoke(INVOKESPECIAL, owner, method, desc); code.markLabel(end);

@@ -52,7 +52,7 @@ public final class RadioDialogueScript extends MapScript{
             if(step.event != null) triggerRaid(step.count);
             if(!step.waiting()) RadioDialogue.broadcastPage(step.team, step.speaker, step.text,
                 step.mode, step.hold, Math.max(0f, step.duration() - remaining),
-                step.textKey, step.speakerKey, step.duration());
+                step.textKey, step.speakerKey, step.duration(), step.unit);
             sent = true;
         }
         remaining = Math.max(0f, remaining - Time.delta / 60f);
@@ -101,7 +101,7 @@ public final class RadioDialogueScript extends MapScript{
             }
             if(oldIndex >= sequence.steps.size) return;
             DialogueSequence.Step old = sequence.steps.get(oldIndex);
-            if(old.team != next.team || !old.speaker.equals(next.speaker) || !old.text.equals(next.text)
+            if(old.team != next.team || old.unit != next.unit || !old.speaker.equals(next.speaker) || !old.text.equals(next.text)
                 || old.mode != next.mode || old.hold != next.hold || old.wait != next.wait
                 || !java.util.Objects.equals(old.event, next.event) || old.count != next.count
                 || !old.textKey.isEmpty() && !old.textKey.equals(next.textKey)

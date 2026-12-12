@@ -1,4 +1,5 @@
-type: CoreBlock
+type: cryon.Type.CryonShieldCore
+shieldRadius: 600
 name: "纵深核心"
 description: "终极核心。"
 size: 6

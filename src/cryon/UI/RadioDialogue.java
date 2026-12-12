@@ -17,6 +17,7 @@ import mindustry.game.EventType.*;
 import mindustry.game.Team;
 import mindustry.gen.Call;
 import mindustry.ui.Fonts;
+import mindustry.type.UnitType;
 
 import static mindustry.Vars.*;
 
@@ -47,6 +48,7 @@ public final class RadioDialogue extends Element{
         final String speaker;
         final Seq<String> sentences;
         final Mode mode;
+        UnitType portraitUnit;
         float hold, offset, duration;
         int sentence;
         Message(Team team, String speaker, Seq<String> sentences, Mode mode){
@@ -128,9 +130,15 @@ public final class RadioDialogue extends Element{
     }
 
     private static void showPage(Team team, String speaker, String text, Mode mode, float hold, float offset, float duration){
+        showPage(team, speaker, text, mode, hold, offset, duration, null);
+    }
+
+    private static void showPage(Team team, String speaker, String text, Mode mode, float hold, float offset, float duration, UnitType portraitUnit){
         if(headless || overlay == null || state == null || !state.isGame() || team == null
             || text == null || text.trim().isEmpty() || text.length() > maxText || overlay.queue.size >= maxQueued) return;
-        Message message = new Message(team, speaker == null ? team.localized() : speaker, Seq.with(text), mode);
+        Message message = new Message(team, speaker == null || speaker.isEmpty()
+                ? portraitUnit == null ? team.localized() : portraitUnit.localizedName : speaker, Seq.with(text), mode);
+        message.portraitUnit = portraitUnit;
         message.hold = hold;
         message.duration = duration;
         message.offset = Math.min(offset, duration > 0f ? duration : pageDuration(text, hold));
@@ -145,6 +153,11 @@ public final class RadioDialogue extends Element{
     /** Keys resolve on each client; a shared duration keeps the script's events synchronized. */
     public static void broadcastPage(Team team, String speaker, String text, Mode mode, float hold, float offset,
                                      String textKey, String speakerKey, float duration){
+        broadcastPage(team, speaker, text, mode, hold, offset, textKey, speakerKey, duration, null);
+    }
+
+    public static void broadcastPage(Team team, String speaker, String text, Mode mode, float hold, float offset,
+                                     String textKey, String speakerKey, float duration, UnitType portraitUnit){
         if(net.client() || team == null || text == null || text.length() > maxText) return;
         if(net.server()){
             JsonValue data = new JsonValue(JsonValue.ValueType.object);
@@ -159,9 +172,10 @@ public final class RadioDialogue extends Element{
             data.addChild("textKey", new JsonValue(textKey));
             data.addChild("speakerKey", new JsonValue(speakerKey));
             data.addChild("duration", new JsonValue(duration));
+            if(portraitUnit != null) data.addChild("portraitUnit", new JsonValue(portraitUnit.name));
             Call.clientPacketReliable(packet, data.toJson(arc.util.serialization.JsonWriter.OutputType.json));
         }
-        showPage(team, resolve(speakerKey, speaker), resolve(textKey, text), mode, hold, offset, duration);
+        showPage(team, resolve(speakerKey, speaker), resolve(textKey, text), mode, hold, offset, duration, portraitUnit);
     }
 
     private static String resolve(String key, String fallback){
@@ -214,7 +228,8 @@ public final class RadioDialogue extends Element{
                     || hold < 0f || hold > 3600f || offset < 0f || duration < 0f || duration > 7200f) return;
                 showPage(Team.get(id), resolve(data.getString("speakerKey", ""), data.getString("speaker")),
                     resolve(data.getString("textKey", ""), text),
-                    data.getBoolean("encrypted", false) ? Mode.encrypted : Mode.normal, hold, offset, duration);
+                    data.getBoolean("encrypted", false) ? Mode.encrypted : Mode.normal, hold, offset, duration,
+                    content.unit(data.getString("portraitUnit", "")));
                 return;
             }
             show(Team.get(id), data.getString("speaker"), data.getBoolean("key") ? Core.bundle.get(text) : text,
@@ -320,9 +335,12 @@ public final class RadioDialogue extends Element{
         float ix = x + width - pad - iconSize, iy = y + height - pad - iconSize;
         Draw.color(accent, alpha * 0.1f);
         Fill.crect(ix - pad / 2f, iy - pad / 2f, iconSize + pad, iconSize + pad);
-        TextureRegion emblem = Core.atlas.find("team-" + current.team.name, "clear");
-        Draw.color(current.team.color, alpha);
-        Draw.rect(emblem, ix + iconSize / 2f, iy + iconSize / 2f, iconSize, iconSize);
+        TextureRegion emblem = current.portraitUnit == null ? Core.atlas.find("team-" + current.team.name, "clear") : current.portraitUnit.uiIcon;
+        Draw.color(current.portraitUnit == null ? current.team.color : Color.white, alpha);
+        float longest = Math.max(1f, Math.max(emblem.width, emblem.height));
+        Draw.rect(emblem, ix + iconSize / 2f, iy + iconSize / 2f,
+                current.portraitUnit == null ? iconSize : iconSize * emblem.width / longest,
+                current.portraitUnit == null ? iconSize : iconSize * emblem.height / longest);
 
         heading.setPosition(x + pad * 1.5f, y + height - pad);
         heading.setColors(accent.r, accent.g, accent.b, alpha);

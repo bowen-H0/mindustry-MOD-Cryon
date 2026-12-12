@@ -1,4 +1,5 @@
-type: CoreBlock
+type: cryon.Type.CryonShieldCore
+shieldRadius: 360
 name: "先锋核心"
 description: "Cryon 星球的先遣核心，用于建立初步的工业基地。"
 size: 4

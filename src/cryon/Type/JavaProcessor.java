@@ -37,7 +37,13 @@ public class JavaProcessor extends Block {
 
         // 配置值 = 脚本 id，空字符串表示不运行任何脚本
         config(String.class, (JavaProcessorBuild b, String id) -> {
-            if(id != null && id.startsWith(RadioDialogueScript.configPrefix)){
+            if(id != null && id.startsWith(CSCBCSScript.configPrefix)){
+                if(b.scriptLocked()) return;
+                String source = id.substring(CSCBCSScript.configPrefix.length());
+                if(!CSCBCSScript.validConfiguration(source)) return;
+                if(!(b.script instanceof CSCBCSScript)) b.setScript(CSCBCSScript.id);
+                ((CSCBCSScript)b.script).configure(source);
+            }else if(id != null && id.startsWith(RadioDialogueScript.configPrefix)){
                 if(b.scriptLocked()) return;
                 String source = id.substring(RadioDialogueScript.configPrefix.length());
                 try{
@@ -74,6 +80,7 @@ public class JavaProcessor extends Block {
         public String scriptId = "";
         public MapScript script;
         private boolean failed;
+        public boolean scriptRunning(){ return script != null && !failed; }
 
         public void setScript(String id) {
             if (id == null) id = "";
@@ -154,6 +161,7 @@ public class JavaProcessor extends Block {
 
         @Override
         public Object config() {
+            if(script instanceof CSCBCSScript) return CSCBCSScript.configPrefix + ((CSCBCSScript)script).configuration();
             if(script instanceof StibnitePatrolScript) return StibnitePatrolScript.configPrefix + ((StibnitePatrolScript)script).selection();
             if(script instanceof InitialUnitsScript) return InitialUnitsScript.configPrefix + ((InitialUnitsScript)script).selection();
             if(script instanceof RadioDialogueScript) return RadioDialogueScript.configPrefix + ((RadioDialogueScript)script).source();

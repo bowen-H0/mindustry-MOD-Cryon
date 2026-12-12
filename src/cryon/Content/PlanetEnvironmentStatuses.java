@@ -10,10 +10,11 @@ import mindustry.entities.abilities.Ability;
 import mindustry.entities.units.StatusEntry;
 import mindustry.gen.Unit;
 import mindustry.type.StatusEffect;
+import mindustry.content.StatusEffects;
 
 /** Environmental penalties are independent from native environment compatibility. */
 public final class PlanetEnvironmentStatuses{
-    public static StatusEffect heatStress, coldStress;
+    public static StatusEffect heatStress, coldStress, coldResistance;
     public static CrystalStatus crystallized;
 
     private PlanetEnvironmentStatuses(){}
@@ -38,6 +39,18 @@ public final class PlanetEnvironmentStatuses{
             effectChance = 0f;
         }};
         crystallized = new CrystalStatus("crystallized");
+        coldResistance = new EnvironmentStatus("cold-resistance"){
+            { color = Color.valueOf("bdeaff"); permanent = true; effectChance = 0f; }
+            @Override public void applied(Unit unit, float time, boolean extend){
+                super.applied(unit, time, extend);
+                unit.unapply(coldStress);
+            }
+            @Override public void update(Unit unit, StatusEntry entry){ unit.unapply(coldStress); }
+            @Override public void loadIcon(){
+                super.loadIcon();
+                uiIcon = fullIcon = StatusEffects.freezing.uiIcon;
+            }
+        };
     }
 
     public static class EnvironmentStatus extends StatusEffect{

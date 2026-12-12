@@ -278,7 +278,7 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
             unit.apply(StatusEffects.disarmed, 2f);
             unit.apply(StatusEffects.invincible, 2f);
             unit.add();
-            Call.effect(mindustry.content.Fx.unitSpawn, unit.x, unit.y, heading, unit.team.color);
+            cryon.Features.ReinforcementArrival.broadcast(unit);
         }
         spawnedMask |= 1 << slot;
     }

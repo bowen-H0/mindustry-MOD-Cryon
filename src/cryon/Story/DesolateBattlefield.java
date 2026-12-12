@@ -150,7 +150,7 @@ public final class DesolateBattlefield{
             else if(flag == assistantFlag) unit.controller(new StationAssistAI());
             else unit.controller(new RepairEscortAI(this));
             unit.add();
-            Call.effect(mindustry.content.Fx.unitSpawn, unit.x, unit.y, 0f, unit.team.color);
+            cryon.Features.ReinforcementArrival.broadcast(unit);
             amount--;
         }
     }

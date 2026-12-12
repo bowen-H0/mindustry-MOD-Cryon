@@ -9,6 +9,7 @@ import cryon.Features.PioneerTeam;
 import cryon.UI.RadioDialogue;
 import mindustry.Vars;
 import mindustry.game.Team;
+import mindustry.type.UnitType;
 
 /** Data-only dialogue. Timings are seconds; no Java code is evaluated from map data. */
 public final class DialogueSequence{
@@ -23,6 +24,7 @@ public final class DialogueSequence{
         public final String speaker, text;
         public final RadioDialogue.Mode mode;
         public final float hold, wait;
+        public UnitType unit;
         public String event;
         public String textKey = "", speakerKey = "";
         public float durationOverride;
@@ -100,11 +102,15 @@ public final class DialogueSequence{
                 steps.add(new Step(null, "", "", RadioDialogue.Mode.normal, 0f, seconds(entry, "wait", 0f)));
                 continue;
             }
-            Team team = faction(entry.getString("team"));
-            String speaker = entry.getString("speaker", defaultSpeaker(team));
+            UnitType unit = entry.has("unit") ? Vars.content.unit(entry.getString("unit")) : null;
+            if(entry.has("unit") && unit == null) throw new IllegalArgumentException("Unknown speaking unit");
+            Team team = entry.has("team") ? faction(entry.getString("team"))
+                    : unit != null ? Vars.state.rules.defaultTeam : faction(entry.getString("team"));
+            String speaker = entry.getString("speaker", unit == null ? defaultSpeaker(team) : unit.localizedName);
             String textKey = key(entry, "textKey");
             String speakerKey = entry.has("speakerKey") ? key(entry, "speakerKey")
-                : entry.has("speaker") ? "" : "cryon.radio.speaker." + entry.getString("team");
+                : entry.has("speaker") ? "" : unit != null ? "unit." + unit.name + ".name"
+                    : "cryon.radio.speaker." + entry.getString("team");
             String text = entry.getString("text", textKey);
             if(text.trim().isEmpty() || text.length() > 2048 || speaker.length() > 120)
                 throw new IllegalArgumentException("Empty or oversized dialogue text/speaker");
@@ -121,6 +127,7 @@ public final class DialogueSequence{
                 step.textKey = textKey;
                 step.speakerKey = speakerKey;
                 step.durationOverride = duration;
+                step.unit = unit;
                 steps.add(step);
             }
         }
@@ -142,7 +149,11 @@ public final class DialogueSequence{
             case "sharded": return Team.sharded;
             case "crux": return Team.crux;
             case "malis": return Team.malis;
-            default: throw new IllegalArgumentException("Unknown team: " + id);
+            default:
+                int number = arc.util.Strings.parseInt(id, -1);
+                if(number > 0 && number < Team.all.length) return Team.get(number);
+                for(Team team : Team.all) if(id.equals(team.name) && team != Team.derelict) return team;
+                throw new IllegalArgumentException("Unknown team: " + id);
         }
     }
 }

@@ -21,6 +21,8 @@ import static arc.graphics.g2d.Lines.stroke;
  * 处理器上的倒计时盘 -> 落点标记(爆炸半径/致死区) -> 导弹坠落 -> 闪光/火球/冲击波/蘑菇云。
  */
 public class NukeFx {
+    /** Register shared native effects in the same order on clients and headless servers. */
+    public static void load(){}
     static final Color danger = Color.valueOf("ff3b30");
     static final Color amber = Color.valueOf("ffb300");
     static final Color hot = Color.valueOf("ff8a1f");
@@ -146,25 +148,34 @@ public class NukeFx {
 
     /** 导弹自高空坠落 */
     private static void drawMissile(NukeStrikeScript s){
+        drawMissile(s, 1f, 3200f);
+    }
+
+    /** Shared missile silhouette, including the giant single extinction warhead. */
+    public static void drawMissile(NukeStrikeScript s, float scale, float dropHeight){
         float fp = Mathf.clamp(s.fallTimer / s.fallTime);
         float x = s.tx, y = s.ty;
-        float h = 3200f * (1f - Interp.pow2In.apply(fp));
+        float h = dropHeight * (1f - Interp.pow2In.apply(fp));
         float my = y + h;
 
         // 尾焰
         color(hot);
         Draw.alpha(0.8f);
-        Fill.quad(x - 14f, my + 20f, x + 14f, my + 20f, x + 4f, my + 420f, x - 4f, my + 420f);
+        Fill.quad(x - 14f * scale, my + 20f * scale, x + 14f * scale, my + 20f * scale,
+                x + 4f * scale, my + 420f * scale, x - 4f * scale, my + 420f * scale);
         color(glow);
-        Fill.quad(x - 7f, my + 20f, x + 7f, my + 20f, x + 2f, my + 260f, x - 2f, my + 260f);
+        Fill.quad(x - 7f * scale, my + 20f * scale, x + 7f * scale, my + 20f * scale,
+                x + 2f * scale, my + 260f * scale, x - 2f * scale, my + 260f * scale);
         // 弹体（头朝下）
         color(Color.lightGray);
         Draw.alpha(1f);
-        Fill.quad(x - 12f, my + 90f, x + 12f, my + 90f, x + 12f, my + 10f, x - 12f, my + 10f);
-        Drawf.tri(x, my, 24f, 40f, 270f);
+        Fill.quad(x - 12f * scale, my + 90f * scale, x + 12f * scale, my + 90f * scale,
+                x + 12f * scale, my + 10f * scale, x - 12f * scale, my + 10f * scale);
+        Drawf.tri(x, my, 24f * scale, 40f * scale, 270f);
         color(danger);
-        Fill.quad(x - 12f, my + 60f, x + 12f, my + 60f, x + 12f, my + 48f, x - 12f, my + 48f);
-        Drawf.light(x, my + 30f, 260f, hot, 0.9f);
+        Fill.quad(x - 12f * scale, my + 60f * scale, x + 12f * scale, my + 60f * scale,
+                x + 12f * scale, my + 48f * scale, x - 12f * scale, my + 48f * scale);
+        Drawf.light(x, my + 30f * scale, 260f * scale, hot, 0.9f);
 
         if(!s.simpleWarning){
             // 地面：逼近的冲击预兆
@@ -176,7 +187,7 @@ public class NukeFx {
     }
 
     /** 闪光 + 火球 + 冲击波 + 蘑菇云 + 余烬 */
-    private static void drawBlast(NukeStrikeScript s){
+    public static void drawBlast(NukeStrikeScript s){
         float t = Time.time, R = s.blastRadius, x = s.tx, y = s.ty;
         float bt = s.blastTimer;
         float wp = Mathf.clamp(bt / s.waveTime);

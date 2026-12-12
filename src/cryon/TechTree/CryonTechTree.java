@@ -366,6 +366,8 @@ public class CryonTechTree extends ModPlanetTechTree {
         add(Kind.UNIT, "yaoling", "fusang", r(CryonContent.item("surge-alloy"), 2500, CryonContent.item("neutronite"), 1200));
         add(Kind.UNIT, "zhulong", "yaoling", r(CryonContent.item("cryo-alloy"), 5000, CryonContent.item("nano-material"), 2500));
         add(Kind.UNIT, "comet", "unit-projector", r(CryonContent.item("magnesium"), 100, CryonContent.item("silicon"), 30));
+        add(Kind.UNIT, "mini-quad", "unit-projector", r(CryonContent.item("aluminum"), 500,
+                CryonContent.item("titanium"), 450, CryonContent.item("silicon"), 600, CryonContent.item("graphite"), 250));
         add(Kind.UNIT, "startrail", "unit-projector", r(CryonContent.item("magnesium"), 150, CryonContent.item("silicon"), 100, CryonContent.item("graphite"), 50));
         add(Kind.UNIT, "transit", "startrail", r(CryonContent.item("titanium"), 350, CryonContent.item("silicon"), 400, CryonContent.item("graphite"), 250));
         add(Kind.UNIT, "halo", "transit", r(CryonContent.item("farstar-alloy"), 600, CryonContent.item("silicon"), 1200, CryonContent.item("titanium"), 800));
@@ -508,6 +510,7 @@ public class CryonTechTree extends ModPlanetTechTree {
                 "isotope-separator", "quartz-reactor", "torrent",
                 "small-launch-pad", "small-landing-pad");
         sectorGate("cryon-sector-frost-outpost", "xihe");
+        sectorGate("cryon-sector-frost-outpost", "mini-quad");
         sectorGate("cryon-neutron-flux-zone", "fusang");
         sectorGate("exclusion-zone", "yaoling");
         sectorGate("magnificent-rift", "zhulong");
@@ -537,7 +540,9 @@ public class CryonTechTree extends ModPlanetTechTree {
         sectorGate("silent-tundra",
                 "deluge");
         sectorGate("laboratory-088",
-                "unity");
+                "unity",
+                "subsonic", "transonic", "supersonic", "relativistic", "superluminal",
+                "startrail", "transit", "halo", "aphelion", "firmament");
         sectorGate("eroded-wastes",
                 "nano-reactor");
         sectorGate("magnificent-rift",

@@ -108,7 +108,7 @@ public final class InitialUnitsScript extends MapScript{
         if(entry.cursor>=sites.size){entry.cursor=0;entry.retry=60f;}
         return null;
     }
-    private boolean clear(Unit probe,Tile center){
+    public static boolean clear(Unit probe,Tile center){
         float radius=probe.hitSize/2f+2f;
         if(probe.type.segmentUnits>1)radius=Math.max(radius,probe.type.segmentSpacing*(probe.type.segmentUnits+1));
         int cells=Math.max(1,Mathf.ceil(radius/Vars.tilesize));boolean flying=probe.isFlying();

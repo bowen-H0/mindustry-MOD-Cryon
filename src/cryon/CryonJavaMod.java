@@ -92,6 +92,8 @@ public class CryonJavaMod extends Mod {
         DisasterFactions.init();
         UnitDisplayOrder.install();
         DatabaseSections.install();
+        cryon.Features.ExtinctionStrike.install();
+        cryon.Features.ReinforcementArrival.install();
     }
 
     public static FluxBarrier fluxBarrier;
@@ -195,6 +197,7 @@ public class CryonJavaMod extends Mod {
         cryon.Content.SacredRemains.load();
         cryon.Content.MissileTruckUnits.load();
         cryon.Content.ShadowMech.load();
+        cryon.Content.MiniQuad.load();
         new TeamFlagProjector("team-flag-projector");
         new TeamFlagProjector("large-team-flag-projector", 4, 2.5f);
         new cryon.Type.PlanetProjector("planet-projector");
@@ -1990,6 +1993,7 @@ public class CryonJavaMod extends Mod {
         ScriptRegistry.register("example", "示例脚本", ExampleScript::new);
         ScriptRegistry.register(cryon.Script.CoreSupplyScript.id, "script.core-supply.name", cryon.Script.CoreSupplyScript::new);
         ScriptRegistry.register(cryon.Script.CoreCommandScript.id, "script.core-command.name", cryon.Script.CoreCommandScript::new);
+        ScriptRegistry.register(cryon.Script.CSCBCSScript.id, "script.cscbcs.name", cryon.Script.CSCBCSScript::new);
         ScriptRegistry.register(cryon.Script.StibnitePatrolScript.id, "script.stibnite-patrol.name", cryon.Script.StibnitePatrolScript::new);
         ScriptRegistry.register(cryon.Script.EmergencyFleetScript.id, "script.emergency-fleet.name", cryon.Script.EmergencyFleetScript::new);
         ScriptRegistry.register(cryon.Script.AutoAcceleratorLaunchScript.id, "script.auto-accelerator-launch.name", cryon.Script.AutoAcceleratorLaunchScript::new);
@@ -2433,6 +2437,7 @@ public class CryonJavaMod extends Mod {
         cryon.Content.MissileTruckUnits.configureProduction(t3universalAssembler, t4universalAssembler, t5universalAssembler);
         cryon.Content.OrbitalUnits.configureProduction();
         cryon.Content.ShadowMech.configureProduction();
+        cryon.Content.MiniQuad.configureProduction();
         // 添加生产计划
         if (peak != null) {
             t3universalAssembler.plans.add(new UniversalUnitAssembler.AssemblerUnitPlan() {{

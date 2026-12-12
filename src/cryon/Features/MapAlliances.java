@@ -21,14 +21,16 @@ import mindustry.world.blocks.defense.turrets.Turret.TurretBuild;
 /** Map-scoped diplomacy. Ownership, command permission, inventories and native AI stay separate. */
 public final class MapAlliances{
     public static final String tag = "cryon-allied-teams";
+    public static final String enemyTag = "cryon-enemy-allied-teams";
     private static final String buttonName = "cryon-map-allies";
     private static final boolean[] members = new boolean[256];
+    private static final boolean[] enemyMembers = new boolean[256];
     private static final Seq<Scope> free = new Seq<>();
     private static final Field indexTeams = field(BlockIndexer.class, "activeTeams");
     private static final Field[] aiTargets = {field(AIController.class, "target"), field(AIController.class, "bomberTarget")};
     private static final Field aiFallback = field(AIController.class, "fallback"), commandController = field(CommandAI.class, "commandController");
     private static Rules cachedRules;
-    private static String cachedTag;
+    private static String cachedTag, cachedEnemyTag;
     private static boolean installed, hasAllies, adjustedCores;
     private static Scope current;
     private static Teams checkedTeams;
@@ -41,6 +43,7 @@ public final class MapAlliances{
         if(installed) return;
         installed = true;
         AllianceAdapters.install();
+        OrbitalBlockade.install();
         Pool<Bullet> bullets = new Pool<Bullet>(){
             @Override protected Bullet newObject(){ return new AllianceBullet(); }
         };
@@ -75,12 +78,21 @@ public final class MapAlliances{
 
     private static void read(Rules rules){
         String value = rules.tags.get(tag, "");
-        if(rules == cachedRules && value.equals(cachedTag)) return;
-        cachedRules = rules; cachedTag = value; hasAllies = false;
+        String enemies = rules.tags.get(enemyTag, "");
+        if(rules == cachedRules && value.equals(cachedTag) && enemies.equals(cachedEnemyTag)) return;
+        cachedRules = rules; cachedTag = value; cachedEnemyTag = enemies; hasAllies = false;
         java.util.Arrays.fill(members, false);
+        java.util.Arrays.fill(enemyMembers, false);
         for(String part : value.split(",")){
             int id = Strings.parseInt(part.trim(), -1);
             if(id > 0 && id < members.length && !DisasterFactions.contains(Team.get(id))){ members[id] = true; hasAllies = true; }
+        }
+        for(String part : enemies.split(",")){
+            int id = Strings.parseInt(part.trim(), -1);
+            if(id > 0 && id < enemyMembers.length && id != rules.defaultTeam.id
+                    && !members[id] && !DisasterFactions.contains(Team.get(id))){
+                enemyMembers[id] = true; hasAllies = true;
+            }
         }
     }
 
@@ -91,6 +103,8 @@ public final class MapAlliances{
 
     public static void setAlly(Rules rules, Team team, boolean ally){
         if(team == Team.derelict || team == rules.defaultTeam || DisasterFactions.contains(team)) return;
+        read(rules); members[team.id] = ally;
+        if(ally && enemyMembers[team.id]) setEnemyAlly(rules, team, false);
         read(rules); members[team.id] = ally;
         StringBuilder value = new StringBuilder();
         for(int id = 1; id < members.length; id++) if(members[id]){
@@ -103,12 +117,39 @@ public final class MapAlliances{
         if(Vars.state != null && rules == Vars.state.rules) refresh();
     }
 
+    public static boolean selectedEnemy(Rules rules, Team team){
+        read(rules);
+        return team != Team.derelict && team != rules.defaultTeam && team != rules.waveTeam && enemyMembers[team.id];
+    }
+
+    public static void setEnemyAlly(Rules rules, Team team, boolean ally){
+        if(team == Team.derelict || team == rules.defaultTeam || team == rules.waveTeam || DisasterFactions.contains(team)) return;
+        read(rules);
+        if(ally && members[team.id]) setAlly(rules, team, false);
+        read(rules); enemyMembers[team.id] = ally;
+        StringBuilder value = new StringBuilder();
+        for(int id = 1; id < enemyMembers.length; id++) if(enemyMembers[id]){
+            if(value.length() > 0) value.append(',');
+            value.append(id);
+        }
+        if(value.length() == 0) rules.tags.remove(enemyTag); else rules.tags.put(enemyTag, value.toString());
+        cachedRules = null;
+        if(Vars.state != null && rules == Vars.state.rules) refresh();
+    }
+
+    private static boolean playerMember(Team team){
+        return team == Vars.state.rules.defaultTeam || members[team.id];
+    }
+
+    private static boolean enemyMember(Team team){
+        return !playerMember(team) && (team == Vars.state.rules.waveTeam || enemyMembers[team.id]);
+    }
+
     public static boolean allied(Team first, Team second){
         if(first == null || second == null) return false;
         if(first == second) return true;
         if(first == Team.derelict || second == Team.derelict || !enabled()) return false;
-        Team player = Vars.state.rules.defaultTeam;
-        return (first == player || members[first.id]) && (second == player || members[second.id]);
+        return playerMember(first) && playerMember(second) || enemyMember(first) && enemyMember(second);
     }
 
     private static boolean friendlyDifferent(Team first, Team second){ return first != second && allied(first, second); }
@@ -124,6 +165,17 @@ public final class MapAlliances{
     public static boolean mayCollide(Teamc actor, Object other){
         return !(other instanceof Teamc) || (!(actor instanceof Bullet) && !(other instanceof Bullet))
             || !friendlyDifferent(actor.team(), ((Teamc)other).team());
+    }
+
+    public static boolean mayUpdate(Teamc actor){
+        return !(actor instanceof Building building) || cryon.Features.OrbitalBlockade.allowUpdate(building);
+    }
+
+    /** Complete map-wide team list, even while an alliance-filtered AI scope is active. */
+    public static Seq<Teams.TeamData> activeTeams(){
+        Scope root = current;
+        while(root != null && root.previous != null) root = root.previous;
+        return root == null ? Vars.state.teams.getActive() : root.fullActive;
     }
 
     public static void refresh(){
@@ -172,7 +224,7 @@ public final class MapAlliances{
         if(!enabled()) return null;
         // Non-allied factions already treat every other faction as hostile. A root update
         // needs no alternate indexes; nested attacks must still restore their own view.
-        if(current == null && team != Vars.state.rules.defaultTeam && !members[team.id]) return null;
+        if(current == null && !playerMember(team) && !enemyMember(team)) return null;
         Teams.TeamData data = Vars.state.teams.get(team);
         // Native core changes replace coreEnemies arrays. Refresh only when this cache is
         // invalidated, instead of rebuilding every faction's relationships for every entity.
@@ -302,7 +354,7 @@ public final class MapAlliances{
         Seq<Team> teams = new Seq<>();
         for(Team team : Team.baseTeams) if(team != Team.derelict && team != rules.defaultTeam) teams.addUnique(team);
         for(var tile : Vars.editor.tiles()) if(tile.team() != Team.derelict && tile.team() != rules.defaultTeam) teams.addUnique(tile.team());
-        for(Team team : Team.all) if(selected(rules, team)) teams.addUnique(team);
+        for(Team team : Team.all) if(selected(rules, team) || selectedEnemy(rules, team)) teams.addUnique(team);
         teams.removeAll(DisasterFactions::contains);
         teams.sort(team -> team.id);
         dialog.cont.pane(list -> {
@@ -310,13 +362,17 @@ public final class MapAlliances{
                 list.table(row -> {
                     row.check(team.localized() + (team == rules.waveTeam ? " " + Core.bundle.get("cryon.allies.wave-team") : ""), selected(rules, team), value -> {
                         setAlly(rules, team, value); Vars.ui.editor.resetSaved();
-                    }).width(250f).left();
+                    }).update(box -> box.setChecked(selected(rules, team))).width(250f).left();
+                    row.check("@cryon.allies.enemy", selectedEnemy(rules, team), value -> {
+                        setEnemyAlly(rules, team, value); Vars.ui.editor.resetSaved();
+                    }).update(box -> box.setChecked(selectedEnemy(rules, team)))
+                        .disabled(box -> team == rules.waveTeam).padRight(12f);
                     row.check("@cryon.allies.rts", rules.teams.get(team).rtsAi, value -> {
                         rules.teams.get(team).rtsAi = value; Vars.ui.editor.resetSaved();
-                    }).update(box -> box.setChecked(rules.teams.get(team).rtsAi)).disabled(box -> !selected(rules, team)).padRight(16f);
+                    }).update(box -> box.setChecked(rules.teams.get(team).rtsAi)).disabled(box -> !selected(rules, team) && !selectedEnemy(rules, team)).padRight(16f);
                     row.check("@cryon.allies.build", rules.teams.get(team).buildAi, value -> {
                         rules.teams.get(team).buildAi = value; Vars.ui.editor.resetSaved();
-                    }).update(box -> box.setChecked(rules.teams.get(team).buildAi)).disabled(box -> !selected(rules, team));
+                    }).update(box -> box.setChecked(rules.teams.get(team).buildAi)).disabled(box -> !selected(rules, team) && !selectedEnemy(rules, team));
                 }).growX().pad(8f).row();
             }
         }).maxHeight(520f).growX();
@@ -364,19 +420,22 @@ public final class MapAlliances{
             AllianceBullet previous = ProjectileTags.current;
             ProjectileTags.initialize(this); ProjectileTags.current = this;
             float length = cryon.Type.OrbitalBarrierNode.clipBeam(this, true);
-            try{ super.add(); }finally{ cryon.Type.OrbitalBarrierNode.restoreBeam(this, length); ProjectileTags.current = previous; exit(scope); }
+            float coreLength = cryon.Type.CryonShieldCore.clipBeam(this);
+            try{ super.add(); }finally{ cryon.Type.CryonShieldCore.restoreBeam(this, coreLength); cryon.Type.OrbitalBarrierNode.restoreBeam(this, length); ProjectileTags.current = previous; exit(scope); }
         }
         @Override public void update(){
             ProjectileTags.check(this);
-            if(cryon.Type.OrbitalBarrierNode.intercept(this)) return;
+            if(cryon.Type.CryonShieldCore.intercept(this) || cryon.Type.OrbitalBarrierNode.intercept(this)) return;
             Scope scope = enter(this);
             AllianceBullet previous = ProjectileTags.current; ProjectileTags.current = this;
             float length = cryon.Type.OrbitalBarrierNode.clipBeam(this, type instanceof mindustry.entities.bullet.ContinuousBulletType);
-            try{ super.update(); }finally{ cryon.Type.OrbitalBarrierNode.restoreBeam(this, length); ProjectileTags.current = previous; exit(scope); }
+            float coreLength = cryon.Type.CryonShieldCore.clipBeam(this);
+            try{ super.update(); }finally{ cryon.Type.CryonShieldCore.restoreBeam(this, coreLength); cryon.Type.OrbitalBarrierNode.restoreBeam(this, length); ProjectileTags.current = previous; exit(scope); }
         }
         @Override public void draw(){
             float length = cryon.Type.OrbitalBarrierNode.clipBeam(this, false);
-            try{ super.draw(); }finally{ cryon.Type.OrbitalBarrierNode.restoreBeam(this, length); }
+            float coreLength = cryon.Type.CryonShieldCore.clipBeam(this);
+            try{ super.draw(); }finally{ cryon.Type.CryonShieldCore.restoreBeam(this, coreLength); cryon.Type.OrbitalBarrierNode.restoreBeam(this, length); }
         }
         @Override public void collision(Hitboxc other, float x, float y){
             if(!mayCollide(this, other)) return;

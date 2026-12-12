@@ -36,6 +36,7 @@ public final class UnitDisplayOrder{
         line("particle momentum inertia gravity singularity");
         line("nadir apex exotic libration lagrange");
         line("startrail transit halo aphelion firmament");
+        line("mini-quad");
         line("vain roche threshold hyperion oblivion destroyer eon eon-true");
         line("minimus danae pammelas schmidti sloani");
     }

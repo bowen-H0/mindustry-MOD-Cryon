@@ -115,7 +115,8 @@ public final class PlanetTraits{
         if(unit.dead) return;
         if(active(rules, Trait.heat) && !unit.type.supportsEnv(Env.terrestrial | Env.scorching))
             unit.apply(PlanetEnvironmentStatuses.heatStress, 60f);
-        if(active(rules, Trait.cold)) unit.apply(PlanetEnvironmentStatuses.coldStress, 60f);
+        if(unit.hasEffect(PlanetEnvironmentStatuses.coldResistance)) unit.unapply(PlanetEnvironmentStatuses.coldStress);
+        else if(active(rules, Trait.cold)) unit.apply(PlanetEnvironmentStatuses.coldStress, 60f);
         if(active(rules, Trait.deepsea) && !DeepSeaRules.allowed(unit.type)) unit.apply(cryon.Content.SubmarineContent.pressureStatus, 60f);
         if(active(rules, Trait.recrystallization)) unit.apply(PlanetEnvironmentStatuses.crystallized);
     }

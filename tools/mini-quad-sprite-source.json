@@ -1,0 +1,6 @@
+{
+  "source": "/home/h/下载/mini-quad.png",
+  "output": "sprites/units/mini-quad.png",
+  "sha256": "c26539772059e5137e0ac4190e5a16b241b28ec460e5b3521893e597f735ad84",
+  "method": "Exact byte-for-byte copy of the supplied 64x64 RGBA sprite; no repainting, resizing or generation."
+}

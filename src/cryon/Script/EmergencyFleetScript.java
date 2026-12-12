@@ -123,6 +123,7 @@ public final class EmergencyFleetScript extends MapScript{
                 if(unit.isCommandable()) unit.command().commandPosition(new Vec2(targetX, targetY));
                 // Use the actual fold ability: its normal arrival effect, sound and reconstruction.
                 arrive(unit, unit.x, unit.y, heading);
+                cryon.Features.ReinforcementArrival.broadcast(unit);
                 if(net.server()) Call.clientPacketReliable(arrivalPacket,
                     unit.id + "|" + unit.x + "|" + unit.y + "|" + heading);
                 spawnedMask |= 1 << slot;

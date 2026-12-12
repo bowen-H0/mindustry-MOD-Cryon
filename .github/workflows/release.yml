@@ -49,7 +49,7 @@ jobs:
       - name: Rename jar to cryon-mod.jar
         run: |
           ls -la build/libs/
-          mv build/libs/mindustry-MOD-Cryon.jar build/libs/cryon-mod.jar
+          mv "build/libs/${{ github.event.repository.name }}.jar" build/libs/cryon-mod.jar
           ls -la build/libs/
 
       - name: Create Release
@@ -58,9 +58,10 @@ jobs:
           tag_name: ${{ steps.version.outputs.tag }}
           name: ${{ steps.version.outputs.tag }}
           body: |
-            Alpha test version: contains bugs, mechanics subject to change.
+            Official release / 正式版
           files: build/libs/cryon-mod.jar
           draft: false
-          prerelease: true
+          prerelease: false
+          make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

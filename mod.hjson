@@ -53,10 +53,11 @@ Supported languages: [cyan]English[] / [cyan]中文[]
 Contributors:
 LSK133
 Gary
+Dark V（贴图）
 
 '''
 #the mod version
-version: 27.0.0
+version: 28.0.0
 #the minimum game build required to run this mod
 minGameVersion: 160
 

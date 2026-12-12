@@ -4,6 +4,7 @@ description: "跨越地形和建筑物传输流体或气体。"
 size: 1
 health: 30
 range: 4
+liquidCapacity: 30.0
 category: liquid
 requirements: [
   titanium/4

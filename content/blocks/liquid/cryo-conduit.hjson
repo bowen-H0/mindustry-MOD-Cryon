@@ -3,7 +3,7 @@ name: "凝化管道"
 description: "传输流体或气体。"
 size: 1
 health: 20
-liquidCapacity: 16.0
+liquidCapacity: 20.0
 liquidPressure: 1.0
 category: liquid
 requirements: [

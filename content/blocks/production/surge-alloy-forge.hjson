@@ -18,7 +18,7 @@ consumes: {
     silicon/8
     aluminum/10
   ]
-  liquid: tritium/0.0125
+  liquid: tritium/0.05
 }
 drawer: {
   type: DrawMulti

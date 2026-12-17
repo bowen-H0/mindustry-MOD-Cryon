@@ -268,6 +268,7 @@ public class CryonTechTree extends ModPlanetTechTree {
 
         addAuto(Kind.BLOCK, "spark", "gem");
         addAuto(Kind.BLOCK, "spiral", "core-pioneer");
+        addAuto(Kind.BLOCK, "repulsion", "spiral");
         addAuto(Kind.BLOCK, "unity", "spiral");
         addAuto(Kind.BLOCK, "titanium-drill", "melting-drill");
         addAuto(Kind.BLOCK, "coagulation-drill", "melting-drill");

@@ -1,0 +1,18 @@
+type: cryon.Type.RepulsionTurret
+category: turret
+size: 2
+scaledHealth: 160
+range: 300
+rotateSpeed: 12
+damage: 0.5
+targetAir: true
+targetGround: false
+hasPower: true
+consumes: {
+    power: 3.3
+}
+requirements: [
+    silicon/160
+    titanium/110
+    graphite/50
+]

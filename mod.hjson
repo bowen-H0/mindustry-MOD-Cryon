@@ -1,5 +1,5 @@
 #the mod name as displayed in-game
-displayName: "Project Farstar (Cryon)"
+displayName: "Cryon'Sun"
 
 #the internal name of your mod
 name: "cryon"
@@ -13,7 +13,7 @@ main: "cryon.CryonJavaMod"
 #the mod description as seen in the mod dialog
 
 description: '''
-[#7ec8e3]Project Farstar[] (formerly [#7ec8e3]Cryon Mod[]) is an expansion that takes you to brand new planets.
+[#7ec8e3]PF[] (formerly [#7ec8e3]Cryon Mod[]) is an expansion that takes you to brand new planets.
 
 The first planet, [#7ec8e3]Cryon[], is a frozen world. You can carry resources to other sectors, just like in [accent]Serpulo[].
 
@@ -29,9 +29,9 @@ Feel free to report issues or suggest ideas: [lightgray]github bowen-H0[]
 
 Supported languages: [cyan]English[] / [cyan]中文[]
 
-[accent]Note:[] This mod was renamed from "Cryon Mod" to "Project Farstar". Your saves are safe.
+[accent]Note:[] This mod was renamed from "Cryon Mod" to "PF". Your saves are safe.
 
-[#7ec8e3]远星计划[]（原名 [#7ec8e3]Cryon Mod[]）是一个带你前往全新星球的拓展模组。
+[#7ec8e3]PF[]（原名 [#7ec8e3]Cryon Mod[]）是一个带你前往全新星球的拓展模组。
 
 第一颗星球 [#7ec8e3]Cryon[] 是一个冰封世界。和 [accent]塞普罗[] 一样,你可以把资源带到其他区块。
 
@@ -47,7 +47,7 @@ Supported languages: [cyan]English[] / [cyan]中文[]
 
 支持语言:[cyan]English[] / [cyan]中文[]
 
-[accent]注意:[]本模组已从 "Cryon Mod" 更名为 "Project Farstar"。你的存档不会受到影响。
+[accent]注意:[]本模组已从 "Cryon Mod" 更名为 "Cryon'Sun"。你的存档不会受到影响。
 
 
 Contributors:

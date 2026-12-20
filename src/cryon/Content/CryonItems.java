@@ -28,7 +28,7 @@ public class CryonItems{
     public static Item aluminum, magnesium, quartz, salt, sodium, crystalSand,
             dryIce, cryoAlloy, farstarAlloy, nickel, neutronite, nanoMaterial, ferrum,steel,hardSteel,redSand, manganese, armorAlloy,ashesAlloy,
             rhenium, technetium, promethium, neptunium, oganesson, gammaCrystal, protocolPoint, laminatedRhenium, phaseCrystal, porphyraAlloy, rheniumPlate,
-            abyssalSediment, nuclearExplosive, sodiumHydroxide, sodiumCarbonate, perfectLattice, uranium;
+            abyssalSediment, nuclearExplosive, sodiumHydroxide, sodiumCarbonate, perfectLattice, uranium, heliumAsh;
 
     // ================== 白名单 ==================
 
@@ -133,6 +133,8 @@ public class CryonItems{
         perfectLattice = item("perfect-lattice", "96f7d2", 0);
         uranium = item("uranium", "a6b56c", 5, 0f, 0f, 0f, 0.85f);
         uranium.cost = 3f;
+        heliumAsh = item("helium-ash", "c6b3d5", 0);
+        heliumAsh.buildable = false;
         // ================== 白名单登记 ==================
         planet("aluminum", "cryon-cryon");
         planet("magnesium", "cryon-cryon");
@@ -152,6 +154,7 @@ public class CryonItems{
         planet("nuclear-explosive", "cryon-cryon");
         planet("cryo-alloy", "cryon-cryon");
         planet("perfect-lattice", "cryon-cryon");
+        planet("helium-ash", "cryon-cryon");
         planet("farstar-alloy", "cryon-cryon");
         planet("nickel", "cryon-cryon","cryon-aravis");
         planet("tungsten", "cryon-aravis");

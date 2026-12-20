@@ -1,6 +1,6 @@
-type: UnitCargoUnloadPoint
+type: cryon.Type.LegacyCargoUnloadPoint
 name: "钛货运卸载点"
-description: "接收并卸载运输单位携带的货物。"
+description: "已弃用。旧存档中的已有建筑仍可接收并卸载无人机携带的货物，无法再新建。"
 size: 2
 category: distribution
 itemCapacity: 100

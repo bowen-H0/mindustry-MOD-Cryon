@@ -1,0 +1,29 @@
+{
+  "sources": {
+    "/home/h/桌面/sprites/blocks/environment/metal-floor-5.png": "598c5aafdb567363ba2ae3a825b75aa773e0b6ce1e9001658e55f4860cf6ae38",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-dark-ice-rock1.png": "de2233e014eddeb4362e0eae6fa60d49f424495d12eaf23d06e63c8991dbbee6",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-dark-ice-rock2.png": "a42ff66b68092eceb8f5b2a1e5270c7e092c071ee43b71939c719fba915b2082",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-dark-ice-rock3.png": "742ab07d883db134574b1f29e377b93aaf03a9d123f03fdb06c6f13c808cee90",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-depths/abyss-pillow-basalt1.png": "658916f5031b4406b059125fbe77d6821e8583ff51abb9907d68b891dc4b74ae",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-depths/abyss-pillow-basalt2.png": "d01eb0f1a83f1d25d53dbe20a21fa09b785bc332e17cef98ba36f20f4580babf",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-depths/abyss-pillow-basalt3.png": "b682bbbda079bcde3065283411189da4176103d9180528fed9ed71902c5d954f",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-depths/abyss-obsidian1.png": "ccadc094c2a9adcbf8011c984867eb156ffc14d07d051ad48505d4ec8b1efdc1",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-depths/abyss-obsidian2.png": "be6dc76be668c4265fe31d24d87981d8b4b9055a0d79c919d068c2729e5e074a",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-depths/abyss-obsidian3.png": "2ca73f8802ada34b10099ac0441638b1fa71fa0c405ec4878e2f738d57608bbc",
+    "/home/h/桌面/sprites/blocks/environment/hotrock1.png": "5375229036313235843ea9ba3f5b5d5c312c72f5e77c4bebd8bd965d4ac576c2",
+    "/home/h/桌面/sprites/blocks/environment/hotrock2.png": "596b8606f7f46f8d744648eb61256eabb88dbccf4f63463365e7edf4945c5466",
+    "/home/h/桌面/sprites/blocks/environment/hotrock3.png": "07c810153b5e24a643e879d57ec16d7b7e1503acf5bd340d3a149d5b6361d6fb",
+    "/home/h/桌面/sprites/blocks/environment/magmarock1.png": "4b88bb11447935e2dcb44ff1b46c104fd71fc5866be049d4431d8d8602fcdec5",
+    "/home/h/桌面/sprites/blocks/environment/magmarock2.png": "394806402434e564228d933c865dd310ccb861f14ec1a60cc1d3e1ed4b821123",
+    "/home/h/桌面/sprites/blocks/environment/magmarock3.png": "a6abd077b5d7755d0994eb5d68097644dde7df2b91409ea12e9cb3250f3be143",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-depths/abyss-basalt-wall1.png": "d3bd39a094255870262909547cbbfb8e8e21e253c7ab54394518c0872d582fad",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-depths/abyss-basalt-wall2.png": "c40444ecefcf88786003b3beab9b4f949f821242a12df5e007a3aa92f6af3d64",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-rock-vent1.png": "839a1f238d20494e82e2aa99d3bd0af16cb99f50d58e5c2894c1503f076bae5b"
+  },
+  "outputs": {
+    "sprites/blocks/environment/blast-marking-floor.png": "078a9f62c9b99f31a8160b65e5e2845cbda6a16047950acc88d36e66e10d9515",
+    "sprites/blocks/environment/geothermal-chasm.png": "5000deb449051f1401b819ce20caec022d194ba21b27be96e59573c2ef9ae0c4",
+    "assets/textures/cryon-geothermal-depths.png": "4bde642cbe95f410539acc7294ae27dc9105c567352c35b60dac47fd7e94cf07"
+  },
+  "method": "Local sprite derivatives only: recolored original metal stripes; assembled Cryon rock, native magma and vent sprites into a geothermal backdrop. Source files unchanged."
+}

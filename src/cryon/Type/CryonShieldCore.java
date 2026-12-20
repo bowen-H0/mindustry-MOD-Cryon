@@ -72,7 +72,8 @@ public class CryonShieldCore extends CoreBlock{
     }
 
     private static float fieldHit(Bullet bullet, float ex, float ey){
-        float best = 2f;
+        float missionHit = cryon.Features.OrbitalReinforcementShield.fieldHit(bullet, ex, ey);
+        float best = missionHit < 0f ? 2f : missionHit;
         for(var data : state.teams.getActive()){
             if(MapAlliances.allied(data.team, bullet.team)) continue;
             for(CoreBuild core : data.cores){

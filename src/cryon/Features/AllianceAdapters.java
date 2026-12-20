@@ -26,18 +26,25 @@ final class AllianceAdapters{
         for(Block block : Vars.content.blocks()){
             if(block.buildType == null) continue;
             Prov<Building> original = block.buildType;
-            block.buildType = () -> MapAlliances.enabled() || OrbitalBlockade.supported(block)
-                    ? building(original.get(), block) : original.get();
+            block.buildType = () -> {
+                ReinforcementCaps.prepareRestore();
+                return MapAlliances.enabled() || OrbitalBlockade.supported(block) || OrbitalReinforcementShield.supported(block)
+                        ? building(original.get(), block) : original.get();
+            };
         }
         for(var type : Vars.content.units()){
             Prov<? extends Unit> original = type.constructor;
-            if(original != null) type.constructor = () -> MapAlliances.enabled() ? unit(original.get()) : original.get();
+            if(original != null) type.constructor = () -> {
+                ReinforcementCaps.prepareRestore();
+                return MapAlliances.enabled() ? unit(original.get()) : original.get();
+            };
         }
         // Saved and networked units are constructed by entity ID, independently of UnitType.
         for(int id = 0; id < EntityMapping.idMap.length; id++){
             Prov original = EntityMapping.idMap[id];
             if(original == null) continue;
             EntityMapping.idMap[id] = () -> {
+                ReinforcementCaps.prepareRestore();
                 Object entity = original.get();
                 return MapAlliances.enabled() && entity instanceof Unit ? unit((Unit)entity) : entity;
             };
@@ -212,6 +219,10 @@ final class AllianceAdapters{
         code.startMethod(method, desc, ClassFileWriter.ACC_PUBLIC);
         if(method.equals("update")){
             code.addLoadThis(); code.addInvoke(INVOKESTATIC, helper, "mayUpdate", "(" + teamc + ")Z");
+            int allowed = code.acquireLabel(); code.add(IFNE, allowed); code.add(RETURN); code.markLabel(allowed);
+        }
+        if(!method.equals("update")){
+            code.addLoadThis(); code.addInvoke(INVOKESTATIC, helper, "mayDestroy", "(" + teamc + ")Z");
             int allowed = code.acquireLabel(); code.add(IFNE, allowed); code.add(RETURN); code.markLabel(allowed);
         }
         code.addLoadThis(); code.addInvoke(INVOKESTATIC, helper, "enter", "(" + teamc + ")Lcryon/Features/MapAlliances$Scope;"); code.addAStore(1);

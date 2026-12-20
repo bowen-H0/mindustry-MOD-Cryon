@@ -1,6 +1,6 @@
-type: MassDriver
+type: cryon.Type.LegacyMassDriver
 name: "凝化质量驱动器"
-description: "远距离发射物资的质量驱动器。"
+description: "已弃用。旧存档中的已有建筑仍可远距离发射物资，无法再新建。"
 size: 3
 itemCapacity: 120
 reload: 200.0

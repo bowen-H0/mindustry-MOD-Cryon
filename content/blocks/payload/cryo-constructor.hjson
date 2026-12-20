@@ -1,6 +1,9 @@
 type: Constructor
 name: "凝化构造器"
+description: "消耗材料和电力，将任意尺寸不超过2×2的可建造建筑制成载荷。"
 size: 3
+minBlockSize: 1
+maxBlockSize: 2
 requirements: [
   silicon/50
   aluminum/75
@@ -11,20 +14,4 @@ buildSpeed: 0.6
 consumes: {
   power: 2.5
 }
-filter: [
-  "aluminum-wall-large",
-  "aluminum-wall",
-  "composite-wall",
-  "composite-wall-large",
-  "aggregated-wall",
-  "aggregated-wall-large",
-  "cryo-titanium-wall-large",
-  "charged-surge-wall",
-  "charged-surge-wall-large",
-  "cryo-alloy-wall-large",
-  "cryo-alloy-wall",
-
-
-  "cavity",
-]
 category: units

@@ -55,7 +55,7 @@ import static mindustry.Vars.*;
  */
 public class RBMKReactor {
 
-    public enum Kind { fuel, moderator, reflector, control, source }
+    public enum Kind { fuel, moderator, reflector, control, source, absorber }
 
     /** Gameplay fuel multipliers: heat, neutron yield and fuel consumption. */
     public static class FuelProfile {
@@ -110,6 +110,8 @@ public class RBMKReactor {
         public float sourceRate = 3f;
 
         // 热量
+        /** 每个慢化/吸收中子的游戏热量；裂变热量另行计算。 */
+        public float heatPerModeration = 0.5f, heatPerAbsorption = 1f;
         public float conduct = 0.2f, dissipate = 0.004f;
         public float meltHeat = 1000f;
 
@@ -306,9 +308,7 @@ public class RBMKReactor {
             fast += inFast;
             slow += inSlow;
             inFast = inSlow = 0f;
-            lossStep += fast * p.absorbFast + slow * p.absorbSlow;
-            fast *= 1f - p.absorbFast;
-            slow *= 1f - p.absorbSlow;
+            absorb(p, p.absorbFast, p.absorbSlow);
 
             stepCount++;
 
@@ -320,6 +320,23 @@ public class RBMKReactor {
                         Strings.fixed(heat, 2), Strings.fixed(leak, 2));
             }
             return true;
+        }
+
+        /** 慢化保持中子总数守恒，损失的动能转为部件热量。 */
+        public void moderate(NeutronProps p, float rate) {
+            float converted = fast * Mathf.clamp(rate);
+            fast -= converted;
+            slow += converted;
+            heat += converted * p.heatPerModeration;
+        }
+
+        public void absorb(NeutronProps p, float fastRate, float slowRate) {
+            float capturedFast = fast * Mathf.clamp(fastRate);
+            float capturedSlow = slow * Mathf.clamp(slowRate);
+            fast -= capturedFast;
+            slow -= capturedSlow;
+            lossStep += capturedFast + capturedSlow;
+            heat += (capturedFast + capturedSlow) * p.heatPerAbsorption;
         }
 
         /** 每 tick 调用：切伦科夫粒子 + 超临界爆闪 */
@@ -383,7 +400,9 @@ public class RBMKReactor {
                         inFast += sf * q.reflect;
                         inSlow += ss * q.reflect;
                         n.neutron().leak += (sf + ss) * q.transmit;
-                        lossStep += (sf + ss) * Math.max(0f, 1f - q.reflect - q.transmit);
+                        float captured = (sf + ss) * Math.max(0f, 1f - q.reflect - q.transmit);
+                        lossStep += captured;
+                        n.neutron().heat += captured * q.heatPerAbsorption;
                     } else {
                         n.neutron().inFast += sf;
                         n.neutron().inSlow += ss;
@@ -555,6 +574,10 @@ public class RBMKReactor {
                     break;
                 case moderator:
                     np.absorbSlow = 0.005f;
+                    break;
+                case absorber:
+                    np.absorbFast = 0.9f;
+                    np.absorbSlow = 0.99f;
                     break;
                 case reflector:
                     np.reflector = true;
@@ -740,8 +763,7 @@ public class RBMKReactor {
                     case moderator: {
                         float before = core.fast;
                         float c = core.fast * np.modRate;
-                        core.fast -= c;
-                        core.slow += c;
+                        core.moderate(np, np.modRate);
                         if (NeutronCore.debug && core.stepCount % NeutronCore.debugEvery == 0) {
                             Log.info("[RBMK][MOD]  @ fast @ -> @, slow += @", core.tag,
                                     Strings.fixed(before, 3), Strings.fixed(core.fast, 3), Strings.fixed(c, 3));
@@ -764,9 +786,7 @@ public class RBMKReactor {
                             absorbF *= 1f - np.tipDisplace * g;
 
                             // 2) 石墨头充当慢化剂：快中子 -> 慢中子（中子总数守恒，但裂变截面更大）
-                            float c = core.fast * np.tipModRate * g;
-                            core.fast -= c;
-                            core.slow += c;
+                            core.moderate(np, np.tipModRate * g);
 
                             // 3) 下插瞬间的正反应性脉冲（正 scram 效应）
                             float moved = d - lastDepth;
@@ -782,10 +802,7 @@ public class RBMKReactor {
                         }
                         lastDepth = d;
 
-                        float slowBefore = core.slow, fastBefore = core.fast;
-                        core.slow *= 1f - absorbS;
-                        core.fast *= 1f - absorbF;
-                        core.lossStep += (slowBefore - core.slow) + (fastBefore - core.fast);
+                        core.absorb(np, absorbF, absorbS);
                         break;
                     }
                     case source:

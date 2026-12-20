@@ -1,9 +1,9 @@
 
 ![Logo](./assets/sprites-override/ui/logo.png)
 
-# Project Farstar
+# Cryon'Sun
 
-Project Farstar is a Java content expansion mod for [Mindustry](https://github.com/Anuken/Mindustry), featuring new planets, campaigns, units, blocks, and technologies.
+Cryon'Sun is a Java content expansion mod for [Mindustry](https://github.com/Anuken/Mindustry), featuring new planets, campaigns, units, blocks, and technologies.
 
 The project is currently under active development. Some features are still being refined and may change in future updates.
 
@@ -14,13 +14,13 @@ The project is currently under active development. Some features are still being
 
 ## Planets
 
-Project Farstar focuses on expanding Mindustry's planetary campaigns, with three distinct planets planned, each offering its own environment, challenges, and gameplay experience.
+Cryon'Sun focuses on expanding Mindustry's planetary campaigns, with three distinct planets planned, each offering its own environment, challenges, and gameplay experience.
 
 ### Cryon
 
 Cryon is currently playable, with further improvements and refinements underway.
 
-As the starting planet of Project Farstar, Cryon offers a substantial amount of content for players to explore and experience.
+As the starting planet of Cryon'Sun, Cryon offers a substantial amount of content for players to explore and experience.
 
 ![Cryon](./screenshot/cryon.png)
 
@@ -32,7 +32,7 @@ Aravis is currently under development and is not yet available for gameplay.
 
 ### Porphyra
 
-Porphyra is the final planned planet of Project Farstar. Development has not yet been completed.
+Porphyra is the final planned planet of Cryon'Sun. Development has not yet been completed.
 
 ![Porphyra](./screenshot/porphyra.png)
 

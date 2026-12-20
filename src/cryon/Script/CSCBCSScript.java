@@ -16,6 +16,7 @@ import arc.util.serialization.Json;
 import cryon.Features.MapAlliances;
 import cryon.Features.ExtinctionStrike;
 import cryon.Features.ReinforcementArrival;
+import cryon.Features.ReinforcementCaps;
 import cryon.Type.SpaceJumpAbility;
 import cryon.UI.RadioDialogue;
 import mindustry.content.Fx;
@@ -425,9 +426,11 @@ public class CSCBCSScript extends CoreCommandScript{
             String key = rosterKey(event, entry);
             UnitType type = content.unit(entry.unit);
             if(type == null || !type.supportsEnv(state.rules.env)) continue;
+            // Extra hostile factions (e.g. Norma) need no core or production capacity to arrive.
+            boolean bypassCap = event.ignoreUnitCap || !MapAlliances.allied(team, state.rules.defaultTeam);
             Unit probe = null;
             while(run.produced.get(key, 0) < entry.count && total < budget && candidates > 0){
-                if(!event.ignoreUnitCap && !Units.canCreate(team, type)) break;
+                if(!bypassCap && !Units.canCreate(team, type)) break;
                 if(probe == null) probe = type.create(team);
                 Tile found = null;
                 int scanned = 0;
@@ -438,7 +441,8 @@ public class CSCBCSScript extends CoreCommandScript{
                     if(candidate != null && InitialUnitsScript.clear(probe, candidate)){ found = candidate; break; }
                 }
                 if(found == null) break;
-                Unit unit = type.spawn(team, found.worldx(), found.worldy());
+                Unit unit = ReinforcementCaps.spawn(type, team, found.worldx(), found.worldy(), bypassCap);
+                if(unit == null || unit.dead || !unit.isAdded()) break;
                 Units.notifyUnitSpawn(unit); Events.fire(new UnitCreateEvent(unit, build));
                 if(event.kind.equals("blitz")) unit.apply(StatusEffects.overclock, 1200f);
                 if(event.kind.equals("major")){
@@ -479,6 +483,12 @@ public class CSCBCSScript extends CoreCommandScript{
         if(version < 1 || version > 3) throw new IllegalArgumentException("Unsupported CSCBCS state");
         settings = parse(in.str()); elapsed = in.f(); extinctionRemaining = in.f(); extinctionNotice = in.i();
         if(!net.client()) for(int ally : settings.enemyAllies) MapAlliances.setEnemyAlly(state.rules, Team.get(ally), true);
+        ReinforcementCaps.prepareRestore();
+        // Legacy saves predate the admission ledger but may already contain over-cap armies.
+        for(Reinforcement event : settings.reinforcements) for(Roster entry : event.units){
+            Team team = rosterTeam(event, entry);
+            if(event.ignoreUnitCap || !MapAlliances.allied(team, state.rules.defaultTeam)) ReinforcementCaps.protectRestore(team);
+        }
         blockadeNotified = in.bool(); extinct = in.bool();
         int count = in.i(); if(count < 0 || count > 48) throw new IllegalArgumentException("Invalid event progress");
         progress.clear();
@@ -634,7 +644,8 @@ public class CSCBCSScript extends CoreCommandScript{
             list.add("预告（秒）"); number(list, event.delay, 0, 86400, value -> event.delay = value, fields);
             list.add("重复次数"); number(list, event.repeat, 1, 100, value -> event.repeat = (int)value, fields); list.row();
             list.add("到达后再等待（秒）"); number(list, event.interval, 1, 86400, value -> event.interval = value, fields);
-            list.check("忽略单位上限", event.ignoreUnitCap, value -> event.ignoreUnitCap = value).colspan(2).row();
+            list.check("我方增援忽略单位上限", event.ignoreUnitCap, value -> event.ignoreUnitCap = value).colspan(2).row();
+            list.add("敌方脚本增援不受核心容量限制；普通工厂仍遵循原有单位上限。").width(570f).wrap().colspan(4).row();
             list.add("出生点格坐标 X/Y（-1自动）").colspan(2);
             number(list, event.x, -1, 32767, value -> event.x = (int)value, fields);
             number(list, event.y, -1, 32767, value -> event.y = (int)value, fields); list.row();

@@ -56,7 +56,7 @@ public final class IntrusionMap {
 
     public static void generate(){
         state.rules = rules();
-        state.map = new Map(StringMap.of("name", "病毒隔离空间", "author", "Project Farstar",
+        state.map = new Map(StringMap.of("name", "病毒隔离空间", "author", "Cryon'Sun",
                 "description", "Gamma to Transliminal combat / 伽马升级凌际弹幕反击地图"));
         state.map.width = width;
         state.map.height = height;

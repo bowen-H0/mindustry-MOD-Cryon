@@ -1,0 +1,11 @@
+{
+  "sources": {
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-dark-ice-rock3.png": "742ab07d883db134574b1f29e377b93aaf03a9d123f03fdb06c6f13c808cee90",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-depths/abyss-obsidian2.png": "be6dc76be668c4265fe31d24d87981d8b4b9055a0d79c919d068c2729e5e074a",
+    "/home/h/桌面/mindustry-MOD-Java/sprites/blocks/environment/cryon-rock-vent1.png": "839a1f238d20494e82e2aa99d3bd0af16cb99f50d58e5c2894c1503f076bae5b",
+    "/home/h/桌面/sprites/blocks/environment/magmarock1.png": "4b88bb11447935e2dcb44ff1b46c104fd71fc5866be049d4431d8d8602fcdec5"
+  },
+  "output": "assets/textures/cryon-abyss-panorama.png",
+  "sha256": "c060f636478d44676fc236e3d62415f85f5e7d130d08fd758d9b577eaeea4fe9",
+  "method": "One finite 2048x1024 panorama: local Cryon rock material, continuous hand-shaped canyon contours, a geothermal seam and existing vent silhouettes. No floor-grid tiling and no AI-generated images."
+}

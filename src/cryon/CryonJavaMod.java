@@ -94,6 +94,7 @@ public class CryonJavaMod extends Mod {
         DatabaseSections.install();
         cryon.Features.ExtinctionStrike.install();
         cryon.Features.ReinforcementArrival.install();
+        cryon.Features.ReinforcementCaps.install();
     }
 
     public static FluxBarrier fluxBarrier;
@@ -144,6 +145,7 @@ public class CryonJavaMod extends Mod {
     public static RBMKReactor.ReactorPart fuelRod;
     public static RBMKReactor.ReactorPart moderator;
     public static RBMKReactor.ReactorPart reflector;
+    public static RBMKReactor.ReactorPart neutronAbsorber;
     public static RBMKReactor.ReactorPart control;
     public static RBMKReactor.ReactorPart source;
     public static RBMKReactor.StirlingGenerator stirling;
@@ -198,6 +200,8 @@ public class CryonJavaMod extends Mod {
         cryon.Content.MissileTruckUnits.load();
         cryon.Content.ShadowMech.load();
         cryon.Content.MiniQuad.load();
+        cryon.Content.PayloadCargoContent.load();
+        cryon.Content.TokamakFusion.load();
         new TeamFlagProjector("team-flag-projector");
         new TeamFlagProjector("large-team-flag-projector", 4, 2.5f);
         new cryon.Type.PlanetProjector("planet-projector");
@@ -1889,6 +1893,14 @@ public class CryonJavaMod extends Mod {
             ));
         }};
 
+        neutronAbsorber = new RBMKReactor.ReactorPart("neutron-absorber", RBMKReactor.Kind.absorber){{
+            size = 1;
+            requirements(Category.power, with(
+                    CryonItems.cryoAlloy, 20,
+                    CryonItems.aluminum, 10
+            ));
+        }};
+
         control = new RBMKReactor.ReactorPart("control-rod", RBMKReactor.Kind.control){{
             requirements(Category.power, with(
                     CryonItems.nickel, 15,
@@ -1995,6 +2007,7 @@ public class CryonJavaMod extends Mod {
         ScriptRegistry.register(cryon.Script.CoreCommandScript.id, "script.core-command.name", cryon.Script.CoreCommandScript::new);
         ScriptRegistry.register(cryon.Script.CSCBCSScript.id, "script.cscbcs.name", cryon.Script.CSCBCSScript::new);
         ScriptRegistry.register(cryon.Script.StibnitePatrolScript.id, "script.stibnite-patrol.name", cryon.Script.StibnitePatrolScript::new);
+        ScriptRegistry.register(cryon.Script.OrbitalReinforcementStoryScript.id, "script.orbital-reinforcement-story.name", cryon.Script.OrbitalReinforcementStoryScript::new);
         ScriptRegistry.register(cryon.Script.EmergencyFleetScript.id, "script.emergency-fleet.name", cryon.Script.EmergencyFleetScript::new);
         ScriptRegistry.register(cryon.Script.AutoAcceleratorLaunchScript.id, "script.auto-accelerator-launch.name", cryon.Script.AutoAcceleratorLaunchScript::new);
         ScriptRegistry.register(cryon.Script.InitialOilIgnitionScript.id, "script.initial-oil-ignite.name", cryon.Script.InitialOilIgnitionScript::new);
@@ -2070,6 +2083,7 @@ public class CryonJavaMod extends Mod {
         cryon.UI.RadioDialogue.install();
         DesolatePlainScript.install();
         cryon.Script.EmergencyFleetScript.install();
+        cryon.Features.OrbitalReinforcementShield.install();
         cryon.Script.AutoAcceleratorLaunchScript.install();
         LoadTiming.measure("init / environment", CryonEnvironment::init);
         LoadTiming.measure("init / depths environment", cryon.Content.CryonDepthsEnvironment::init);
@@ -2437,7 +2451,6 @@ public class CryonJavaMod extends Mod {
         cryon.Content.MissileTruckUnits.configureProduction(t3universalAssembler, t4universalAssembler, t5universalAssembler);
         cryon.Content.OrbitalUnits.configureProduction();
         cryon.Content.ShadowMech.configureProduction();
-        cryon.Content.MiniQuad.configureProduction();
         // 添加生产计划
         if (peak != null) {
             t3universalAssembler.plans.add(new UniversalUnitAssembler.AssemblerUnitPlan() {{

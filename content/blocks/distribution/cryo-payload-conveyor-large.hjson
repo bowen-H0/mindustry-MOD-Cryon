@@ -1,6 +1,6 @@
-type: PayloadConveyor
+type: cryon.Type.LegacyPayloadConveyor
 name: "凝化大型载荷传送带"
-description: "传输载荷。"
+description: "已弃用。旧存档中的已有建筑仍可运输载荷，无法再新建。"
 size: 4
 health: 40
 category: units

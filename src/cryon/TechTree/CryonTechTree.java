@@ -133,6 +133,7 @@ public class CryonTechTree extends ModPlanetTechTree {
 
 
         addAuto(Kind.BLOCK, "cryo-constructor", "silicon-separator");
+        addAuto(Kind.BLOCK, "cryo-deconstructor", "cryo-constructor");
         addAuto(Kind.BLOCK, "cryo-container", "cryo-unloader");
 
         addAuto(Kind.BLOCK, "cryo-electric-heater", "magnesium-converter");
@@ -151,10 +152,7 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "cryo-liquid-tank", "cryo-liquid-container");
         addAuto(Kind.BLOCK, "cryo-message", "silicon-separator");
         addAuto(Kind.BLOCK, "cryo-processor", "cryo-message");
-        addAuto(Kind.BLOCK, "cryo-payload-conveyor", "vacuum-conduit");
         addAuto(Kind.BLOCK, "cryo-unloader", "vacuum-conduit");
-        addAuto(Kind.BLOCK, "nickel-conveyor", "cryo-unloader");
-        addAuto(Kind.BLOCK, "cryo-payload-conveyor-large", "cryo-payload-conveyor");
         addAuto(Kind.BLOCK, "cryo-mender", "hydrothermal-generator");
         addAuto(Kind.BLOCK, "cryo-repair-tower", "cryo-mender");
         addAuto(Kind.BLOCK, "overdrive-tower", "cryo-mender");
@@ -289,13 +287,13 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "small-landing-pad", "small-launch-pad");
         addAuto(Kind.BLOCK, "orbital-ejector", "small-launch-pad");
         addAuto(Kind.BLOCK, "orbital-receiver", "orbital-ejector");
+        addAuto(Kind.BLOCK, "cargo-payload-loader", "vacuum-conduit");
+        addAuto(Kind.BLOCK, "cargo-payload-unload-point", "cargo-payload-loader");
+        addAuto(Kind.BLOCK, "payload-node", "vacuum-conduit");
 
-        addAuto(Kind.BLOCK, "cryo-mass-driver", "vacuum-conduit");
 
 
 
-        addAuto(Kind.BLOCK, "titanium-cargo-loader", "vacuum-conduit");
-        addAuto(Kind.BLOCK, "titanium-cargo-unload-point", "titanium-cargo-loader");
 
 
         addAuto(Kind.BLOCK, "aluminum-pump", "cryo-conduit");
@@ -320,6 +318,14 @@ public class CryonTechTree extends ModPlanetTechTree {
 
         addAuto(Kind.BLOCK, "moderator-rod", "fuel-rod");
         addAuto(Kind.BLOCK, "neutron-reflector", "fuel-rod");
+        addAuto(Kind.BLOCK, "neutron-absorber", "control-rod");
+        addAuto(Kind.BLOCK, "vacuum-segment", "deuterium-reactor");
+        addAuto(Kind.BLOCK, "tf-vacuum-segment", "vacuum-segment");
+        addAuto(Kind.BLOCK, "pf-field-coil", "tf-vacuum-segment");
+        addAuto(Kind.BLOCK, "central-solenoid", "pf-field-coil");
+        addAuto(Kind.BLOCK, "vacuum-fuel-injector", "vacuum-segment");
+        addAuto(Kind.BLOCK, "radiofrequency-heater", "vacuum-fuel-injector");
+        addAuto(Kind.BLOCK, "divertor-segment", "vacuum-segment");
         addAuto(Kind.BLOCK, "control-rod", "fuel-rod");
 
         addAuto(Kind.BLOCK, "neutron-source", "control-rod");
@@ -366,8 +372,6 @@ public class CryonTechTree extends ModPlanetTechTree {
         add(Kind.UNIT, "yaoling", "fusang", r(CryonContent.item("surge-alloy"), 2500, CryonContent.item("neutronite"), 1200));
         add(Kind.UNIT, "zhulong", "yaoling", r(CryonContent.item("cryo-alloy"), 5000, CryonContent.item("nano-material"), 2500));
         add(Kind.UNIT, "comet", "unit-projector", r(CryonContent.item("magnesium"), 100, CryonContent.item("silicon"), 30));
-        add(Kind.UNIT, "mini-quad", "unit-projector", r(CryonContent.item("aluminum"), 500,
-                CryonContent.item("titanium"), 450, CryonContent.item("silicon"), 600, CryonContent.item("graphite"), 250));
         add(Kind.UNIT, "startrail", "unit-projector", r(CryonContent.item("magnesium"), 150, CryonContent.item("silicon"), 100, CryonContent.item("graphite"), 50));
         add(Kind.UNIT, "transit", "startrail", r(CryonContent.item("titanium"), 350, CryonContent.item("silicon"), 400, CryonContent.item("graphite"), 250));
         add(Kind.UNIT, "halo", "transit", r(CryonContent.item("farstar-alloy"), 600, CryonContent.item("silicon"), 1200, CryonContent.item("titanium"), 800));
@@ -510,7 +514,6 @@ public class CryonTechTree extends ModPlanetTechTree {
                 "isotope-separator", "quartz-reactor", "torrent",
                 "small-launch-pad", "small-landing-pad");
         sectorGate("cryon-sector-frost-outpost", "xihe");
-        sectorGate("cryon-sector-frost-outpost", "mini-quad");
         sectorGate("cryon-neutron-flux-zone", "fusang");
         sectorGate("exclusion-zone", "yaoling");
         sectorGate("magnificent-rift", "zhulong");
@@ -519,8 +522,7 @@ public class CryonTechTree extends ModPlanetTechTree {
                 "spark", "abyss", "farstar-forge", "nitrogen-separator");
 
         sectorGate("cryon-gravel-ice",
-                "mechanical-assembler", "titanium-cargo-loader",
-                "titanium-cargo-unload-point", "nickel-drill");
+                "mechanical-assembler", "cargo-payload-loader", "cargo-payload-unload-point", "nickel-drill");
 
         sectorGate("cryon-neutron-flux-zone",
                 "neutron-activator", "phase-constructor",
@@ -534,7 +536,7 @@ public class CryonTechTree extends ModPlanetTechTree {
                 "aurora");
 
         sectorGate("baryon-bastion",
-                "surge-alloy-forge","cryo-mass-driver");
+                "surge-alloy-forge");
         sectorGate("exclusion-zone",
                 "nano-material-weaver","quantum","surge-reactor","t4universal-assembler");
         sectorGate("silent-tundra",

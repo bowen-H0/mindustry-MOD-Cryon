@@ -55,9 +55,10 @@ public final class FluxBarrierEffects{
 
     public static void explode(Team team, float x, float y, Color color){
         Fx.dynamicSpikes.at(x, y, 24f, color);
-        // Four-tile burst; visual thermal arcs above never deal damage.
+        // A ruptured field releases stored energy into all nearby teams.
+        // Ambient thermal arcs above remain visual only.
         if(Vars.net.client()) return;
-        Damage.damage(team, x, y, 32f, 100f, true, true);
+        Damage.damage(null, x, y, 32f, 600f, true, true);
         for(int i = 0; i < 4; i++){
             Lightning.create(team, color, 20f, x, y, i * 90f + Mathf.range(15f), 6);
         }

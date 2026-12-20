@@ -1,16 +1,12 @@
 package cryon.Content;
 
-import cryon.Features.CryonContent;
 import mindustry.content.Fx;
-import mindustry.content.Items;
 import mindustry.content.UnitTypes;
 import mindustry.entities.bullet.BasicBulletType;
 import mindustry.entities.effect.ExplosionEffect;
 import mindustry.gen.PayloadUnit;
-import mindustry.type.ItemStack;
 import mindustry.type.UnitType;
 import mindustry.type.Weapon;
-import mindustry.world.blocks.units.UnitFactory;
 
 /** A small Quad-style bomber, fitted to the supplied 64px body rather than a scaled vanilla sprite. */
 public final class MiniQuad{
@@ -82,12 +78,4 @@ public final class MiniQuad{
         miniQuad.weapons.add(weapon);
     }
 
-    public static void configureProduction(){
-        UnitFactory factory = (UnitFactory)CryonContent.block("unit-projector");
-        if(factory.plans.contains(plan -> plan.unit == miniQuad)) return;
-        factory.plans.add(new UnitFactory.UnitPlan(miniQuad, 3600f, ItemStack.with(
-                CryonItems.aluminum, 70, CryonItems.magnesium, 40, Items.titanium, 50,
-                Items.silicon, 75, Items.graphite, 20)));
-        factory.initCapacities();
-    }
 }

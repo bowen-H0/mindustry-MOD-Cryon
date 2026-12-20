@@ -111,7 +111,8 @@ public final class OrbitalBlockade{
     public static boolean active(){
         if(Vars.state == null || !Vars.state.isCampaign() || Vars.state.isEditor()) return false;
         CSCBCSScript script = CSCBCSScript.current();
-        return script != null && script.blockadeActive();
+        var story = cryon.Script.OrbitalReinforcementStoryScript.current();
+        return script != null && script.blockadeActive() || story != null && story.locked();
     }
     public static boolean allowUpdate(Building build){ return !supported(build.block) || !active(); }
 }

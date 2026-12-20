@@ -1,0 +1,4 @@
+type: cryon.Type.CryonChasmFloor
+variants: 0
+supportsBeingOverlaid: false
+mapColor: "000000"

@@ -38,12 +38,15 @@ public final class ReinforcementArrival{
     private static void show(Unit unit){
         if(!headless) Fx.unitSpawn.at(unit.x, unit.y, unit.rotation, unit.team.color, unit);
     }
-    public static void broadcast(Unit unit){
-        if(net.client()) return;
+    public static void protectCold(Unit unit){
         if(!unit.type.immunities.contains(PlanetEnvironmentStatuses.coldStress)){
             unit.apply(PlanetEnvironmentStatuses.coldResistance, Float.MAX_VALUE);
             unit.unapply(PlanetEnvironmentStatuses.coldStress);
         }
+    }
+    public static void broadcast(Unit unit){
+        if(net.client()) return;
+        protectCold(unit);
         show(unit);
         if(net.server()) Call.clientPacketReliable(packet, Integer.toString(unit.id));
     }

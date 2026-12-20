@@ -53,7 +53,7 @@ public class SpaceJump{
     public static boolean excluded(UnitType type){
         String name = type.name.startsWith("cryon-") ? type.name.substring(6) : type.name;
         if(type.name.startsWith("cryon-") && (porphyraUnits.contains(name) || aravisAircraft.contains(name))) return true;
-        return name.equals("vain") || name.equals("roche") || name.equals("threshold")
+        return name.equals("mini-quad") || name.equals("vain") || name.equals("roche") || name.equals("threshold")
             || name.equals("hyperion") || name.equals("oblivion") || name.equals("eon");
     }
 

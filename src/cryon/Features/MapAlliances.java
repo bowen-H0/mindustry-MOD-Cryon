@@ -154,8 +154,9 @@ public final class MapAlliances{
 
     private static boolean friendlyDifferent(Team first, Team second){ return first != second && allied(first, second); }
     public static boolean mayTarget(Teamc target, Team observer){ return !friendlyDifferent(target.team(), observer); }
-    public static boolean mayDamageFrom(Teamc target, Team source){ return !friendlyDifferent(target.team(), source); }
-    public static boolean mayDamage(Teamc target){ return current == null || mayDamageFrom(target, current.actor); }
+    public static boolean mayDamageFrom(Teamc target, Team source){ return !OrbitalReinforcementShield.protects(target) && !friendlyDifferent(target.team(), source); }
+    public static boolean mayDamage(Teamc target){ return !OrbitalReinforcementShield.protects(target) && (current == null || mayDamageFrom(target, current.actor)); }
+    public static boolean mayDestroy(Teamc target){ return !OrbitalReinforcementShield.protects(target); }
     public static boolean maySetPosition(Teamc actor, float x, float y){
         return !(actor instanceof Unit) || cryon.Type.RealityAnchoringMatrix.allowRelocation((Unit)actor, x, y, false);
     }

@@ -1,12 +1,8 @@
 
 ![Logo](./assets/sprites-override/ui/logo.png)
 
-# Cryon'Sun
-
-Cryon'Sun is a Java content expansion mod for [Mindustry](https://github.com/Anuken/Mindustry), featuring new planets, campaigns, units, blocks, and technologies.
-
-The project is currently under active development. Some features are still being refined and may change in future updates.
-
+# PF
+Development of this mod has ceased.
 ![p](./screenshot/1.png)
 ![p](./screenshot/2.png)
 ![p](./screenshot/3.png)
@@ -14,13 +10,13 @@ The project is currently under active development. Some features are still being
 
 ## Planets
 
-Cryon'Sun focuses on expanding Mindustry's planetary campaigns, with three distinct planets planned, each offering its own environment, challenges, and gameplay experience.
+PF focuses on expanding Mindustry's planetary campaigns, with three distinct planets planned, each offering its own environment, challenges, and gameplay experience.
 
 ### Cryon
 
 Cryon is currently playable, with further improvements and refinements underway.
 
-As the starting planet of Cryon'Sun, Cryon offers a substantial amount of content for players to explore and experience.
+As the starting planet of PF, Cryon offers a substantial amount of content for players to explore and experience.
 
 ![Cryon](./screenshot/cryon.png)
 
@@ -32,7 +28,7 @@ Aravis is currently under development and is not yet available for gameplay.
 
 ### Porphyra
 
-Porphyra is the final planned planet of Cryon'Sun. Development has not yet been completed.
+Porphyra is the final planned planet of PF. Development has not yet been completed.
 
 ![Porphyra](./screenshot/porphyra.png)
 

@@ -22,17 +22,18 @@ import mindustry.world.Tile;
 
 import static mindustry.Vars.*;
 
-/** The sector's persistent director; inherits nuclear strike networking and serialization. */
+/** Final-sector director. Keeps the old nuclear save layout for compatibility only. */
 public final class DesolatePlainScript extends NuclearCleansingScript{
     public static final String id = "desolate_plain", mapTag = "cryon-desolate-director";
     private static final String finalWaveTag = "cryon-desolate-final-wave";
+    private static final String rosterTag = "cryon-desolate-fleet-roster-2";
     private static final String packet = "cryon-desolate-fleet";
     public static final int waiting = 0, intro = 1, battle = 2, complete = 3;
     public static final float fleetArrival = 15f;
     public static final float returnStart = 300f, introDuration = 360f;
     public static final double fleetFlag = 840100d;
-    private static final float[] lateral = {-390f, -130f, 130f, 390f, -550f, 550f, -220f, 220f};
-    private static final float[] forward = {-230f, -230f, -230f, -230f, 50f, 50f, 330f, 330f};
+    public static final int escortsPerType = 4, fleetSize = 1 + 5 * escortsPerType;
+    private static final String[] escorts = {"hydra", "eternal", "syrinx", "lagrange", "veritas"};
     private static DesolatePlainScript active;
     private static boolean installed;
     public int phase, spawnedMask;
@@ -72,10 +73,7 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
 
     @Override protected void init(){
         active = this;
-        intervalSeconds = 60f;
-        missilesPerSalvo = 3;
-        power = 3f;
-        friendlyFire = false;
+        stopNuclearStrikes();
         prepareRules();
         battlefield = new DesolateBattlefield(this);
     }
@@ -104,6 +102,7 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
         state.rules.spawns.removeAll(g -> fleetType(g.type));
         for(int i = 0; i < state.rules.spawns.size; i++){
             SpawnGroup group = state.rules.spawns.get(i).copy();
+            if(group.items != null && group.items.item == cryon.Content.CryonItems.nuclearExplosive) group.items = null;
             group.end = Math.min(group.end, finalWave() - 2);
             state.rules.spawns.set(i, group);
         }
@@ -128,28 +127,52 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
         if(play) RadioDialogue.broadcastKey(mindustry.game.Team.crux, "Crux", "cryon.desolate.radio." + cue);
     }
 
+    private void stopNuclearStrikes(){
+        running = false;
+        cleansingStarted = false;
+        timer = 0f;
+        for(NukeStrikeScript strike : strikes){
+            strike.phase = NukeStrikeScript.DONE;
+            strike.hudEpoch++;
+            strike.removed();
+        }
+        strikes.clear();
+    }
+
+    @Override public int launchSalvo(){ return 0; }
+
+    public static UnitType fleetType(int slot){
+        return content.unit("cryon-" + (slot == 0 ? "eon" : escorts[(slot - 1) % escorts.length]));
+    }
+
+    private void migrateFleet(){
+        if(state.rules.tags.getBool(rosterTag)) return;
+        state.rules.tags.put(rosterTag, "true");
+        if(phase != intro && phase != battle) return;
+        // Old saves had four Roches, two Thresholds and two Eons in slots 0..7.
+        for(Unit unit : Groups.unit.copy()){
+            if(unit.team == state.rules.waveTeam && unit.flag >= fleetFlag && unit.flag < fleetFlag + fleetSize) unit.remove();
+        }
+        spawnedMask = 0;
+        elapsed = 0f;
+        phase = intro;
+        clampCenter();
+        syncIntro();
+    }
+
     @Override public void update(){
         active = this;
+        stopNuclearStrikes();
         if(state.isEditor() || state.gameOver) return;
         if(net.client()){
-            super.update();
             if(phase == intro && !state.isPaused()) elapsed = Math.min(introDuration, elapsed + delta());
             if(phase == intro) poseFleet();
             return;
         }
+        migrateFleet();
         // Tags survive saves without changing the processor's binary save format.
-        dialogueOnce("opening", phase == waiting && !cleansingStarted && state.wave <= 2);
+        dialogueOnce("opening", phase == waiting && state.wave <= 2);
         battlefield.update();
-        // state.wave is the NEXT wave; wave 21 means wave 20 has been dispatched.
-        if(!cleansingStarted && (state.wave > 21
-            || state.wave == 21 && !enemiesRemain() && !spawner.isSpawning())){
-            cleansingStarted = true;
-            running = true;
-            timer = 0f;
-            dialogueOnce("cleansing", true);
-            if(net.server()) Call.announce(Core.bundle.get("cryon.desolate.cleansing"));
-            else if(!headless && ui != null) ui.announce(Core.bundle.get("cryon.desolate.cleansing"), 5f);
-        }
         // state.wave == finalWave() means the preceding (normally 99th) wave just began.
         if(phase == waiting && state.wave >= finalWave()) dialogueOnce("fleet", true);
         if(phase == waiting && state.wave >= finalWave()){
@@ -159,7 +182,7 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
         }
         if(phase == intro){
             elapsed += delta();
-            for(int slot = 0; slot < 8; slot++){
+            for(int slot = 0; slot < fleetSize; slot++){
                 if(elapsed >= fleetArrival && (spawnedMask & (1 << slot)) == 0) spawnSlot(slot);
                 Unit unit = fleetUnit(slot);
                 if(unit != null){
@@ -174,7 +197,7 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
             }
             if(elapsed >= introDuration){
                 phase = battle;
-                for(int i = 0; i < 8; i++){
+                for(int i = 0; i < fleetSize; i++){
                     Unit unit = fleetUnit(i);
                     if(unit == null) continue;
                     unit.unapply(StatusEffects.unmoving);
@@ -191,34 +214,36 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
             if(state.isCampaign()) Call.sectorCapture();
             syncIntro();
         }
-        // Pause future salvos during the cinematic; committed missiles still resolve normally.
-        boolean resume = running;
-        if(phase == intro) running = false;
-        super.update();
-        running = resume;
     }
 
     private void startIntro(){
-        UnitType[] types = {content.unit("cryon-roche"), content.unit("cryon-threshold"), content.unit("cryon-eon")};
-        for(UnitType type : types) if(type == null) throw new IllegalStateException("Missing desolate fleet unit");
+        for(int slot = 0; slot < fleetSize; slot++){
+            if(fleetType(slot) == null) throw new IllegalStateException("Missing desolate fleet unit in slot " + slot);
+        }
         Tile spawn = spawner.getFirstSpawn();
         centerX = spawn == null ? world.unitWidth() / 2f : spawn.worldx();
         centerY = spawn == null ? world.unitHeight() - 500f : spawn.worldy();
         Building core = state.rules.defaultTeam.core();
         heading = core == null ? 270f : Angles.angle(centerX, centerY, core.x, core.y);
         // Keep the complete formation, including large hulls, inside the map.
-        float marginX = Math.min(720f, world.unitWidth() * 0.45f);
-        float marginY = Math.min(720f, world.unitHeight() * 0.45f);
-        centerX = Mathf.clamp(centerX, marginX, world.unitWidth() - marginX);
-        centerY = Mathf.clamp(centerY, marginY, world.unitHeight() - marginY);
+        clampCenter();
         phase = intro;
         elapsed = 0f;
         syncIntro();
     }
 
+    private void clampCenter(){
+        float marginX = Math.min(960f, world.unitWidth() * 0.45f);
+        float marginY = Math.min(960f, world.unitHeight() * 0.45f);
+        centerX = Mathf.clamp(centerX, marginX, world.unitWidth() - marginX);
+        centerY = Mathf.clamp(centerY, marginY, world.unitHeight() - marginY);
+    }
+
     public Vec2 formation(int slot){
-        float scale = Math.min(1f, Math.min(world.unitWidth(), world.unitHeight()) / 1600f);
-        return new Vec2().trns(heading, forward[slot] * scale, lateral[slot] * scale).add(centerX, centerY);
+        float scale = Math.min(1f, Math.min(world.unitWidth(), world.unitHeight()) / 2000f);
+        float forward = slot == 0 ? 330f : 60f - (slot - 1) / escorts.length * 200f;
+        float lateral = slot == 0 ? 0f : ((slot - 1) % escorts.length - 2) * 220f;
+        return new Vec2().trns(heading, forward * scale, lateral * scale).add(centerX, centerY);
     }
 
     public float entryProgress(){
@@ -226,11 +251,11 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
     }
 
     public float entryOffset(){
-        float scale = Math.min(1f, Math.min(world.unitWidth(), world.unitHeight()) / 1600f);
+        float scale = Math.min(1f, Math.min(world.unitWidth(), world.unitHeight()) / 2000f);
         float distance = 480f * scale;
         float dx = -Mathf.cosDeg(heading), dy = -Mathf.sinDeg(heading);
         float margin = Math.min(120f, Math.min(world.unitWidth(), world.unitHeight()) * 0.08f);
-        for(int i = 0; i < 8; i++){
+        for(int i = 0; i < fleetSize; i++){
             Vec2 position = formation(i);
             if(dx > 0.001f) distance = Math.min(distance, (world.unitWidth() - margin - position.x) / dx);
             if(dx < -0.001f) distance = Math.min(distance, (margin - position.x) / dx);
@@ -246,7 +271,7 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
     }
 
     private void poseFleet(){
-        for(int i = 0; i < 8; i++){
+        for(int i = 0; i < fleetSize; i++){
             Unit unit = fleetUnit(i);
             if(unit == null) continue;
             unit.set(entryPosition(i));
@@ -258,7 +283,7 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
     public static boolean entering(Unit unit){
         DesolatePlainScript script = current();
         return script != null && script.phase == intro && unit.team == state.rules.waveTeam
-            && unit.flag >= fleetFlag && unit.flag < fleetFlag + 8d;
+            && unit.flag >= fleetFlag && unit.flag < fleetFlag + fleetSize;
     }
 
     public Unit fleetUnit(int slot){
@@ -267,13 +292,13 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
 
     private void spawnSlot(int slot){
         if(fleetUnit(slot) == null){
-            UnitType type = content.unit(slot < 4 ? "cryon-roche" : slot < 6 ? "cryon-threshold" : "cryon-eon");
+            UnitType type = fleetType(slot);
             Vec2 pos = entryPosition(slot);
             Unit unit = type.create(state.rules.waveTeam);
             unit.set(pos);
             unit.rotation = heading;
             unit.flag = fleetFlag + slot;
-            unit.apply(StatusEffects.boss, Float.MAX_VALUE);
+            if(slot == 0) unit.apply(StatusEffects.boss, Float.MAX_VALUE);
             unit.apply(StatusEffects.unmoving, 2f);
             unit.apply(StatusEffects.disarmed, 2f);
             unit.apply(StatusEffects.invincible, 2f);
@@ -290,7 +315,7 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
         }
     }
 
-    @Override public void configure(String data){} // The sector owns the nuclear schedule.
+    @Override public void configure(String data){} // The sector has no player-configurable nuclear schedule.
     @Override public void buildUI(Table table){
         table.row();
         table.add(Core.bundle.get("cryon.desolate.processor-help")).wrap().width(300f);
@@ -308,6 +333,7 @@ public final class DesolatePlainScript extends NuclearCleansingScript{
         super.read(read);
         phase = read.i(); spawnedMask = read.i(); elapsed = read.f();
         centerX = read.f(); centerY = read.f(); heading = read.f(); cleansingStarted = read.bool();
+        stopNuclearStrikes();
         prepareRules();
     }
 }

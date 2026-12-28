@@ -1,0 +1,16 @@
+type: PayloadLoader
+name: "凝化载荷装载器"
+description: "将物品、液体或电力装入不超过3×3的建筑载荷，装满后沿箭头方向输出。给电池载荷充电时会额外耗电。"
+size: 3
+category: units
+regionSuffix: "-dark"
+maxBlockSize: 3
+fogRadius: 5
+consumes: {
+  power: 2
+}
+requirements: [
+  graphite/80
+  silicon/160
+  aluminum/90
+]

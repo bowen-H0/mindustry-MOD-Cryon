@@ -85,51 +85,22 @@ public final class DesolateBattlefieldCheck{
             && cargo.charge == 0f && cargo.radioactivity == 0f, "nuclear cargo must have only 200% explosiveness");
 
         for(int i = 0; i < 150; i++) spawn("flare", Team.crux, 1200 + i % 10, 1200 + i / 10);
-        Unit protectedBoss = spawn("flare", Team.crux, 1400, 1400); protectedBoss.flag = 840100d;
         tickDirector();
-        int armed = Groups.unit.count(u -> u.flag == 844002d);
-        int checked = Groups.unit.count(u -> u.flag == 844001d);
-        check(armed > 0 && armed <= 16 && checked > 0, "nuclear probability/cap failed");
-        check(protectedBoss.stack.item != cargo && protectedBoss.flag == 840100d, "fleet boss converted into a bomber");
-        for(Unit unit : Groups.unit) if(unit.flag == 844002d){
-            check(unit.stack.item == cargo && unit.stack.amount > 0 && bomberType.isInstance(unit.controller()), "carrier lacks cargo or kamikaze controller");
-        }
         for(int i = 0; i < 120; i++) tickDirector();
-        check(Groups.unit.count(u -> u.flag == 844002d) == armed, "checked aircraft rerolled nuclear chance");
-        Fi nuclearSave = data.child("nuclear-air.msav");
+        check(!Groups.unit.contains(u -> u.flag == 844002d || u.flag == 844001d
+            || bomberType.isInstance(u.controller()) || u.stack.item == cargo && u.stack.amount > 0),
+            "ordinary aircraft still become nuclear kamikazes");
+        // Load an old, armed aircraft and restore its normal unit AI without an explosion.
+        Unit legacy = spawn("flare", Team.crux, 26 * 8f, 20 * 8f);
+        legacy.stack.set(cargo, 1); legacy.flag = 844002d;
+        legacy.controller((mindustry.entities.units.AIController)bomberType.getConstructor().newInstance());
+        int legacyId = legacy.id;
+        Fi nuclearSave = data.child("old-nuclear-air.msav");
         SaveIO.write(nuclearSave); SaveIO.load(nuclearSave); locate(); tickDirector();
-        check(Groups.unit.count(u -> u.flag == 844002d) == armed && Groups.unit.count(u -> u.flag == 844001d) == checked,
-            "save/load rerolled aircraft conversion");
-        for(Unit unit : Groups.unit) if(unit.flag == 844002d)
-            check(unit.stack.item == cargo && bomberType.isInstance(unit.controller()), "saved bomber did not resume its cargo and AI");
-        clearUnits();
-
-        Unit bomber = spawn("flare", Team.crux, 26 * 8f, 20 * 8f);
-        Unit nearbyFighter = spawn("flare", Team.sharded, bomber.x + 2, bomber.y + 2);
-        fieldType.getMethod("armBomber", Unit.class).invoke(field, bomber);
-        Object ai = bomber.controller();
-        Building target = (Building)bomberType.getMethod("chooseBuilding").invoke(ai);
-        check(target != null && target.team == Team.sharded, "kamikaze failed to prioritize a building over the fighter");
-        Building friendly = Vars.world.build(32, 20); float friendlyHealth = friendly.health;
-        Building victim = target;
-        bomber.controller().updateUnit();
-        check(!bomber.dead && bomber.stack.amount > 0, "kamikaze detonated before reaching a building");
-        bomber.set(target.x, target.y);
-        bomber.controller().updateUnit();
-        check(bomber.dead && bomber.stack.item == cargo && bomber.stack.amount > 0,
-            "impact did not preserve cargo for the native crash explosion: dead="
-            + bomber.dead + " cargo=" + bomber.stack.amount + " health=" + bomber.health + " target=" + target.block.name + " distance=" + bomber.dst(target));
-        check(victim.isValid() && victim.health == victim.maxHealth, "impact applied custom explosion damage before native destruction");
-        // Exercise the engine's crash destruction, including its scheduled explosion waves.
-        bomber.destroy();
-        for(int i = 0; i < 90; i++){ Time.delta = 1f; Time.update(); }
-        check(!bomber.isAdded(), "native crash did not remove aircraft");
-        check(!victim.isValid() || victim.health < victim.maxHealth, "native cargo explosion failed to damage enemy buildings");
-        check(friendly.health == friendlyHealth, "nuclear impact damaged its own side");
-        float healthAfterCrash = victim.health;
-        bomber.destroy();
-        for(int i = 0; i < 90; i++){ Time.delta = 1f; Time.update(); }
-        check(victim.health == healthAfterCrash, "native cargo exploded twice");
+        legacy = Groups.unit.getByID(legacyId);
+        check(legacy != null && !legacy.dead && legacy.stack.amount == 0 && legacy.flag == 0d
+            && !bomberType.isInstance(legacy.controller()), "legacy kamikaze was not disarmed safely");
+        check(Vars.world.build(26, 20).health == Vars.world.build(26, 20).maxHealth, "disarming triggered an explosion");
         clearUnits();
 
         for(int i = 0; i < 8; i++) spawn("dagger", Team.crux, 1050 + i * 3, 1050);
@@ -217,6 +188,6 @@ public final class DesolateBattlefieldCheck{
         check(Groups.unit.find(u -> role(u, 842000d, 6)).controller().getClass().getSimpleName().equals("StationAssistAI")
             && Groups.unit.find(u -> role(u, 843000d, 6)).controller().getClass().getSimpleName().equals("RepairEscortAI"),
             "new combat wave did not restore assistance and repair roles");
-        System.out.println("DESOLATE_BATTLEFIELD_CHECK_PASS: 200% explosive-only cargo, native crash explosion, probability/impact, building targeting, one detonation, friendly safety, coreless native blueprint construction, Starlight assistance, save recovery, Exotic repair beams, reinforcement caps, support-only charge, dead combat exclusion, saved charge recovery, new-wave role restoration");
+        System.out.println("DESOLATE_BATTLEFIELD_CHECK_PASS: no kamikaze conversion, legacy nuclear cargo/AI cleanup, no disarm explosion, coreless native blueprint construction, Starlight assistance, save recovery, Exotic repair beams, reinforcement caps, support-only charge, dead combat exclusion, saved charge recovery, new-wave role restoration");
     }
 }

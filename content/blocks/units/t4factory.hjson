@@ -1,0 +1,28 @@
+type: Reconstructor
+name: "四级重构厂"
+description: "消耗材料、电力和氮气，将三级单位重构为四级单位。"
+size: 5
+health: 2200
+hasPower: true
+hasItems: true
+hasLiquids: true
+liquidCapacity: 80
+constructTime: 4000
+consumes: {
+  power: 24
+  items: [surge-alloy/60, silicon/200, neutronite/20]
+  liquid: {
+    liquid: nitrogen
+    amount: 0.33333334
+  }
+}
+requirements: [farstar-alloy/1500, phase-fabric/300, graphite/150, silicon/1200]
+category: units
+upgrades: [
+  [umbra, sagitta]
+  [peak, blaze]
+  [murex, charonia]
+  [exotic, libration]
+  [propugno, ratio]
+  [pammelas, schmidti]
+]

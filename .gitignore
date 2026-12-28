@@ -162,6 +162,9 @@ android/libs/
 # Local agent instructions
 /AGENTS.md
 
+# Local shell scripts
+*.sh
+
 # Keep Markdown documentation local, except README files.
 *.[mM][dD]
 *.[mM][aA][rR][kK][dD][oO][wW][nN]

@@ -1,5 +1,8 @@
-type: UnitAssembler
+type: cryon.Type.LegacyUnitAssembler
 name: "机械装配厂"
+description: "已弃用。旧存档中的已有建筑仍可运转，无法再新建。请使用二级重构厂将哨卫升级为守备。"
+buildVisibility: hidden
+placeablePlayer: false
 size: 5
 requirements: [
   farstar-alloy/500

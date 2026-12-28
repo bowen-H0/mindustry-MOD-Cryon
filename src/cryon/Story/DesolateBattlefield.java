@@ -11,7 +11,6 @@ import cryon.Type.NuclearKamikazeAI;
 import cryon.Features.MapAlliances;
 import mindustry.ai.types.BuilderAI;
 import mindustry.content.Blocks;
-import mindustry.content.StatusEffects;
 import mindustry.entities.units.AIController;
 import mindustry.entities.units.BuildPlan;
 import mindustry.game.Schematic;
@@ -27,7 +26,7 @@ public final class DesolateBattlefield{
     public static final double builderFlag = 841000d, assistantFlag = 842000d, repairFlag = 843000d;
     public static final double checkedFlag = 844001d, armedFlag = 844002d;
     public static final int maxBuilders = 3, maxAssistants = 6, maxRepairers = 6;
-    public static final int maxBombers = 16, maxStations = 18;
+    public static final int maxStations = 18;
     private static final String jobPrefix = "cryon-desolate-job-", timerKey = "cryon-desolate-support-time";
     private static final String waveKey = "cryon-desolate-support-wave", countKey = "cryon-desolate-station-count";
     private static final String deployedKey = "cryon-desolate-support-deployed";
@@ -45,6 +44,13 @@ public final class DesolateBattlefield{
 
     public void update(){
         if(net.client() || state.isEditor() || state.gameOver || director.phase == DesolatePlainScript.complete) return;
+        // Disarm old saves immediately, before their next native unit/AI update.
+        for(Unit unit : Groups.unit){
+            if(unit.dead || unit.team != state.rules.waveTeam) continue;
+            if(unit.stack.item == CryonItems.nuclearExplosive) unit.clearItem();
+            if(unit.flag == armedFlag || unit.flag == checkedFlag) unit.flag = 0d;
+            if(unit.controller() instanceof NuclearKamikazeAI) unit.resetController();
+        }
         if(director.phase == DesolatePlainScript.intro) return;
         centerAge += director.build.delta();
         scanTime += director.build.delta();
@@ -53,7 +59,6 @@ public final class DesolateBattlefield{
         scanTime = 0f;
         firstScan = false;
         boolean supportOnly = !hasCombatUnits();
-        int bombers = Groups.unit.count(u -> !u.dead && u.team == state.rules.waveTeam && u.flag == armedFlag);
         for(Unit unit : Groups.unit){
             if(unit.dead || unit.team != state.rules.waveTeam) continue;
             if(support(unit)) unit.updateBuilding = !supportOnly;
@@ -68,14 +73,6 @@ public final class DesolateBattlefield{
                 if(!(unit.controller() instanceof StationAssistAI)) unit.controller(new StationAssistAI());
             }else if(role(unit, repairFlag, maxRepairers)){
                 if(!(unit.controller() instanceof RepairEscortAI)) unit.controller(new RepairEscortAI(this));
-            }else if(unit.stack.item == CryonItems.nuclearExplosive && unit.stack.amount > 0){
-                if(!(unit.controller() instanceof NuclearKamikazeAI)) unit.controller(new NuclearKamikazeAI());
-            }else if(eligibleBomber(unit)){
-                unit.flag = checkedFlag;
-                if(bombers < maxBombers && Mathf.randomSeed((long)unit.id * 11731L + state.wave * 31L) < nuclearChance(state.wave)){
-                    armBomber(unit);
-                    bombers++;
-                }
             }
         }
         float timer = state.rules.tags.getFloat(timerKey, 0f) + elapsed;
@@ -88,23 +85,10 @@ public final class DesolateBattlefield{
         }
     }
 
-    public static float nuclearChance(int wave){ return 0.15f + Math.min(0.2f, wave * 0.002f); }
     private static boolean role(Unit unit, double flag, int count){ return unit.flag >= flag && unit.flag < flag + count; }
     public static boolean support(Unit unit){
         return role(unit, builderFlag, maxBuilders) || role(unit, assistantFlag, maxAssistants) || role(unit, repairFlag, maxRepairers);
     }
-    private boolean eligibleBomber(Unit unit){
-        return unit.flag == 0d && unit.isFlying() && !unit.isMissile() && unit.itemCapacity() > 0
-            && !unit.isPlayer() && !unit.hasEffect(StatusEffects.boss)
-            && !unit.type.name.equals("cryon-libration") && !unit.type.name.equals("cryon-nadir") && !unit.type.name.equals("cryon-exotic");
-    }
-    public void armBomber(Unit unit){
-        if(net.client() || unit.team != state.rules.waveTeam || unit.itemCapacity() <= 0) return;
-        unit.stack.set(CryonItems.nuclearExplosive, Math.min(unit.itemCapacity(), Mathf.clamp(1 + (int)(unit.hitSize / 12f), 1, 6)));
-        unit.flag = armedFlag;
-        unit.controller(new NuclearKamikazeAI());
-    }
-
     private boolean hasCombatUnits(){
         return Groups.unit.contains(u -> u.team == state.rules.waveTeam && !u.dead && u.health > 0f && !support(u));
     }

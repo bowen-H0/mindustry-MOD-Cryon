@@ -1,0 +1,28 @@
+type: Reconstructor
+name: "五级重构厂"
+description: "消耗材料、电力和冷却液，将四级单位重构为五级单位。"
+size: 6
+health: 3600
+hasPower: true
+hasItems: true
+hasLiquids: true
+liquidCapacity: 120
+constructTime: 6000
+consumes: {
+  power: 40
+  items: [cryo-alloy/60, phase-fabric/100, nano-material/80, graphite/200]
+  liquid: {
+    liquid: cryofluid
+    amount: 0.5
+  }
+}
+requirements: [cryo-alloy/3000, phase-fabric/600, nano-material/400, graphite/2000]
+category: units
+upgrades: [
+  [sagitta, hydra]
+  [blaze, eternal]
+  [charonia, syrinx]
+  [libration, lagrange]
+  [ratio, veritas]
+  [schmidti, sloani]
+]

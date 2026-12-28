@@ -104,7 +104,7 @@ public final class CryonCampaignLayers{
         TechNode production = CryonContent.block("unit-projector").techNode;
         UnitType[] ships = {SubmarineContent.minimus, SubmarineContent.danae, SubmarineContent.pammelas,
                 SubmarineContent.schmidti, SubmarineContent.sloani};
-        String[] upgrades = {"unit-projector", "t2factory", "t3universal-assembler", "t4universal-assembler", "t5universal-assembler"};
+        String[] upgrades = {"unit-projector", "t2factory", "t3factory", "t4factory", "t5factory"};
         TechNode previous = production;
         for(int i = 0; i < ships.length; i++){
             TechNode node = new TechNode(previous, ships[i], ItemStack.with(CryonItems.aluminum, 100 * (i + 1),

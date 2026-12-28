@@ -50,15 +50,7 @@ public class TransonicCheck{
         Vars.world.loadGenerator(100,100,tiles->{for(int x=0;x<100;x++)for(int y=0;y<100;y++)tiles.set(x,y,new Tile(x,y,Blocks.stone,Blocks.air,Blocks.air));});
         Vars.state.set(mindustry.core.GameState.State.playing);Time.setDeltaProvider(()->1f);Time.delta=1;
         var factory=(mindustry.world.blocks.units.Reconstructor)Vars.content.block("cryon-t2factory");
-        check(factory.upgrades.contains(pair->pair[0]==t1&&pair[1]==t2),"missing native upgrade recipe");
-        Vars.world.tile(12,12).setBlock(factory,Team.sharded);
-        var build=(mindustry.world.blocks.units.Reconstructor.ReconstructorBuild)Vars.world.build(12,12);
-        build.payload=new mindustry.world.blocks.payloads.UnitPayload(t1.create(Team.sharded));build.power.status=1;
-        var items=(mindustry.world.consumers.ConsumeItems)factory.findConsumer(c->c instanceof mindustry.world.consumers.ConsumeItems);
-        for(var cost:items.items)build.items.add(cost.item,cost.amount);
-        for(int i=0;i<factory.constructTime+1;i++){build.updateConsumption();build.updateTile();}
-        check(build.payload!=null&&build.payload.unit.type==t2,"native T1 to T2 reconstruction failed");
-        for(var cost:items.items)check(build.items.get(cost.item)==0,"T2 upgrade did not consume materials");
+        check(!factory.upgrades.contains(pair->pair[0]==t1),"Shadow mech leaked into active reconstruction");
         Unit owner=t2.spawn(Team.sharded,300,300);owner.rotation=0;
         Unit victim=UnitTypes.dagger.spawn(Team.crux,340,300);victim.health=victim.maxHealth=2000;index();
         Weapon weapon=t2.weapons.first();weapon.bullet.create(owner,owner.team,300,300,0);

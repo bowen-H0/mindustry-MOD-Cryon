@@ -124,6 +124,7 @@ public class UniversalUnitAssembler extends mindustry.world.blocks.payloads.Payl
 
     @Override
     public boolean canPlaceOn(Tile tile, Team team, int rotation) {
+        if(!placeablePlayer) return false;
         Rect rect = getRect(
                 Tmp.r1,
                 tile.worldx() + offset,

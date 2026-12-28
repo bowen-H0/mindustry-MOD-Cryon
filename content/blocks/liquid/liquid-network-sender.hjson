@@ -1,0 +1,9 @@
+type: cryon.Type.LiquidNetworkSender
+name: "流体发送网络"
+description: "接收任意类型的流体或气体，并发送到同一星球上选择的己方区块。无需电力或发射燃料。点击选择目标区块；未连接时缓存输入。每种流体可缓存1000单位，总发送速度600单位/秒。运输只在所在区块运行时进行。"
+category: liquid
+requirements: [
+  nickel/120
+  silicon/80
+  titanium/100
+]

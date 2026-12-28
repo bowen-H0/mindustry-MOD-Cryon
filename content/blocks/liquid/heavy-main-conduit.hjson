@@ -1,0 +1,13 @@
+type: cryon.Type.HeavyMainConduit
+name: "重型主管"
+description: "更大的流体管道，占地2×2。"
+size: 2
+health: 20
+liquidCapacity: 20
+liquidPressure: 1
+category: liquid
+requirements: [
+  nickel/4
+]
+bridgeReplacement: cryo-liquid-bridge
+junctionReplacement: cryo-liquid-junction

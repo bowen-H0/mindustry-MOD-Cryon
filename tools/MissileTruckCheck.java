@@ -49,8 +49,8 @@ public class MissileTruckCheck{
             check(line[i].weapons.size==1,"unexpected duplicate launcher");
         }
         UnitFactory first=(UnitFactory)Vars.content.block("cryon-unit-projector");
-        check(first.plans.contains(p->p.unit==line[0]),"T1 missing factory plan");
-        check(((Reconstructor)Vars.content.block("cryon-t2factory")).upgrades.contains(pair->pair[0]==line[0]&&pair[1]==line[1]),"T2 missing upgrade");
+        check(!first.plans.contains(p->p.unit==line[0]),"Missile carrier leaked into the six-line projector");
+        check(!((Reconstructor)Vars.content.block("cryon-t2factory")).upgrades.contains(pair->pair[0]==line[0]),"Missile carrier leaked into active reconstruction");
         for(int i=0;i<3;i++){
             arc.struct.Seq<?> plans=(arc.struct.Seq<?>)assembler.getField("plans").get(factories[i]);boolean found=false;
             for(Object plan:plans)if(field(plan,"unit")==line[i+2]){
@@ -60,15 +60,6 @@ public class MissileTruckCheck{
             check(found,"missing assembler tier "+i);
         }
         Vars.logic=new Logic();Vars.logic.reset();world();
-        // Real native factory completion must consume the new plan's items and create its payload.
-        Vars.world.tile(15,15).setBlock(first,Team.sharded);
-        UnitFactory.UnitFactoryBuild producer=(UnitFactory.UnitFactoryBuild)Vars.world.build(15,15);
-        producer.currentPlan=first.plans.indexOf(p->p.unit==line[0]);
-        UnitFactory.UnitPlan production=first.plans.get(producer.currentPlan);
-        for(ItemStack stack:production.requirements)producer.items.add(stack.item,stack.amount);
-        producer.progress=production.time;producer.updateTile();
-        check(producer.payload!=null&&producer.payload.unit.type==line[0]&&producer.items.total()==0,"T1 factory failed real production/consumption");
-        producer.tile.remove();
         owner=line[4].spawn(Team.sharded,180,300);
         // A high-health enemy and an ally occupy the same impact zone.
         Unit enemy=UnitTypes.reign.spawn(Team.crux,500,300),ally=UnitTypes.reign.spawn(Team.green,500,300);

@@ -81,16 +81,7 @@ public class TransitCheck{
         });
         Vars.state.set(mindustry.core.GameState.State.playing); Time.setDeltaProvider(() -> 1f);
         Reconstructor factory = (Reconstructor)Vars.content.block("cryon-t2factory");
-        check(factory.upgrades.contains(pair -> pair[0] == startrail && pair[1] == transit), "missing T2 upgrade recipe");
-        Vars.world.tile(20, 20).setBlock(factory, Team.sharded);
-        var build = (Reconstructor.ReconstructorBuild)Vars.world.build(20, 20);
-        build.payload = new UnitPayload(startrail.create(Team.sharded)); build.progress = factory.constructTime;
-        build.efficiency = 1f; build.power.status = 1f;
-        for(var consume : factory.consumers) if(consume instanceof mindustry.world.consumers.ConsumeItems items)
-            for(ItemStack cost : items.items) build.items.add(cost.item, cost.amount);
-        build.updateTile();
-        check(build.payload != null && build.payload.unit.type == transit, "native reconstruction did not produce Transit");
-        build.tile.remove();
+        check(!factory.upgrades.contains(pair -> pair[0] == startrail), "Orbital unit leaked into active reconstruction");
 
         owner = spawn(transit, Team.sharded, 300, 300);
         check(owner.controller() instanceof CommandAI, "player Transit lost native command support");

@@ -1,0 +1,9 @@
+type: cryon.Type.LiquidNetworkReceiver
+name: "流体接收网络"
+description: "从当前区块的跨区块流体网络接收选定的流体或气体，向相邻管道输出。无需电力。点击选择接收类型；未选择时不接收。多个接收端共享待收流体，缓存容量1000单位，接收速度600单位/秒。"
+category: liquid
+requirements: [
+  nickel/100
+  silicon/60
+  titanium/80
+]

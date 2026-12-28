@@ -171,6 +171,7 @@ public class CryonJavaMod extends Mod {
         SpaceJump.loadCommands();
         cryon.Story.IntrusionContent.load();
         CryonItems.load();
+        cryon.Content.TokamakFusion.load();
         cryon.Content.PlasmaDefense.load();
         cryon.Content.FaultDefense.load();
         cryon.Content.TerraDefense.load();
@@ -201,7 +202,6 @@ public class CryonJavaMod extends Mod {
         cryon.Content.ShadowMech.load();
         cryon.Content.MiniQuad.load();
         cryon.Content.PayloadCargoContent.load();
-        cryon.Content.TokamakFusion.load();
         new TeamFlagProjector("team-flag-projector");
         new TeamFlagProjector("large-team-flag-projector", 4, 2.5f);
         new cryon.Type.PlanetProjector("planet-projector");
@@ -273,7 +273,8 @@ public class CryonJavaMod extends Mod {
             size             = 5;
             areaSize         = 13;
             category         = Category.units;
-            buildVisibility  = BuildVisibility.shown;
+            buildVisibility  = BuildVisibility.hidden;
+            placeablePlayer  = false;
 
             hasPower = true;
             consumePower(2.5f);
@@ -284,7 +285,8 @@ public class CryonJavaMod extends Mod {
             size             = 5;
             areaSize         = 13;
             category         = Category.units;
-            buildVisibility  = BuildVisibility.shown;
+            buildVisibility  = BuildVisibility.hidden;
+            placeablePlayer  = false;
             constructorUse  = 50;
             hasPower = true;
             consumePower(5.5f);
@@ -294,7 +296,8 @@ public class CryonJavaMod extends Mod {
             size             = 5;
             areaSize         = 15;
             category         = Category.units;
-            buildVisibility  = BuildVisibility.shown;
+            buildVisibility  = BuildVisibility.hidden;
+            placeablePlayer  = false;
             constructorUse   = 120;
             hasPower         = true;
             consumePower(9f);
@@ -2413,7 +2416,8 @@ public class CryonJavaMod extends Mod {
 
         if (cryonPlanet == null) Log.warn("[CryonCore] Cryon is not enabled.");
 
-        t3universalAssembler.requirements(Category.units, BuildVisibility.shown, new ItemStack[]{
+        t3universalAssembler.placeablePlayer = false;
+        t3universalAssembler.requirements(Category.units, BuildVisibility.hidden, new ItemStack[]{
                 new ItemStack(farstarAlloy, 500),
                 new ItemStack(Items.phaseFabric, 150),
                 new ItemStack(Items.graphite, 80),
@@ -2508,7 +2512,8 @@ public class CryonJavaMod extends Mod {
         }
         t3universalAssembler.initCapacities();
 
-        t4universalAssembler.requirements(Category.units, BuildVisibility.shown, new ItemStack[]{
+        t4universalAssembler.placeablePlayer = false;
+        t4universalAssembler.requirements(Category.units, BuildVisibility.hidden, new ItemStack[]{
                 new ItemStack(farstarAlloy, 1500),
                 new ItemStack(Items.phaseFabric, 300),
                 new ItemStack(Items.graphite, 150),
@@ -2580,7 +2585,8 @@ public class CryonJavaMod extends Mod {
         }
 
         t4universalAssembler.initCapacities();
-        t5universalAssembler.requirements(Category.units, BuildVisibility.shown, new ItemStack[]{
+        t5universalAssembler.placeablePlayer = false;
+        t5universalAssembler.requirements(Category.units, BuildVisibility.hidden, new ItemStack[]{
                 new ItemStack(CryonContent.item("cryo-alloy"), 3000),
                 new ItemStack(Items.phaseFabric, 600),
                 new ItemStack(CryonContent.item("nano-material"), 400),

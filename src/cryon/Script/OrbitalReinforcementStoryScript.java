@@ -1,65 +1,32 @@
 package cryon.Script;
 
 import arc.Core;
-import arc.graphics.Color;
-import arc.graphics.g2d.*;
 import arc.math.Mathf;
-import arc.math.geom.Vec2;
 import arc.scene.ui.layout.Table;
-import arc.struct.Seq;
-import arc.util.Align;
-import arc.util.Time;
+import arc.struct.*;
+import arc.util.*;
 import arc.util.io.*;
-import cryon.Features.*;
+import java.io.*;
+import cryon.Features.MapAlliances;
 import cryon.Type.JavaProcessor.JavaProcessorBuild;
 import cryon.UI.RadioDialogue;
-import mindustry.content.*;
-import mindustry.entities.Damage;
-import mindustry.entities.Effect;
-import mindustry.game.EventType.UnitCreateEvent;
 import mindustry.game.Team;
 import mindustry.gen.*;
-import mindustry.graphics.Layer;
 import mindustry.world.Tile;
-import mindustry.world.blocks.payloads.UnitPayload;
-
+import mindustry.world.blocks.storage.CoreBlock;
 import static mindustry.Vars.*;
 
-/** One map-wide node objective, small orbital bombardment and a loaded seven-ship reinforcement. */
+/** Persistent node blockade followed by a one-core objective and marked nuclear strikes. */
 public final class OrbitalReinforcementStoryScript extends MapScript{
-    public static final String id = "orbital-reinforcement-story";
-    private static final String prefix = "cryon-orbital-story-";
-    private static final int fullFleet = 127;
-    private static final float waitTicks = 120f * 60f, fallTicks = 90f;
-    private static final String briefing = "敌方已在该区域部署战略级武器，并建立了严密的防御体系。情报显示，敌方天基电力节点正在为区域封锁系统提供能源。该系统严重阻碍了我方轨道舰队进入战区。首要任务：摧毁天基电力节点，解除轨道封锁。";
-    private static final String relief = "大批轨道增援正在向战区部署，预计很快抵达。";
-    private static final Color bombColor = Color.valueOf("e2bd81");
+    // Keep the ID so existing map processors use the revised story.
+    public static final String id="orbital-reinforcement-story";
+    private static final String prefix="cryon-orbital-story-";
     private static OrbitalReinforcementStoryScript cached;
     private static Object cachedRules;
-    private static float cachedAt = Float.NaN;
-    private boolean nodesSeen;
-    private float nodeScan, bombTimer = 90f, hudTimer;
-    private final Seq<FallingBomb> bombs = new Seq<>();
-    private static final class FallingBomb{
-        float x, y, remaining;
-        boolean shown;
-        FallingBomb(float x, float y, float remaining){this.x=x;this.y=y;this.remaining=remaining;}
-    }
-    private static final Effect falling = new Effect(fallTicks, 1200f, e -> {
-        float t = Mathf.clamp((e.time + e.rotation) / fallTicks);
-        if(t >= 1f) return;
-        float lift = (1f-t)*(1f-t)*420f;
-        float px = e.x + lift*.28f, py = e.y + lift;
-        Draw.z(Layer.flyingUnit + 1f);
-        Draw.color(bombColor, Color.white, .35f);
-        Lines.stroke(2f);
-        Lines.line(px, py, px + 11f, py + 38f);
-        Draw.rect(Core.atlas.white(), px, py, 4f, 11f, -16f);
-        Draw.color(bombColor, .30f);
-        Lines.stroke(1f); Lines.circle(e.x, e.y, 12f);
-        Draw.reset();
-    });
-
+    private static float cachedAt=Float.NaN;
+    private float scan;
+    public final Seq<NukeStrikeScript> strikes=new Seq<>();
+    private boolean targetsLoaded;
     @Override protected void init(){cachedAt=Float.NaN;}
     public static OrbitalReinforcementStoryScript current(){
         if(state == null) return null;
@@ -73,19 +40,12 @@ public final class OrbitalReinforcementStoryScript extends MapScript{
         }
         return cached;
     }
+
     private boolean flagged(String key){return state.rules.tags.getBool(prefix+key);}
-    private int delivered(){return arc.util.Strings.parseInt(state.rules.tags.get(prefix+"fleet", "0"),0);}
     public boolean locked(){return !flagged("unlocked") && !flagged("complete");}
-    private boolean enemy(Team team){return team != Team.derelict && !MapAlliances.allied(team, state.rules.defaultTeam);}
-    public float remaining(){
-        double start;
-        try{start=Double.parseDouble(state.rules.tags.get(prefix+"unlock-tick",Double.toString(state.tick)));}
-        catch(NumberFormatException ignored){start=state.tick;}
-        return (float)Math.max(0d,waitTicks-Math.max(0d,state.tick-start));
-    }
+    private boolean enemy(Team team){return team!=Team.derelict && !MapAlliances.allied(team,state.rules.defaultTeam);}
     private void sync(){if(net.server()) Call.setRules(state.rules);}
     private void dialogue(String text){RadioDialogue.broadcastPage(state.rules.defaultTeam,"指挥",text,RadioDialogue.Mode.normal,1f,0f);}
-
     private int countEnemyNodes(){
         int count=0;
         // Groups.build is an update group, not the complete map building list.
@@ -98,138 +58,115 @@ public final class OrbitalReinforcementStoryScript extends MapScript{
         return count;
     }
 
-    private void status(String text){
-        if(net.server()) Call.infoPopup(text,1.2f,Align.top,70,0,0,0);
-        if(!headless && ui!=null) ui.showInfoPopup(text,"cryon-orbital-story",1.2f,Align.top,70,0,0,0);
+
+    private int countEnemyCores(){
+        int count=0;
+        for(Tile tile:world.tiles){
+            Building other=tile.build;
+            if(other!=null && other.tile==tile && other.isValid() && other.block instanceof CoreBlock && enemy(other.team)) count++;
+        }
+        return count;
     }
 
+    /** One actual marked tile per connected patch; never aim between separate markings. */
+    public IntSeq markedTargets(){
+        IntSeq targets=new IntSeq();
+        IntSet visited=new IntSet();
+        for(Tile tile:world.tiles){
+            if(!marked(tile) || !visited.add(tile.pos())) continue;
+            Seq<Tile> patch=new Seq<>();patch.add(tile);
+            float sx=0f,sy=0f;
+            for(int i=0;i<patch.size;i++){
+                Tile next=patch.get(i);sx+=next.x;sy+=next.y;
+                for(int d=0;d<4;d++){
+                    Tile near=next.nearby(d);
+                    if(marked(near) && visited.add(near.pos())) patch.add(near);
+                }
+            }
+            float cx=sx/patch.size,cy=sy/patch.size;
+            Tile target=patch.first();
+            for(Tile candidate:patch) if(Mathf.dst2(candidate.x,candidate.y,cx,cy)<Mathf.dst2(target.x,target.y,cx,cy)) target=candidate;
+            targets.add(target.pos());
+        }
+        return targets;
+    }
+    private boolean marked(Tile tile){return tile!=null && (tile.floor().name.equals("cryon-blast-marking-floor") || tile.overlay().name.equals("cryon-blast-marking-floor"));}
+    private NukeStrikeScript newStrike(int pos,float remaining){
+        Tile tile=world.tile(pos);
+        NukeStrikeScript strike=new NukeStrikeScript();strike.attach(build);
+        strike.showStation=false;strike.simpleWarning=true;strike.power=3f;strike.friendlyFire=true;
+        strike.tx=tile.worldx();strike.ty=tile.worldy();strike.blastRadius=NukeStrikeScript.radiusFor(strike.power);
+        strike.remaining=strike.totalTicks=Math.max(0f,remaining);strike.phase=NukeStrikeScript.LOCK;
+        return strike;
+    }
+    private void loadTargets(){
+        if(targetsLoaded || !flagged("strike-started") || flagged("strike-finished")) return;
+        targetsLoaded=true;
+        double start=Double.parseDouble(state.rules.tags.get(prefix+"strike-tick",Double.toString(state.tick)));
+        for(String pos:state.rules.tags.get(prefix+"targets","").split(",")){
+            if(pos.isEmpty()) continue;
+            int packed=Strings.parseInt(pos,-1);
+            if(world.tile(packed)!=null) strikes.add(newStrike(packed,(float)(180d-Math.max(0d,state.tick-start))));
+        }
+    }
     @Override public void update(){
-        if(net.client() || !state.isGame() || state.isEditor() || state.isPaused() || state.gameOver || current()!=this) return;
-        tickBombs();
-        if(flagged("complete")) return;
-        hudTimer-=Time.delta;
-        if(locked()){
-            if(!flagged("briefed")){
-                state.rules.tags.put(prefix+"briefed","true");dialogue(briefing);sync();
-            }
-            nodeScan-=Time.delta;
-            if(nodeScan>0f) return;
-            nodeScan=15f;
-            int nodes=countEnemyNodes();
-            if(nodes>0){
-                nodesSeen=true;state.rules.tags.put(prefix+"nodes-seen","true");
-                if(hudTimer<=0f){
-                    hudTimer=60f;
-                    status("指挥：摧毁天基电力节点，剩余"+nodes+"座");
-                }
-                return;
-            }
-            // Reconcile old stuck saves too: no remaining enemy nodes means the blockade is over.
+        if(!state.isGame() || state.isEditor() || state.isPaused() || current()!=this) return;
+        loadTargets();
+        for(NukeStrikeScript strike:strikes) strike.update();
+        if(!net.client() && flagged("strike-started") && !flagged("strike-finished") && !strikes.isEmpty()
+                && !strikes.contains(strike -> strike.phase!=NukeStrikeScript.DONE)){
+            state.rules.tags.put(prefix+"strike-finished","true");sync();
+        }
+        if(net.client() || flagged("strike-started")) return;
+        scan-=Time.delta;if(scan>0f) return;scan=15f;
+        if(!flagged("briefed-v2")){
+            state.rules.tags.put(prefix+"briefed-v2","true");
+            dialogue("敌方在峡谷中构筑了严密防线。你可以选择正面强攻，也可以争取核打击支援：摧毁一座敌方核心后，我方将向爆破标记区域投放小型核弹，协助突破防线。天基电力节点维持着区域封锁，摧毁它们即可解除封锁。没有舰队增援，请提前撤离爆破标记区域。");sync();
+        }
+        int cores=countEnemyCores();
+        int initial=Math.max(2,Strings.parseInt(state.rules.tags.get(prefix+"initial-cores","2"),2));
+        if(cores>initial) initial=cores;
+        state.rules.tags.put(prefix+"initial-cores",Integer.toString(initial));
+        if(locked() && countEnemyNodes()==0){
             state.rules.tags.put(prefix+"unlocked","true");
-            state.rules.tags.put(prefix+"unlock-tick",Double.toString(state.tick));
-            dialogue(relief);sync();
+            dialogue("轨道封锁已解除。摧毁任意一座敌方核心即可获得核打击支援，注意避开爆破标记区域。");sync();
         }
-        float remaining=remaining();
-        if(hudTimer<=0f){
-            hudTimer=60f;
-            String text=remaining>0f ? "指挥：轨道增援抵达倒计时 "+Mathf.ceil(remaining/60f)+"秒" : "指挥：轨道增援正在抵达";
-            status(text);
+        if(initial-cores<1) return;
+        IntSeq targets=markedTargets();
+        if(targets.isEmpty()) return; // Keep waiting if the map has no marked landing point.
+        StringBuilder positions=new StringBuilder();
+        for(int i=0;i<targets.size;i++){
+            if(i>0) positions.append(',');positions.append(targets.get(i));
         }
-        if(remaining>0f){
-            bombTimer-=Time.delta;
-            if(bombTimer<=0f){
-                bombTimer=Mathf.random(150f,270f);
-                float x=Mathf.random(0f,Math.max(0f,world.unitWidth()-tilesize));
-                float y=Mathf.random(0f,Math.max(0f,world.unitHeight()-tilesize));
-                bombs.add(new FallingBomb(x,y,fallTicks));
-            }
-        }else deliverFleet();
+        state.rules.tags.put(prefix+"targets",positions.toString());
+        state.rules.tags.put(prefix+"strike-tick",Double.toString(state.tick));
+        state.rules.tags.put(prefix+"strike-started","true");
+        dialogue("一座敌方核心已摧毁。核打击支援已就绪，小型核弹即将落向爆破标记区域，立即撤离！");
+        loadTargets();sync();
     }
-
-    private void tickBombs(){
-        for(int i=bombs.size-1;i>=0;i--){
-            FallingBomb bomb=bombs.get(i);
-            if(!bomb.shown){
-                float age=Mathf.clamp(fallTicks-bomb.remaining,0f,fallTicks);
-                falling.at(bomb.x,bomb.y,age,bombColor);
-                if(net.server()) Call.effect(falling,bomb.x,bomb.y,age,bombColor);
-                bomb.shown=true;
-            }
-            bomb.remaining-=Time.delta;
-            if(bomb.remaining<=0f){
-                // Small allied orbital munitions: radius 3 tiles, 120 base damage, no friendly fire.
-                Damage.damage(state.rules.defaultTeam,bomb.x,bomb.y,24f,120f,true,true);
-                Fx.explosion.at(bomb.x,bomb.y);
-                if(net.server()) Call.effect(Fx.explosion,bomb.x,bomb.y,0f,Color.white);
-                bombs.remove(i);
-            }
-        }
-    }
-
-    private void deliverFleet(){
-        Team team=state.rules.defaultTeam;
-        Building core=team.core();
-        float cx=core==null?build.x:core.x,cy=core==null?build.y:core.y;
-        int mask=delivered();
-        for(int slot=0;slot<7;slot++){
-            if((mask & (1<<slot))!=0) continue;
-            var type=slot<5?UnitTypes.quell:UnitTypes.disrupt;
-            Vec2 position=landing(cx,cy,slot,type.hitSize);
-            if(position==null) continue;
-            Unit unit=ReinforcementCaps.spawn(type,team,position.x,position.y,true);
-            if(unit==null || unit.dead || !unit.isAdded()) continue;
-            unit.rotation=90f;
-            if(unit instanceof Payloadc carrier){
-                var cargo=slot<5?UnitTypes.cleroi:UnitTypes.conquer;
-                for(int n=0;n<(slot<5?128:1);n++){
-                    Unit passenger=cargo.create(team);
-                    passenger.set(unit.x,unit.y);passenger.rotation=unit.rotation;
-                    ReinforcementArrival.protectCold(passenger);
-                    UnitPayload payload=new UnitPayload(passenger);
-                    if(!carrier.canPickupPayload(payload)) break;
-                    carrier.addPayload(payload);
-                    // Native pickup retains the passenger in the team's count while carried.
-                    team.data().updateCount(cargo,1);
-                }
-            }
-            mask|=1<<slot;
-            state.rules.tags.put(prefix+"fleet",Integer.toString(mask));
-            ReinforcementArrival.broadcast(unit);
-            arc.Events.fire(new UnitCreateEvent(unit,build));
-        }
-        if(mask==fullFleet){
-            state.rules.tags.put(prefix+"complete","true");
-            dialogue("轨道增援已抵达战区。");sync();
-        }
-    }
-
-    private Vec2 landing(float cx,float cy,int slot,float size){
-        float angle=slot*360f/7f;
-        for(int ring=0;ring<12;ring++){
-            float distance=90f+ring*40f;
-            float px=cx+Mathf.cosDeg(angle+ring*17f)*distance;
-            float py=cy+Mathf.sinDeg(angle+ring*17f)*distance;
-            if(px<size || py<size || px>world.unitWidth()-size || py>world.unitHeight()-size) continue;
-            boolean occupied=false;
-            for(Unit existing:Groups.unit){
-                if(!existing.dead && existing.within(px,py,(size+existing.hitSize)*.55f)){occupied=true;break;}
-            }
-            if(!occupied) return new Vec2(px,py);
-        }
-        return null;
-    }
-
-    @Override public void buildUI(Table table){
-        table.add(Core.bundle.get("script.orbital-reinforcement-story.description")).width(430f).wrap().left().row();
-    }
+    @Override public void buildUI(Table table){table.add(Core.bundle.get("script.orbital-reinforcement-story.description")).width(430f).wrap().left().row();}
     @Override public void write(Writes out){
-        out.b(1);out.bool(nodesSeen);out.f(bombTimer);out.i(bombs.size);
-        for(FallingBomb bomb:bombs){out.f(bomb.x);out.f(bomb.y);out.f(bomb.remaining);}
+        out.b(2);out.i(strikes.size);
+        for(NukeStrikeScript strike:strikes){
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            strike.write(new Writes(new DataOutputStream(bytes)));out.i(bytes.size());out.b(bytes.toByteArray());
+        }
     }
     @Override public void read(Reads in){
-        in.b();nodesSeen=in.bool();bombTimer=in.f();int count=in.i();bombs.clear();
-        if(count<0 || count>128) throw new IllegalArgumentException("Invalid orbital bomb count");
-        for(int i=0;i<count;i++) bombs.add(new FallingBomb(in.f(),in.f(),in.f()));
+        int version=in.b();strikes.clear();
+        if(version==1){
+            in.bool();in.f();int count=in.i();
+            if(count<0 || count>128) throw new IllegalArgumentException("Invalid old orbital bomb count");
+            for(int i=0;i<count;i++){in.f();in.f();in.f();}
+        }else if(version==2){
+            int count=in.i();if(count<0 || count>world.width()*world.height()) throw new IllegalArgumentException("Invalid marked strike count");
+            for(int i=0;i<count;i++){
+                int length=in.i();if(length<0 || length>4096) throw new IllegalArgumentException("Invalid marked strike data");
+                NukeStrikeScript strike=new NukeStrikeScript();strike.attach(build);strike.showStation=false;strike.simpleWarning=true;strike.friendlyFire=true;
+                strike.read(new Reads(new DataInputStream(new ByteArrayInputStream(in.b(length)))));strikes.add(strike);
+            }
+            targetsLoaded=count>0;
+        }else throw new IllegalArgumentException("Unknown orbital story version");
         cachedAt=Float.NaN;
     }
 }

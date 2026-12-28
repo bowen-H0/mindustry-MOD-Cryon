@@ -1,6 +1,5 @@
 package cryon.Type;
 
-import arc.Core;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
@@ -11,7 +10,7 @@ import mindustry.type.*;
 import mindustry.world.blocks.production.GenericCrafter;
 import mindustry.world.meta.Env;
 
-/** Late quartz production with an optional, consumed soda boost. Reuses existing artwork. */
+/** Late quartz production with an optional, consumed soda boost. */
 public class SodaQuartzCrystallizer extends GenericCrafter{
     public SodaQuartzCrystallizer(String name){
         super(name);
@@ -32,18 +31,12 @@ public class SodaQuartzCrystallizer extends GenericCrafter{
         buildType = SodaQuartzBuild::new;
     }
 
-    @Override public void load(){
-        super.load();
-        region = Core.atlas.find("cryon-quartz-reactor");
-        fullIcon = uiIcon = region;
-    }
-
     public class SodaQuartzBuild extends GenericCrafterBuild{
         @Override public float getProgressIncrease(float baseTime){
             return super.getProgressIncrease(baseTime) * (1f + optionalEfficiency);
         }
         @Override public void draw(){
-            Draw.rect(region, x, y, size * 8f, size * 8f);
+            super.draw();
             Draw.color(Color.valueOf("bdefff"));
             Lines.stroke(0.8f + warmup * 0.6f);
             for(int i = 0; i < 4; i++){

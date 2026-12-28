@@ -6,6 +6,7 @@ import arc.graphics.gl.Shader;
 import arc.math.Angles;
 import arc.math.Mathf;
 import arc.util.Tmp;
+import arc.util.Nullable;
 import mindustry.Vars;
 import mindustry.content.Blocks;
 import mindustry.game.EventType.DisposeEvent;
@@ -14,7 +15,8 @@ import mindustry.graphics.Layer;
 import mindustry.world.blocks.defense.turrets.TractorBeamTurret;
 
 public class RepulsionTurret extends TractorBeamTurret{
-    private Shader inverse;
+    // Created lazily while drawing; content parsing must allow it to be absent.
+    private @Nullable Shader inverse;
 
     public RepulsionTurret(String name){
         super(name);

@@ -60,15 +60,7 @@ public class OrbitalUnitCheck{
         Time.delta = 1;
         UnitFactory factory = (UnitFactory)Vars.content.block("cryon-unit-projector");
         int plan = factory.plans.indexOf(p -> p.unit == startrail);
-        check(plan >= 0, "Missing factory plan");
-        Vars.world.tile(10, 10).setBlock(factory, Team.sharded);
-        UnitFactory.UnitFactoryBuild producer = (UnitFactory.UnitFactoryBuild)Vars.world.build(10, 10);
-        producer.currentPlan = plan;
-        for(ItemStack cost : factory.plans.get(plan).requirements) producer.items.add(cost.item, cost.amount);
-        producer.progress = factory.plans.get(plan).time; producer.updateTile();
-        check(producer.payload != null && producer.payload.unit.type == startrail && producer.items.total() == 0,
-                "Factory cannot build orbital unit");
-        producer.tile.remove();
+        check(plan < 0, "Orbital unit leaked into the six-line projector");
         Unit orbit = startrail.spawn(Team.crux, 400, 300);
         check(!orbit.checkTarget(true, false) && !orbit.checkTarget(false, true) && !orbit.checkTarget(true, true),
                 "Ordinary air/ground target filters expose orbital layer");

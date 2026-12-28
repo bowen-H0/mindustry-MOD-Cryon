@@ -9,8 +9,6 @@ import arc.math.geom.Vec2;
 import mindustry.gen.Unit;
 import mindustry.gen.MechUnit;
 import mindustry.type.*;
-import mindustry.world.blocks.units.UnitFactory;
-import mindustry.world.blocks.units.Reconstructor;
 import cryon.Type.OverclockSupportAbility;
 import cryon.Type.AfterimageDashAbility;
 import cryon.Type.ExtremeOverclockAbility;
@@ -135,17 +133,6 @@ public final class ShadowMech{
                     new PayloadStack(CryonContent.block("composite-wall-large"), 4)));
             plan.liquidReq = new LiquidStack[]{new LiquidStack(CryonContent.liquid("hydrogen"), 15f / 60f)};
             t3.plans.add(plan);
-        }
-        Reconstructor reconstructor = (Reconstructor)CryonContent.block("t2factory");
-        if(!reconstructor.upgrades.contains(pair -> pair[0] == subsonic && pair[1] == transonic)){
-            reconstructor.addUpgrade(subsonic, transonic);
-        }
-        UnitFactory factory = (UnitFactory)CryonContent.block("unit-projector");
-        if(!factory.plans.contains(p -> p.unit == subsonic)){
-            factory.plans.add(new UnitFactory.UnitPlan(subsonic, 1500,
-                ItemStack.with(CryonItems.magnesium, 25, mindustry.content.Items.silicon, 20,
-                    mindustry.content.Items.graphite, 10)));
-            factory.initCapacities();
         }
     }
 }

@@ -43,34 +43,25 @@ public class PlasmaCore {
     }
 
     public void advance(float seconds, boolean closed, float tf, float pf, float cs){
-        refresh();
-        // CS builds loop current only in a closed torus; current decays after power loss.
-        current = Mathf.clamp(current + seconds * ((closed ? cs : 0f) * (1f - current) * 0.6f - current * 0.08f));
-        magneticField = 0.2f + tf + 0.4f * pf;
-        confinementTime = closed ? 0.08f + 2.5f * magneticField * magneticField
-                * (0.2f + 0.8f * current) * (0.35f + 0.65f * pf) / (1f + density * density) : 0.03f;
-        quenched = (!closed || confinementTime < 0.15f) && temperature > 5f && amount() > 0.1f;
+        if(!Float.isFinite(seconds) || seconds <= 0f) return;
+        // Simple game recipe: a closed loop burns equal amounts of both fuels.
+        // Temperature and magnetic values are visual indicators, not ignition gates.
+        helium = 0f;
+        quenched = false;
         fusionPower = 0f;
-        if(amount() <= 0.0001f){ temperature = density = 0f; return; }
-
-        float fuel = deuterium + tritium;
-        float mix = fuel > 0f ? 4f * deuterium * tritium / (fuel * fuel) : 0f;
-        float desiredPower = closed ? power(temperature, density, confinementTime, mix, ashFraction()) : 0f;
-        // One unit of each isotope yields two plasma units of helium and 6000 heat units.
-        float burned = Math.min(Math.min(deuterium, tritium), desiredPower * seconds / 6000f);
-        deuterium -= burned; tritium -= burned; helium += 2f * burned;
-        fusionPower = seconds > 0f ? burned * 6000f / seconds : 0f;
-        addEnergy(fusionPower * 0.2f * seconds);
-        wallHeat += fusionPower * 0.8f * seconds;
-
-        float radiated = Math.min(energy(), energy() * (0.04f + 0.2f * ashFraction()) * seconds);
-        temperature -= radiated / amount();
-        wallHeat += radiated;
-        float escaped = 1f - (float)Math.exp(-seconds / confinementTime);
-        wallHeat += energy() * escaped * (quenched ? 0.6f : 0.1f);
-        deuterium *= 1f - escaped; tritium *= 1f - escaped; helium *= 1f - escaped;
-        if(temperature > 100f){ wallHeat += amount() * (temperature - 100f); temperature = 100f; }
-        if(amount() < 0.0001f){ deuterium = tritium = helium = temperature = 0f; }
+        boolean running = closed && deuterium > 0f && tritium > 0f;
+        if(running){
+            float burned = Math.min(Math.min(deuterium, tritium), 0.04f * seconds);
+            deuterium -= burned;
+            tritium -= burned;
+            fusionPower = burned * 6000f / seconds;
+        }
+        current = running ? 1f : 0f;
+        magneticField = running ? 1f : 0f;
+        confinementTime = running ? 10f : 0f;
+        temperature = running ? 15f : Math.max(0f, temperature - seconds * 5f);
+        // Bounded game heat reservoir; no runaway, leakage, ash or quench simulation.
+        wallHeat = Mathf.clamp(wallHeat + (fusionPower * 0.8f - 20f) * seconds, 0f, 1000f);
         refresh();
     }
 

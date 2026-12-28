@@ -32,7 +32,7 @@ public class ConstructorDeconstructorCheck extends PayloadCargoCheck {
         check(constructor.canProduce(Blocks.router) && constructor.canProduce(Blocks.siliconSmelter)
             && constructor.canProduce(Blocks.mechanicalDrill), "Non-wall 1x1/2x2 recipes still filtered");
         check(!constructor.canProduce(Blocks.vault), "Oversize construction allowed");
-        check(!constructor.canProduce(Vars.content.block("cryon-nickel-conveyor")), "Retired building became buildable");
+        check(constructor.canProduce(Vars.content.block("cryon-nickel-conveyor")), "Nickel conveyor remains blocked");
         Vars.state.rules.bannedBlocks.add(Blocks.router);
         check(!constructor.canProduce(Blocks.router), "Map block ban ignored");
         Vars.state.rules.bannedBlocks.remove(Blocks.router);

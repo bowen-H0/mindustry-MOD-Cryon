@@ -29,9 +29,9 @@ public final class DesolateFleetArrivalRenderer{
         try{
             Draw.z(Layer.flyingUnitLow - 0.01f);
             Draw.blend(Blending.additive);
-            for(int slot = 0; slot < 8; slot++){
+            for(int slot = 0; slot < DesolatePlainScript.fleetSize; slot++){
                 Unit unit = script.fleetUnit(slot);
-                if(unit == null) continue;
+                if(unit == null || !unit.isFlying()) continue;
                 if(unit.type.engines.isEmpty()){
                     jet(unit, 0f, -unit.type.engineOffset, Math.max(5f, unit.type.engineSize), thrust);
                 }else{

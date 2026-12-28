@@ -58,7 +58,7 @@ public final class DesolateFleetCutscene extends Element{
             oldZoom = input.logicCutsceneZoom;
             oldMinZoom = renderer.minZoom;
             float returnScale = oldCutscene ? Mathf.lerp(oldMinZoom, renderer.maxZoom, oldZoom) : renderer.targetscale;
-            float scale = Math.min(1f, Math.min(world.unitWidth(), world.unitHeight()) / 1600f);
+            float scale = Math.min(1f, Math.min(world.unitWidth(), world.unitHeight()) / 2000f);
             float fit = Math.min(Core.graphics.getWidth(), Core.graphics.getHeight() * 0.8f) / (1450f * scale + 120f);
             renderer.minZoom = Math.min(oldMinZoom, fit / Scl.scl(1f));
             returnZoom = Mathf.clamp((returnScale - renderer.minZoom) / (renderer.maxZoom - renderer.minZoom));

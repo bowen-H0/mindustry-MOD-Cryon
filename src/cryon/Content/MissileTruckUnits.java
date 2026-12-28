@@ -10,8 +10,6 @@ import mindustry.content.Fx;
 import mindustry.gen.TankUnit;
 import mindustry.gen.Sounds;
 import mindustry.type.*;
-import mindustry.world.blocks.units.Reconstructor;
-import mindustry.world.blocks.units.UnitFactory;
 
 /** Cryon's five-tier golden missile carrier line. */
 public final class MissileTruckUnits{
@@ -61,14 +59,8 @@ public final class MissileTruckUnits{
         }
     }
 
-    /** Called after HJSON factories exist; use native factory/reconstructor/assembler plans. */
+    /** Preserve existing retired assembler recipes without adding active production plans. */
     public static void configureProduction(UniversalUnitAssembler t3, UniversalUnitAssembler t4, UniversalUnitAssembler t5){
-        UnitFactory factory = (UnitFactory)CryonContent.block("unit-projector");
-        if(!factory.plans.contains(p -> p.unit == line[0])) factory.plans.add(new UnitFactory.UnitPlan(line[0], 2100,
-                ItemStack.with(CryonItems.magnesium, 35, mindustry.content.Items.silicon, 25, mindustry.content.Items.graphite, 10)));
-        factory.initCapacities();
-        Reconstructor reconstructor = (Reconstructor)CryonContent.block("t2factory");
-        if(!reconstructor.upgrades.contains(pair -> pair[0] == line[0])) reconstructor.addUpgrade(line[0], line[1]);
         UniversalUnitAssembler[] assemblers = {t3, t4, t5};
         String[] walls = {"composite-wall-large", "charged-surge-wall-large", "cryo-alloy-wall-large"};
         String[] fluids = {"hydrogen", "nitrogen", "cryofluid"};

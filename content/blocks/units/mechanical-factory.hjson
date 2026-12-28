@@ -1,7 +1,7 @@
 {
-  type: UnitFactory
+  type: cryon.Type.LegacyUnitFactory
   name: "机械组装场"
-  description: "消耗资源，制造出一级爬行单位。"
+  description: "已弃用。旧存档中的已有建筑仍可生产哨卫，无法再新建。请使用单位投影仪。"
   size: 5
   health: 400
   hasPower: true
@@ -17,7 +17,8 @@
     titanium/10
   ]
   category: units
-  buildVisibility: shown
+  buildVisibility: hidden
+  placeablePlayer: false
   plans: [
     {
       unit: benignitas

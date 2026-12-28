@@ -22,11 +22,11 @@
   category: units
   buildVisibility: shown
   upgrades: [
+    [benignitas, salus],
     [buffer, guardian],
     [littorina, natica],
     [comet, bolide],
-    [nadir, apex],
-    [startrail, transit]
+    [nadir, apex]
 
   ]
   constructTime: 1200

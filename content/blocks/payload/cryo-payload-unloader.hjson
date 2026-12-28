@@ -1,0 +1,16 @@
+type: PayloadUnloader
+name: "凝化载荷卸载器"
+description: "从不超过3×3的建筑载荷中卸出物品、液体或电力，卸空后沿箭头方向输出载荷。需要连接运输设施导出物品和液体。"
+size: 3
+category: units
+regionSuffix: "-dark"
+maxBlockSize: 3
+fogRadius: 5
+consumes: {
+  power: 2
+}
+requirements: [
+  graphite/140
+  silicon/220
+  aluminum/180
+]

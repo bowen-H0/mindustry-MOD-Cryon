@@ -122,6 +122,10 @@ public class VacuumSegment extends FusionBlock {
         addBar("plasma-field", (VacuumSegmentBuild b) -> new Bar(
                 () -> Core.bundle.format("bar.cryon-plasma-field", Strings.fixed(b.plasma.magneticField, 2)),
                 () -> Pal.accent, () -> Mathf.clamp(b.plasma.magneticField / 2.6f)));
+        removeBar("plasma-confinement");
+        removeBar("plasma-ash");
+        removeBar("plasma-current");
+        removeBar("plasma-field");
     }
 
     public class VacuumSegmentBuild extends FusionBuild implements HeatBlock {

@@ -21,12 +21,13 @@ public final class DesolatePlainCheck{
     static Class<?> directorType;
     static Object director;
     static Building processor;
+    static boolean fixture;
     static void check(boolean ok, String message){ if(!ok) throw new AssertionError(message); }
     static int number(String field) throws Exception{ return directorType.getField(field).getInt(director); }
     static boolean bool(String field) throws Exception{ return directorType.getField(field).getBoolean(director); }
     static void tick() throws Exception{ Time.delta = 1f; processor.getClass().getMethod("updateTile").invoke(processor); }
     static void advance(int ticks) throws Exception{ for(int i = 0; i < ticks; i++) tick(); }
-    static int fleetCount(){ return Groups.unit.count(u -> u.flag >= 840100d && u.flag < 840108d); }
+    static int fleetCount(){ return Groups.unit.count(u -> u.flag >= 840100d && u.flag < 840121d); }
     static void locate() throws Exception{
         processor = Groups.build.find(b -> {
             try{ return directorType.isInstance(b.getClass().getField("script").get(b)); }
@@ -46,6 +47,7 @@ public final class DesolatePlainCheck{
         }
     }
     public static void main(String[] args) throws Exception{
+        fixture = java.util.Arrays.asList(args).contains("--fixture");
         try{ run(); System.exit(0); }
         catch(Throwable error){ error.printStackTrace(); System.exit(1); }
     }
@@ -69,7 +71,18 @@ public final class DesolatePlainCheck{
         directorType = loader.loadClass("cryon.Script.DesolatePlainScript");
         directorType.getMethod("install").invoke(null);
         Vars.logic = new Logic(); Vars.logic.reset();
-        SaveIO.load(new Fi("maps/cryon-desolate-plain.msav"));
+        if(fixture){
+            Vars.world.loadGenerator(300, 300, tiles -> {
+                tiles.fill();
+                for(var tile : tiles) tile.setFloor(Blocks.stone.asFloor());
+                tiles.get(30, 30).setBlock(Blocks.coreShard, Team.sharded);
+                tiles.get(150, 270).setOverlay(Blocks.spawn);
+            });
+            Vars.state.rules.spawns = arc.struct.Seq.with(new SpawnGroup(UnitTypes.flare),
+                new SpawnGroup(Vars.content.unit("cryon-eon")));
+        }else{
+            SaveIO.load(new Fi("maps/cryon-desolate-plain.msav"));
+        }
         SaveIO.write(data.child("baseline.msav"));
         SectorPreset preset = Vars.content.getByName(ContentType.sector, "cryon-desolate-plain");
         check(preset != null, "missing sector preset");
@@ -103,21 +116,36 @@ public final class DesolatePlainCheck{
         Vars.state.wave = 21; tick();
         check(!bool("cleansingStarted"), "wave 20 enemies still alive");
         Vars.state.wave = 22; tick();
-        check(bool("cleansingStarted") && bool("running"), "overlapping waves prevented nuclear cleansing");
+        check(!bool("cleansingStarted") && !bool("running"), "nuclear cleansing remains enabled");
+        check((int)directorType.getMethod("launchSalvo").invoke(director) == 0, "nuclear salvo can still launch");
+        // Simulate an older save with an already committed strike and an enabled schedule.
+        var strikeType = loader.loadClass("cryon.Script.NukeStrikeScript");
+        Object strike = strikeType.getConstructor().newInstance();
+        strikeType.getMethod("attach", processor.getClass()).invoke(strike, processor);
+        strikeType.getField("phase").setInt(strike, 3);
+        ((arc.struct.Seq)directorType.getField("strikes").get(director)).add(strike);
+        directorType.getField("running").setBoolean(director, true);
+        directorType.getField("cleansingStarted").setBoolean(director, true);
+        Fi oldNuclear = data.child("old-nuclear.msav");
+        SaveIO.write(oldNuclear); SaveIO.load(oldNuclear); locate();
+        check(!bool("running") && !bool("cleansingStarted")
+            && ((arc.struct.Seq)directorType.getField("strikes").get(director)).isEmpty(), "old nuclear save remains armed");
         Vars.state.wave = 100; tick();
         check(number("phase") == 0, "cinematic started before regular enemies cleared");
         for(Unit unit : Groups.unit.copy()) if(unit.team == Team.crux) unit.remove();
         tick();
         check(number("phase") == 1 && !Vars.state.rules.waveTimer, "cinematic did not start");
         advance(14);
-        check(fleetCount() == 8 && Groups.unit.count(u -> u.type.name.equals("cryon-eon")) == 2, "fleet did not enter together");
-        check(Groups.unit.count(u -> u.type.name.equals("cryon-threshold")) == 2, "wrong flanks");
-        check(fleetCount() == 8 && Groups.unit.count(u -> u.type.name.equals("cryon-roche")) == 4, "wrong rear fleet");
+        check(fleetCount() == 21 && Groups.unit.count(u -> u.type.name.equals("cryon-eon")) == 1, "wrong flagship count");
+        for(String name : new String[]{"hydra", "eternal", "syrinx", "lagrange", "veritas"}){
+            check(Groups.unit.count(u -> u.type.name.equals("cryon-" + name)) == 4, "wrong T5 escort count: " + name);
+        }
+        check(!Groups.unit.contains(u -> u.type.name.matches("cryon-(roche|threshold|eon-true)")), "old fleet/stronger Eon remains");
         float offset = (float)directorType.getMethod("entryOffset").invoke(director);
         check(offset > 0f, "fleet has no approach movement");
         advance(195);
         check((float)directorType.getMethod("entryOffset").invoke(director) < offset, "fleet did not advance toward formation");
-        for(int i = 0; i < 8; i++){
+        for(int i = 0; i < 21; i++){
             Unit unit = (Unit)directorType.getMethod("fleetUnit", int.class).invoke(director, i);
             arc.math.geom.Vec2 position = (arc.math.geom.Vec2)directorType.getMethod("entryPosition", int.class).invoke(director, i);
             check(unit.dst(position) < 0.1f, "formation displaced");
@@ -125,10 +153,10 @@ public final class DesolatePlainCheck{
         }
         Fi save = data.child("intro.msav");
         SaveIO.write(save); SaveIO.load(save); locate();
-        check(number("phase") == 1 && fleetCount() == 8 && bool("cleansingStarted"), "cinematic save state lost");
+        check(number("phase") == 1 && fleetCount() == 21 && !bool("cleansingStarted"), "cinematic save state lost");
         advance(150);
-        check(number("phase") == 2 && fleetCount() == 8, "cinematic duplicated or failed to release fleet");
-        for(int i = 0; i < 8; i++){
+        check(number("phase") == 2 && fleetCount() == 21, "cinematic duplicated or failed to release fleet");
+        for(int i = 0; i < 21; i++){
             Unit unit = (Unit)directorType.getMethod("fleetUnit", int.class).invoke(director, i);
             arc.math.geom.Vec2 target = (arc.math.geom.Vec2)directorType.getMethod("formation", int.class).invoke(director, i);
             check(unit.dst(target) < 0.1f, "fleet did not settle at its final position");
@@ -140,6 +168,18 @@ public final class DesolatePlainCheck{
         check(number("phase") == 3 && Vars.state.rules.winWave == 100 && !bool("running"), "victory/nuclear shutdown failed");
         SaveIO.write(save); SaveIO.load(save); locate();
         check(number("phase") == 3 && Vars.state.rules.winWave == 100, "completed save became locked");
+
+        // Replace an in-progress legacy eight-ship roster exactly once after loading.
+        Vars.state.rules.tags.remove("cryon-desolate-fleet-roster-2");
+        directorType.getField("phase").setInt(director, 2);
+        directorType.getField("spawnedMask").setInt(director, 255);
+        Unit legacy = spawn(Vars.content.unit("cryon-roche"), Team.crux, 800, 800); legacy.flag = 840100d;
+        Unit legacyEon = spawn(Vars.content.unit("cryon-eon"), Team.crux, 900, 800); legacyEon.flag = 840106d;
+        SaveIO.write(save); SaveIO.load(save); locate(); tick();
+        check(number("phase") == 1 && fleetCount() == 0, "legacy fleet was not reset safely");
+        advance(14);
+        check(fleetCount() == 21 && Groups.unit.count(u -> u.type.name.equals("cryon-eon")) == 1,
+            "legacy fleet migration produced duplicates or the wrong boss count");
 
         // Isolate drain from the pulse and verify actual enemy damage, friendly health and healing.
         for(Unit unit : Groups.unit.copy()) unit.remove();
@@ -162,6 +202,6 @@ public final class DesolatePlainCheck{
         enemy.remove(); index(); before = roche.health;
         ability.update(roche);
         check(roche.health == before && friend.health == friendBefore && ally.health == allyBefore, "no-enemy drain used an ally");
-        System.out.println("DESOLATE_CHECK_PASS: unconfigured map unchanged, manual processor, wave boundaries, nuclear activation, eight-ship formation, cinematic save/load, victory/save recovery, enemy-only drain and allied safety");
+        System.out.println("DESOLATE_CHECK_PASS: unconfigured map unchanged, manual processor, wave boundaries, nuclear removal/legacy strike cleanup, one-Eon/20-T5 formation, cinematic save/load, legacy fleet migration, victory/save recovery, enemy-only drain and allied safety");
     }
 }

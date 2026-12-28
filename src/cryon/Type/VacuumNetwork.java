@@ -219,7 +219,7 @@ public final class VacuumNetwork {
             build.service(seconds);
             build.plasma.wallHeat *= (float)Math.exp(-0.002f * seconds);
             float limit = ((VacuumSegment)build.block).maxWallHeat;
-            if(build.plasma.wallHeat > limit) build.damage((build.plasma.wallHeat - limit) * 0.15f * seconds);
+            build.plasma.wallHeat = Math.min(build.plasma.wallHeat, limit * 0.85f);
         }
     }
 }

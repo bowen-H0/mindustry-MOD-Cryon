@@ -1,0 +1,28 @@
+type: Reconstructor
+name: "三级重构厂"
+description: "消耗材料、电力和氢气，将二级单位重构为三级单位。"
+size: 4
+health: 1200
+hasPower: true
+hasItems: true
+hasLiquids: true
+liquidCapacity: 60
+constructTime: 2000
+consumes: {
+  power: 12
+  items: [farstar-alloy/40, silicon/100, phase-fabric/20]
+  liquid: {
+    liquid: hydrogen
+    amount: 0.25
+  }
+}
+requirements: [farstar-alloy/500, phase-fabric/150, graphite/80, silicon/650]
+category: units
+upgrades: [
+  [bolide, umbra]
+  [guardian, peak]
+  [natica, murex]
+  [apex, exotic]
+  [salus, propugno]
+  [danae, pammelas]
+]

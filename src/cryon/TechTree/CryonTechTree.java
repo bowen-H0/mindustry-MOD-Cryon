@@ -129,11 +129,16 @@ public class CryonTechTree extends ModPlanetTechTree {
 
 
         addAuto(Kind.BLOCK, "cryo-conduit", "core-pioneer");
+        addAuto(Kind.BLOCK, "heavy-main-conduit", "cryo-conduit");
+        addAuto(Kind.BLOCK, "liquid-network-sender", "heavy-main-conduit");
+        addAuto(Kind.BLOCK, "liquid-network-receiver", "liquid-network-sender");
         addAuto(Kind.BLOCK, "reinforced-vacuum-duct", "vacuum-conduit");
 
 
         addAuto(Kind.BLOCK, "cryo-constructor", "silicon-separator");
         addAuto(Kind.BLOCK, "cryo-deconstructor", "cryo-constructor");
+        addAuto(Kind.BLOCK, "cryo-payload-loader", "cryo-constructor");
+        addAuto(Kind.BLOCK, "cryo-payload-unloader", "cryo-payload-loader");
         addAuto(Kind.BLOCK, "cryo-container", "cryo-unloader");
 
         addAuto(Kind.BLOCK, "cryo-electric-heater", "magnesium-converter");
@@ -170,6 +175,13 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "cryon-water-extractor", "magnesium-converter");
         addAuto(Kind.BLOCK, "denial", "spiral");
         addAuto(Kind.BLOCK, "deuterium-reactor", "magnesium-generator");
+        addAuto(Kind.BLOCK, "vacuum-segment", "deuterium-reactor");
+        addAuto(Kind.BLOCK, "vacuum-fuel-injector", "vacuum-segment");
+        addAuto(Kind.BLOCK, "divertor-segment", "vacuum-segment");
+        addAuto(Kind.BLOCK, "tf-vacuum-segment", "vacuum-segment");
+        addAuto(Kind.BLOCK, "pf-field-coil", "tf-vacuum-segment");
+        addAuto(Kind.BLOCK, "central-solenoid", "tf-vacuum-segment");
+        addAuto(Kind.BLOCK, "radiofrequency-heater", "vacuum-fuel-injector");
         addAuto(Kind.BLOCK, "neutronite-decay-generator", "deuterium-reactor");
         addAuto(Kind.BLOCK, "neutronite-thermal-battery", "neutronite-decay-generator");
 
@@ -236,6 +248,7 @@ public class CryonTechTree extends ModPlanetTechTree {
 
         addAuto(Kind.BLOCK, "neutron-activator", "quartz-reactor");
         addAuto(Kind.BLOCK, "nickel-drill", "titanium-drill");
+        addAuto(Kind.BLOCK, "nickel-conveyor", "nickel-drill");
         addAuto(Kind.BLOCK, "nitrogen-separator", "magnesium-converter");
         addAuto(Kind.BLOCK, "overload-battery", "hydrothermal-generator");
         addAuto(Kind.BLOCK, "battery-giant", "overload-battery");
@@ -320,13 +333,6 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "moderator-rod", "fuel-rod");
         addAuto(Kind.BLOCK, "neutron-reflector", "fuel-rod");
         addAuto(Kind.BLOCK, "neutron-absorber", "control-rod");
-        addAuto(Kind.BLOCK, "vacuum-segment", "deuterium-reactor");
-        addAuto(Kind.BLOCK, "tf-vacuum-segment", "vacuum-segment");
-        addAuto(Kind.BLOCK, "pf-field-coil", "tf-vacuum-segment");
-        addAuto(Kind.BLOCK, "central-solenoid", "pf-field-coil");
-        addAuto(Kind.BLOCK, "vacuum-fuel-injector", "vacuum-segment");
-        addAuto(Kind.BLOCK, "radiofrequency-heater", "vacuum-fuel-injector");
-        addAuto(Kind.BLOCK, "divertor-segment", "vacuum-segment");
         addAuto(Kind.BLOCK, "control-rod", "fuel-rod");
 
         addAuto(Kind.BLOCK, "neutron-source", "control-rod");
@@ -351,12 +357,10 @@ public class CryonTechTree extends ModPlanetTechTree {
 
 
         // ---- UNIT_BLOCK ----
-        addAuto(Kind.UNIT_BLOCK, "mechanical-assembler", "benignitas");
-        addAuto(Kind.UNIT_BLOCK, "mechanical-factory", "unit-projector");
         addAuto(Kind.UNIT_BLOCK, "t2factory", "unit-projector");
-        addAuto(Kind.UNIT_BLOCK, "t3universal-assembler", "t2factory");
-        addAuto(Kind.UNIT_BLOCK, "t4universal-assembler", "t3universal-assembler");
-        addAuto(Kind.UNIT_BLOCK, "t5universal-assembler", "t4universal-assembler");
+        addAuto(Kind.UNIT_BLOCK, "t3factory", "t2factory");
+        addAuto(Kind.UNIT_BLOCK, "t4factory", "t3factory");
+        addAuto(Kind.UNIT_BLOCK, "t5factory", "t4factory");
 
 
 
@@ -364,7 +368,7 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.UNIT_BLOCK, "unit-projector", "core-pioneer");
 
         // ---- UNIT(全部手动花费) ----
-        add(Kind.UNIT, "benignitas", "mechanical-factory", r(CryonContent.item("titanium"), 40, CryonContent.item("silicon"), 50));
+        add(Kind.UNIT, "benignitas", "unit-projector", r(CryonContent.item("titanium"), 40, CryonContent.item("silicon"), 50));
         add(Kind.UNIT, "bolide", "t2factory", r(CryonContent.item("titanium"), 300, CryonContent.item("magnesium"), 200, CryonContent.item("silicon"), 300));
         add(Kind.UNIT, "buffer", "unit-projector", r(CryonContent.item("magnesium"), 200, CryonContent.item("silicon"), 50));
         add(Kind.UNIT, "jinwu", "unit-projector", r(CryonContent.item("magnesium"), 180, CryonContent.item("silicon"), 120));
@@ -389,26 +393,26 @@ public class CryonTechTree extends ModPlanetTechTree {
         add(Kind.UNIT, "guardian", "t2factory", r(CryonContent.item("titanium"), 500, CryonContent.item("silicon"), 1000, CryonContent.item("graphite"), 1000));
 
         add(Kind.UNIT, "littorina", "unit-projector", r(CryonContent.item("magnesium"), 100, CryonContent.item("silicon"), 60));
-        add(Kind.UNIT, "murex", "t3universal-assembler", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
-        add(Kind.UNIT, "exotic", "t3universal-assembler", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
+        add(Kind.UNIT, "murex", "t3factory", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
+        add(Kind.UNIT, "exotic", "t3factory", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
 
         add(Kind.UNIT, "natica", "t2factory", r(CryonContent.item("titanium"), 500, CryonContent.item("silicon"), 1000, CryonContent.item("graphite"), 1000));
-        add(Kind.UNIT, "peak", "t3universal-assembler", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
-        add(Kind.UNIT, "salus", "mechanical-assembler", r(CryonContent.item("titanium"), 2400, CryonContent.item("farstar-alloy"), 2600, CryonContent.item("silicon"), 2300));
-        add(Kind.UNIT, "propugno", "t3universal-assembler", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
-        add(Kind.UNIT, "ratio", "t4universal-assembler", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
-        add(Kind.UNIT, "veritas", "t5universal-assembler", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
-        add(Kind.UNIT, "umbra", "t3universal-assembler", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
-        add(Kind.UNIT, "sagitta", "t4universal-assembler", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
-        add(Kind.UNIT, "blaze", "t4universal-assembler", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
-        add(Kind.UNIT, "libration", "t4universal-assembler", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
+        add(Kind.UNIT, "peak", "t3factory", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
+        add(Kind.UNIT, "salus", "t2factory", r(CryonContent.item("titanium"), 2400, CryonContent.item("farstar-alloy"), 2600, CryonContent.item("silicon"), 2300));
+        add(Kind.UNIT, "propugno", "t3factory", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
+        add(Kind.UNIT, "ratio", "t4factory", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
+        add(Kind.UNIT, "veritas", "t5factory", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
+        add(Kind.UNIT, "umbra", "t3factory", r(CryonContent.item("farstar-alloy"), 500, CryonContent.item("silicon"), 2000, CryonContent.item("phase-fabric"), 3000));
+        add(Kind.UNIT, "sagitta", "t4factory", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
+        add(Kind.UNIT, "blaze", "t4factory", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
+        add(Kind.UNIT, "libration", "t4factory", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
 
 
-        add(Kind.UNIT, "charonia", "t4universal-assembler", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
-        add(Kind.UNIT, "eternal", "t5universal-assembler", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
-        add(Kind.UNIT, "syrinx", "t5universal-assembler", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
-        add(Kind.UNIT, "hydra", "t5universal-assembler", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
-        add(Kind.UNIT, "lagrange", "t5universal-assembler", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
+        add(Kind.UNIT, "charonia", "t4factory", r(CryonContent.item("surge-alloy"), 3000, CryonContent.item("silicon"), 4000, CryonContent.item("graphite"), 3000, CryonContent.item("neutronite"), 1000));
+        add(Kind.UNIT, "eternal", "t5factory", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
+        add(Kind.UNIT, "syrinx", "t5factory", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
+        add(Kind.UNIT, "hydra", "t5factory", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
+        add(Kind.UNIT, "lagrange", "t5factory", r(CryonContent.item("cryo-alloy"), 4000, CryonContent.item("phase-fabric"), 4000, CryonContent.item("nano-material"), 2000, CryonContent.item("graphite"), 3000, CryonContent.item("silicon"), 5000));
 
         // ---- SECTOR(全部 auto,前提条件后续手动补) ----
         addAuto(Kind.SECTOR, "cryon-fusion-bastion", "cryon-neutron-flux-zone");
@@ -471,11 +475,11 @@ public class CryonTechTree extends ModPlanetTechTree {
                 CryonContent.item("farstar-alloy"));
 
         sectorReq("cryon-fusion-bastion",
-                CryonContent.block("t3universal-assembler"),
+                CryonContent.block("t3factory"),
                 CryonContent.unit("umbra"));
         //T3后
         sectorReq("laboratory-088",
-                CryonContent.block("t3universal-assembler"));
+                CryonContent.block("t3factory"));
         sectorReq("eroded-wastes",
                 CryonContent.item("nano-material"));
         sectorReq("titanium-fortress",
@@ -505,7 +509,7 @@ public class CryonTechTree extends ModPlanetTechTree {
                 "cryo-titanium-wall", "cryo-titanium-wall-large",
                 "dry-ice-sublimator", "penetrate",
                 "hydrogen-generator", "ozone-generator",
-                "cryo-electrolyzer", "flux-barrier", "mechanical-factory");
+                "cryo-electrolyzer", "flux-barrier", "benignitas");
 
         sectorGate("cryon-sector-glacial-basin",
                 "slag-extractor", "slag-power-generator", "comet");
@@ -523,11 +527,11 @@ public class CryonTechTree extends ModPlanetTechTree {
                 "spark", "abyss", "farstar-forge", "nitrogen-separator");
 
         sectorGate("cryon-gravel-ice",
-                "mechanical-assembler", "cargo-payload-loader", "cargo-payload-unload-point", "nickel-drill");
+                "salus", "cargo-payload-loader", "cargo-payload-unload-point", "nickel-drill");
 
         sectorGate("cryon-neutron-flux-zone",
                 "neutron-activator", "phase-constructor",
-                "t3universal-assembler", "nebula","vulcan");
+                "t3factory", "nebula","vulcan");
 
         sectorGate("cryon-fusion-bastion",
                 "phase-reactor", "agitator-tower");
@@ -539,7 +543,7 @@ public class CryonTechTree extends ModPlanetTechTree {
         sectorGate("baryon-bastion",
                 "surge-alloy-forge");
         sectorGate("exclusion-zone",
-                "nano-material-weaver","quantum","surge-reactor","t4universal-assembler");
+                "nano-material-weaver","quantum","surge-reactor","t4factory");
         sectorGate("silent-tundra",
                 "deluge");
         sectorGate("laboratory-088",
@@ -549,7 +553,7 @@ public class CryonTechTree extends ModPlanetTechTree {
         sectorGate("eroded-wastes",
                 "nano-reactor");
         sectorGate("magnificent-rift",
-                "t5universal-assembler");
+                "t5factory");
     }
     @Override protected Item findItem(String name){ return CryonContent.item(name); }
     @Override protected Liquid findLiquid(String name){ return CryonContent.liquid(name); }

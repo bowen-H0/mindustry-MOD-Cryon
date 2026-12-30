@@ -28,7 +28,7 @@ public class FusionMagnet extends FusionBlock {
     }
 
     public class FusionMagnetBuild extends FusionBuild {
-        public float strength(){ return enabled ? Math.min(1f, efficiency) : 0f; }
+        public float strength(){ return !disabled && enabled ? Math.min(1f, efficiency) : 0f; }
         @Override public void drawSelect(){ super.drawSelect(); Drawf.dashCircle(x, y, range, Pal.accent); }
     }
 }

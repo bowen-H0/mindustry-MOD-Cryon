@@ -60,6 +60,9 @@ public class TokamakFusionCheck {
         var deuterium = new mindustry.type.Liquid("cryon-deuterium");
         var tritium = new mindustry.type.Liquid("cryon-tritium");
         TokamakFusion.load(); Vars.content.init();
+        // This isolated legacy-physics harness opts in; packaged gameplay stays disabled.
+        // TokamakDisabledCheck verifies the production defaults and save compatibility.
+        for(var block : Vars.content.blocks()) if(block instanceof FusionBlock fusion) fusion.disabled = false;
         Vars.logic = new mindustry.core.Logic();
         Vars.world.loadGenerator(200, 200, tiles -> {
             for(int x = 0; x < 200; x++) for(int y = 0; y < 200; y++) tiles.set(x, y, new Tile(x, y, Blocks.sand, Blocks.air, Blocks.air));

@@ -45,8 +45,8 @@ public class DivertorSegment extends VacuumSegment {
             exhaustPower = seconds > 0f ? heat / seconds : 0f;
         }
 
-        @Override public void updateTile(){ super.updateTile(); dump(CryonItems.heliumAsh); }
-        @Override public float heat(){ return super.heat() + exhaustPower / 100f / Math.max(1, heatConsumers()); }
+        @Override public void updateTile(){ if(disabled) return; super.updateTile(); dump(CryonItems.heliumAsh); }
+        @Override public float heat(){ return disabled ? 0f : super.heat() + exhaustPower / 100f / Math.max(1, heatConsumers()); }
         private int heatConsumers(){
             int count = 0;
             for(Building other : proximity) if(other instanceof mindustry.world.blocks.heat.HeatConsumer) count++;

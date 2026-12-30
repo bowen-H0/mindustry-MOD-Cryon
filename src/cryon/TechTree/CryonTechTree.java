@@ -175,13 +175,6 @@ public class CryonTechTree extends ModPlanetTechTree {
         addAuto(Kind.BLOCK, "cryon-water-extractor", "magnesium-converter");
         addAuto(Kind.BLOCK, "denial", "spiral");
         addAuto(Kind.BLOCK, "deuterium-reactor", "magnesium-generator");
-        addAuto(Kind.BLOCK, "vacuum-segment", "deuterium-reactor");
-        addAuto(Kind.BLOCK, "vacuum-fuel-injector", "vacuum-segment");
-        addAuto(Kind.BLOCK, "divertor-segment", "vacuum-segment");
-        addAuto(Kind.BLOCK, "tf-vacuum-segment", "vacuum-segment");
-        addAuto(Kind.BLOCK, "pf-field-coil", "tf-vacuum-segment");
-        addAuto(Kind.BLOCK, "central-solenoid", "tf-vacuum-segment");
-        addAuto(Kind.BLOCK, "radiofrequency-heater", "vacuum-fuel-injector");
         addAuto(Kind.BLOCK, "neutronite-decay-generator", "deuterium-reactor");
         addAuto(Kind.BLOCK, "neutronite-thermal-battery", "neutronite-decay-generator");
 

@@ -17,7 +17,7 @@ public class RadiofrequencyHeater extends FusionBlock {
     }
     public class RadiofrequencyHeaterBuild extends FusionBuild {
         @Override public void updateTile(){
-            if(!enabled || efficiency <= 0f) return;
+            if(disabled || !enabled || efficiency <= 0f) return;
             Building target = front();
             if(target instanceof VacuumSegmentBuild && target.team == team)
                 ((VacuumSegmentBuild)target).plasma.addEnergy(

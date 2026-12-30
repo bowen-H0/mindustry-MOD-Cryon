@@ -34,7 +34,7 @@ public class VacuumFuelInjector extends FusionBlock {
                     && liquids.get(liquid) < liquidCapacity;
         }
         @Override public void updateTile(){
-            if(!enabled || efficiency <= 0f || deuterium == null || tritium == null) return;
+            if(disabled || !enabled || efficiency <= 0f || deuterium == null || tritium == null) return;
             Building target = front();
             if(!(target instanceof VacuumSegmentBuild) || target.team != team) return;
             PlasmaCore core = ((VacuumSegmentBuild)target).plasma;

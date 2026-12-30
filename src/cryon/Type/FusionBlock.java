@@ -6,15 +6,33 @@ import arc.graphics.g2d.TextureRegion;
 import arc.util.Eachable;
 import mindustry.Vars;
 import mindustry.entities.units.BuildPlan;
+import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.world.Block;
+import mindustry.world.Tile;
+import mindustry.world.meta.BuildVisibility;
 
 /** Separate bottom and upper shell layers; source sprites remain native 64x64 for size 2. */
 public class FusionBlock extends Block {
     public TextureRegion bottomRegion, topRegion;
+    public boolean disabled;
     public FusionBlock(String name){
         super(name);
         size = 2;
+    }
+
+    @Override public void init(){
+        super.init();
+        if(disabled){
+            buildVisibility = BuildVisibility.hidden;
+            // Keep the original building entity/save layout; runtime guards stop operation.
+            placeablePlayer = inEditor = false;
+            hideDatabase = true;
+        }
+    }
+
+    @Override public boolean canPlaceOn(Tile tile, Team team, int rotation){
+        return !disabled && super.canPlaceOn(tile, team, rotation);
     }
 
     @Override public void load(){
@@ -34,6 +52,7 @@ public class FusionBlock extends Block {
     }
 
     public class FusionBuild extends Building {
+        @Override public boolean shouldConsume(){ return !disabled && super.shouldConsume(); }
         @Override public void draw(){
             float width = size * Vars.tilesize;
             if(bottomRegion.found()) Draw.rect(bottomRegion, x, y, width, width, drawrot());

@@ -3,8 +3,8 @@ package cryon.Content;
 import cryon.Type.*;
 import mindustry.content.Items;
 import mindustry.type.Category;
-import mindustry.world.Block;
 import mindustry.world.meta.Env;
+import mindustry.world.meta.BuildVisibility;
 import static mindustry.type.ItemStack.with;
 
 /** Modular fusion chamber, intentionally separate from the existing deuterium reactor. */
@@ -16,9 +16,10 @@ public final class TokamakFusion {
     public static VacuumFuelInjector fuelInjector;
     public static RadiofrequencyHeater radiofrequencyHeater;
 
-    private static void build(Block block, int alloy, int nickel, int silicon){
+    private static void build(FusionBlock block, int alloy, int nickel, int silicon){
+        block.disabled = true;
         block.envEnabled |= Env.space;
-        block.requirements(Category.power, with(CryonItems.cryoAlloy, alloy,
+        block.requirements(Category.power, BuildVisibility.hidden, with(CryonItems.cryoAlloy, alloy,
                 CryonItems.nickel, nickel, Items.silicon, silicon));
     }
     public static void load(){

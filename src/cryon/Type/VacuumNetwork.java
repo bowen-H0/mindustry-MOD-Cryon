@@ -79,6 +79,7 @@ public final class VacuumNetwork {
     }
 
     public void update(){
+        if(members.contains(member -> ((FusionBlock)member.block).disabled)) return;
         if(lastTime == Time.time || invalid) return;
         lastTime = Time.time;
         accumulator += Math.min(Time.delta, 30f);

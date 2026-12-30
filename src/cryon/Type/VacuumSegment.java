@@ -173,16 +173,18 @@ public class VacuumSegment extends FusionBlock {
         public void service(float seconds){}
 
         @Override public void updateTile(){
+            if(disabled) return;
             network().update();
             for(Liquid liquid : Vars.content.liquids()) if(liquids.get(liquid) > 0.001f) dumpLiquid(liquid);
         }
 
         @Override public float heat(){
+            if(disabled) return 0f;
             int consumers = 0;
             for(Building other : proximity) if(other instanceof HeatConsumer) consumers++;
             return plasma.wallHeat / 100f / Math.max(1, consumers);
         }
-        @Override public float heatFrac(){ return Mathf.clamp(plasma.wallHeat / maxWallHeat); }
+        @Override public float heatFrac(){ return disabled ? 0f : Mathf.clamp(plasma.wallHeat / maxWallHeat); }
 
         @Override public void draw(){
             float width = size * Vars.tilesize;
